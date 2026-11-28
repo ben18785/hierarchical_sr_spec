@@ -478,7 +478,11 @@ Dirichlet does. Both $d$ and $\theta$ are learned from the data (Section~\ref{se
 
 What should the base $H$ be for context $u$? A natural choice is the distribution for a \emph{shorter}
 context: if $u = (\texttt{*}, \texttt{a})$ (``second child of a product whose first child is a
-constant''), its natural fallback is $(\texttt{a})$ or $(\texttt{*})$, which has more data. Write
+constant''), a good prior guess for $G_u$ is the distribution for $(\texttt{a})$ or $(\texttt{*})$,
+which has more data. Centring $G_u$ on a shorter context's distribution is partial pooling, as in any
+hierarchical model: a context with plenty of training nodes follows its own counts, while a context
+with few is pulled towards the shorter context, and one with none simply uses it. We call $\pi(u)$ the
+\emph{coarser context} of $u$. Write
 $\pi(u)$ for the context obtained by dropping one component of $u$ (which one is dropped first is
 fixed for each prior; by default the most distant ancestor goes first, as in \texttt{fnprior}). The
 hierarchical Pitman--Yor model (Teh, 2006) is
@@ -549,8 +553,8 @@ its children, $c_{\pi(u)w} = \sum_{v:\,\pi(v)=\pi(u)} t_{vw}$ (Figure~\ref{fig:h
 \draw[up=gray, dashed] (0.2,0.6) -- (0.2,1.5) node[above, font=\footnotesize, align=center] {its 3 tables send 3 customers up to the empty context $\emptyset$,\\whose own new tables draw from Uniform(13 symbols)};
 \end{tikzpicture}
 \caption{Two levels of the hierarchical restaurant. The contexts $u = (\texttt{*},\texttt{a})$ (left; the
-restaurant of Figure~\ref{fig:crp}) and $u' = (\texttt{+},\texttt{a})$ (right) both back off to $(\texttt{a})$,
-obtained by dropping the parent. Each table in a child restaurant sends one customer, eating that
+restaurant of Figure~\ref{fig:crp}) and $u' = (\texttt{+},\texttt{a})$ (right) both have $(\texttt{a})$ as
+their coarser context, obtained by dropping the parent. Each table in a child restaurant sends one customer, eating that
 table's dish, to the parent restaurant (arrows; customers and arrows from $u'$ are orange). So the parent sees
 3 customers eating \texttt{x} (one per \texttt{x} table: two from $u$, one from $u'$), not the 11
 observations of \texttt{x}. Every restaurant still serves only the 13 symbols, so every $G$ is a
@@ -565,8 +569,8 @@ The predictive probability is~\eqref{eq:py} applied recursively, with $H = $ the
 \end{equation}
 ending in the uniform distribution. If no training node had context $u$ ($c_u=0$), this is simply the
 parent's prediction. So a tree whose contexts were never seen still gets a positive probability: each
-factor of~\eqref{eq:product} falls back to shorter and shorter contexts, and finally to the symbol
-frequencies of the empty context.
+factor of~\eqref{eq:product} is then taken from shorter and shorter contexts, and in the end from the
+symbol frequencies of the empty context.
 
 \paragraph{Why table counts in the parent matter.} Suppose the symbol \texttt{x} appears 500 times, but
 always as the second child of \texttt{+} after an \texttt{a}. The full-context restaurant handles those
@@ -614,9 +618,9 @@ are, not on how the symbols are arranged. This is the honest baseline: any gain 
 \subsection{Context models}
 
 \paragraph{\texttt{hpy2}.} The hierarchical Pitman--Yor model with $n=2$, the contexts of
-Example~\ref{ex:contexts}. First children (and the root) are conditioned on (grandparent, parent) and
-back off to (parent) and then to the empty context; second children are conditioned on (parent, left
-sibling) and back off to (left sibling) and then to the empty context. This is the fully Bayesian
+Example~\ref{ex:contexts}. First children (and the root) are conditioned on (grandparent, parent),
+whose coarser context is (parent), whose coarser context is the empty context; for second children the
+chain is (parent, left sibling), then (left sibling), then the empty context. This is the fully Bayesian
 counterpart of \texttt{fnprior} (next).
 
 \paragraph{\texttt{hpy}.} An earlier, separate implementation of the same model as \texttt{hpy2}. The two
@@ -643,13 +647,13 @@ outside our one-variable space.)
 
 \paragraph{\texttt{hpy3\_depth}.} As \texttt{hpy2}, but with longer and richer contexts: $n=3$
 (a first child sees three ancestors, a second child two ancestors and its left sibling) and the node's
-depth (capped at 6) as a further component. Backing off drops the depth first, then the most distant
-ancestor, and so on. The depth lets the prior learn that expressions rarely nest deeply, so it matches
+depth (capped at 6) as a further component. Going to coarser contexts drops the depth first, then the
+most distant ancestor, and so on. The depth lets the prior learn that expressions rarely nest deeply, so it matches
 the size distribution of the corpus better than \texttt{hpy2}.
 
 \paragraph{\texttt{hpy2\_src}.} As \texttt{hpy2}, with the corpus source $s$ of each training form as an
-extra, outermost context component: each source has its own restaurants, which back off to restaurants
-shared by all sources. This lets sources differ in style while sharing strength. A form from a source
+extra, outermost context component: each source has its own restaurants, whose coarser contexts are
+restaurants shared by all sources. This lets sources differ in style while sharing strength. A form from a source
 not in the training data is scored with the shared level, which is the correct prediction for a new
 source (a new source's own restaurant would be empty, and an empty restaurant predicts with its parent).
 
@@ -696,7 +700,7 @@ these updates the base's seating and all hyperparameters are updated as in
 Section~\ref{sec:inference}. Predictions average over 10 snapshots, as before.
 
 \paragraph{\texttt{form\_ad}.} Only the root is adapted, with an \texttt{hpy2} base: a Pitman--Yor
-distribution over whole forms that falls back on \texttt{hpy2} for new forms.
+distribution over whole forms whose base is \texttt{hpy2}, which supplies the probability of new forms.
 
 \paragraph{\texttt{form\_ad3\_depth}.} As \texttt{form\_ad}, with the \texttt{hpy3\_depth} base.
 
@@ -734,11 +738,11 @@ is~\eqref{eq:dirichlet}. The schemes differ only in the context $u$:
 \end{itemize}
 A context unseen in training uses the prior mean. In the \texttt{\_backoff20} versions each context's
 Dirichlet is centred on the trained context-free fit instead,
-$\alpha_{u,N} = 20\, \hat p_{\texttt{cf},N} + 0.1$, a one-level version of the back-off idea of
-Section~\ref{sec:hpy}.
+$\alpha_{u,N} = 20\, \hat p_{\texttt{cf},N} + 0.1$, a one-level version of the partial pooling towards a coarser
+context of Section~\ref{sec:hpy}.
 
 Unlike the tree priors, the grammar has no discount, no learned hyperparameters and only one level of
-back-off, so it cannot share strength as flexibly. It also generates a different set of objects
+pooling towards a coarser context, so it cannot share strength as flexibly. It also generates a different set of objects
 (derivations, in which some different strings denote the same tree), so its raw probabilities are only
 approximately comparable with the tree priors'.
 
