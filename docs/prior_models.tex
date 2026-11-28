@@ -545,8 +545,13 @@ where $\emptyset$ is the empty context (all components dropped) and $g(u)$ is th
 \paragraph{Groups.} Every context $u$ has its own distribution $G_u$, but not its own discount and
 concentration: there are thousands of contexts, many with only a handful of training nodes, far too few
 to learn two parameters each. Instead, contexts of the same \emph{kind} share one pair $(d,\theta)$.
-Two contexts are of the same kind (are in the same group) if they are for the same child position
-(first or second) and are built from the same components, whatever the symbols in them. With $n=2$:
+A context is a list of slots filled with symbols, such as (parent~=~\texttt{*}, left
+sibling~=~\texttt{a}). Its group ignores the symbols and keeps only the slots: two contexts are in the
+same group when they have the same slots, even if different symbols fill them. So
+$(\texttt{*},\texttt{a})$ and $(\texttt{/},\texttt{x})$ are in the same group (both are ``parent, left
+sibling''), but $(\texttt{a})$ is not (``left sibling'' only). Contexts for first children and for
+second children are never in the same group, since their slots differ (a first child has no left
+sibling). With $n=2$:
 \begin{itemize}
   \item all second-child contexts of the form (parent, left sibling), such as $(\texttt{*},\texttt{a})$,
   $(\texttt{+},\texttt{a})$ and $(\texttt{/},\texttt{x})$ in Figure~\ref{fig:ctxtree}, form one group;
