@@ -655,6 +655,18 @@ always as the second child of \texttt{+} after an \texttt{a}. The full-context r
 parent's counts measure in how many different situations a symbol is used, which is the right thing to
 use for unfamiliar contexts.
 
+\paragraph{Parents usually have fewer customers.} A parent context describes more training nodes
+than any of its children, but its restaurant usually has \emph{fewer} customers than its children have
+in total, because it receives one customer per child table and a table usually seats several
+customers. In Figure~\ref{fig:hcrp} the two children hold 16 observations between them, while the
+parent has 6 customers. (It can still have more customers than any single child, because it collects
+tables from all of its children.) How many tables there are is not fixed but inferred, along with $d$
+and $\theta$. At one extreme every customer sits at a table of their own (as $\theta \to \infty$),
+every observation is passed to the parent, and the parent sees the raw counts. At the other extreme
+each symbol has a single table in each context, and the parent sees only which symbols occur in which
+contexts, as in Kneser--Ney smoothing (Section~\ref{sec:variants}). The fitted model lies between the
+two, wherever the data put it.
+
 \subsection{Inference}\label{sec:inference}
 
 The seating arrangement (which customers share tables, and so the $t_{uw}$) is not observed, and neither
