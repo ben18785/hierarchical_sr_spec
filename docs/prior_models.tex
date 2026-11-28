@@ -248,6 +248,124 @@ Note that nodes 2 and 6 are both \texttt{a}, but in different contexts, so their
 from different distributions.
 \end{example}
 
+Figure~\ref{fig:mmsteps} shows the same calculation as the tree is built, with a probability for
+each step.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[sym/.style={font=\ttfamily\small, inner sep=1pt, minimum size=4.5mm},
+  new/.style={draw, thick, rounded corners, fill=red!20},
+  slot/.style={draw, dashed, gray, circle, minimum size=4mm, inner sep=0pt, font=\scriptsize}]
+\begin{scope}[shift={(0.00,0.00)}]
+\draw[gray,dashed] (0,0) -- (-0.8,-0.75);
+\draw[gray,dashed] (0,0) -- (0.8,-0.75);
+\node[sym, new] at (0,0) {*};
+\node[slot, fill=white] at (-0.8,-0.75) {?};
+\node[slot, fill=white] at (0.8,-0.75) {?};
+\node[align=center, text width=3.7cm, font=\footnotesize, anchor=north] at (0.55,-2.75) {step 1: the root\\[2pt] $P(\texttt{*}) = 0.622$\\ {\scriptsize(26\,133 of 41\,983)}};
+\end{scope}
+\begin{scope}[shift={(4.10,0.00)}]
+\draw[gray] (0,0) -- (-0.8,-0.75);
+\draw[gray,dashed] (0,0) -- (0.8,-0.75);
+\node[sym, fill=white] at (0,0) {*};
+\node[sym, new] at (-0.8,-0.75) {a};
+\node[slot, fill=white] at (0.8,-0.75) {?};
+\node[align=center, text width=3.7cm, font=\footnotesize, anchor=north] at (0.55,-2.75) {step 2: first child of \texttt{*}, grandparent none\\[2pt] $P(\texttt{a}) = 0.809$\\ {\scriptsize(21\,141 of 26\,133)}};
+\end{scope}
+\begin{scope}[shift={(8.20,0.00)}]
+\draw[gray] (0,0) -- (-0.8,-0.75);
+\draw[gray] (0,0) -- (0.8,-0.75);
+\draw[gray,dashed] (0.8,-0.75) -- (0.25,-1.5);
+\draw[gray,dashed] (0.8,-0.75) -- (1.35,-1.5);
+\node[sym, fill=white] at (0,0) {*};
+\node[sym, fill=white] at (-0.8,-0.75) {a};
+\node[sym, new] at (0.8,-0.75) {/};
+\node[slot, fill=white] at (0.25,-1.5) {?};
+\node[slot, fill=white] at (1.35,-1.5) {?};
+\node[align=center, text width=3.7cm, font=\footnotesize, anchor=north] at (0.55,-2.75) {step 3: second child of \texttt{*}, left sibling \texttt{a}\\[2pt] $P(\texttt{/}) = 0.099$\\ {\scriptsize(9\,177 of 92\,785)}};
+\end{scope}
+\begin{scope}[shift={(12.30,0.00)}]
+\draw[gray] (0,0) -- (-0.8,-0.75);
+\draw[gray] (0,0) -- (0.8,-0.75);
+\draw[gray] (0.8,-0.75) -- (0.25,-1.5);
+\draw[gray,dashed] (0.8,-0.75) -- (1.35,-1.5);
+\node[sym, fill=white] at (0,0) {*};
+\node[sym, fill=white] at (-0.8,-0.75) {a};
+\node[sym, fill=white] at (0.8,-0.75) {/};
+\node[sym, new] at (0.25,-1.5) {x};
+\node[slot, fill=white] at (1.35,-1.5) {?};
+\node[align=center, text width=3.7cm, font=\footnotesize, anchor=north] at (0.55,-2.75) {step 4: first child of \texttt{/}, grandparent \texttt{*}\\[2pt] $P(\texttt{x}) = 0.819$\\ {\scriptsize(7\,585 of 9\,260)}};
+\end{scope}
+\begin{scope}[shift={(0.00,-5.40)}]
+\draw[gray] (0,0) -- (-0.8,-0.75);
+\draw[gray] (0,0) -- (0.8,-0.75);
+\draw[gray] (0.8,-0.75) -- (0.25,-1.5);
+\draw[gray] (0.8,-0.75) -- (1.35,-1.5);
+\draw[gray,dashed] (1.35,-1.5) -- (0.8,-2.25);
+\draw[gray,dashed] (1.35,-1.5) -- (1.9,-2.25);
+\node[sym, fill=white] at (0,0) {*};
+\node[sym, fill=white] at (-0.8,-0.75) {a};
+\node[sym, fill=white] at (0.8,-0.75) {/};
+\node[sym, fill=white] at (0.25,-1.5) {x};
+\node[sym, new] at (1.35,-1.5) {+};
+\node[slot, fill=white] at (0.8,-2.25) {?};
+\node[slot, fill=white] at (1.9,-2.25) {?};
+\node[align=center, text width=3.7cm, font=\footnotesize, anchor=north] at (0.55,-2.75) {step 5: second child of \texttt{/}, left sibling \texttt{x}\\[2pt] $P(\texttt{+}) = 0.996$\\ {\scriptsize(8\,125 of 8\,160)}};
+\end{scope}
+\begin{scope}[shift={(4.10,-5.40)}]
+\draw[gray] (0,0) -- (-0.8,-0.75);
+\draw[gray] (0,0) -- (0.8,-0.75);
+\draw[gray] (0.8,-0.75) -- (0.25,-1.5);
+\draw[gray] (0.8,-0.75) -- (1.35,-1.5);
+\draw[gray] (1.35,-1.5) -- (0.8,-2.25);
+\draw[gray,dashed] (1.35,-1.5) -- (1.9,-2.25);
+\node[sym, fill=white] at (0,0) {*};
+\node[sym, fill=white] at (-0.8,-0.75) {a};
+\node[sym, fill=white] at (0.8,-0.75) {/};
+\node[sym, fill=white] at (0.25,-1.5) {x};
+\node[sym, fill=white] at (1.35,-1.5) {+};
+\node[sym, new] at (0.8,-2.25) {a};
+\node[slot, fill=white] at (1.9,-2.25) {?};
+\node[align=center, text width=3.7cm, font=\footnotesize, anchor=north] at (0.55,-2.75) {step 6: first child of \texttt{+}, grandparent \texttt{/}\\[2pt] $P(\texttt{a}) = 0.932$\\ {\scriptsize(16\,073 of 17\,239)}};
+\end{scope}
+\begin{scope}[shift={(8.20,-5.40)}]
+\draw[gray] (0,0) -- (-0.8,-0.75);
+\draw[gray] (0,0) -- (0.8,-0.75);
+\draw[gray] (0.8,-0.75) -- (0.25,-1.5);
+\draw[gray] (0.8,-0.75) -- (1.35,-1.5);
+\draw[gray] (1.35,-1.5) -- (0.8,-2.25);
+\draw[gray] (1.35,-1.5) -- (1.9,-2.25);
+\node[sym, fill=white] at (0,0) {*};
+\node[sym, fill=white] at (-0.8,-0.75) {a};
+\node[sym, fill=white] at (0.8,-0.75) {/};
+\node[sym, fill=white] at (0.25,-1.5) {x};
+\node[sym, fill=white] at (1.35,-1.5) {+};
+\node[sym, fill=white] at (0.8,-2.25) {a};
+\node[sym, new] at (1.9,-2.25) {x};
+\node[align=center, text width=3.7cm, font=\footnotesize, anchor=north] at (0.55,-2.75) {step 7: second child of \texttt{+}, left sibling \texttt{a}\\[2pt] $P(\texttt{x}) = 0.314$\\ {\scriptsize(16\,912 of 53\,870)}};
+\end{scope}
+\begin{scope}[shift={(12.3,-5.4)}]
+\node[align=left, font=\footnotesize] at (0.6,-1.1) {whole tree:\\[3pt]
+$P(T) = 0.622 \times 0.809$\\[1pt]
+$\quad\times\, 0.099 \times 0.819$\\[1pt]
+$\quad\times\, 0.996 \times 0.932$\\[1pt]
+$\quad\times\, 0.314$\\[1pt]
+$\quad = 0.012$\\[3pt]
+$\log P(T) = -4.43$};
+\end{scope}
+\end{tikzpicture}
+\caption{Generating the Michaelis--Menten tree $a\cdot x/(a+x)$ one symbol at a time, in prefix order.
+At each step the new symbol (red) fills the leftmost open slot (dashed, ``?''), and its probability is
+read off the distribution for its context ($n=2$). Here, for illustration, each probability is the
+plain relative frequency in the training corpus (all 12 sources pooled, 41\,983 model--form pairs):
+for example, at step 5, of the 8\,160 times a second child had parent \texttt{/} and left sibling
+\texttt{x}, 8\,125 were \texttt{+}. The priors actually used smooth these frequencies
+(Sections~\ref{sec:smoothing}--\ref{sec:hpy}), which matters for contexts that are rare or unseen. The
+tree's probability is the product of the seven factors.}
+\label{fig:mmsteps}
+\end{figure}
+
+
 \subsection{When is a tree prior proper?}\label{sec:proper}
 
 Equation~\eqref{eq:product} defines a probability for every finite tree, but the total over all finite
