@@ -180,3 +180,21 @@ paper1:
     rnls: {label: "CRAN nls code", licence: "GPL/MIT per package", route: "R parser of nls() calls"}
     ratelaws: {label: "SBO and COPASI rate laws", licence: "Artistic 2.0", route: "MathML / COPASI functions"}
     ecocat2: {label: "Ecology catalogue 2", licence: "GPL/MIT (formulas)", route: "transcribed, verified in R"}
+
+# property-tilted priors (workflow/rules/propprior.smk; hsr.propprior):
+# P_beta(T) = P_tree(T) exp(beta . phi(T)) / Z(beta) for each base prior in
+# priors; Z by Monte Carlo from two independent sets of n_samples forward
+# samples per run (A: fitting beta, B: reported scores); beta fitted by
+# leave-one-source-out with penalty ridge |beta|^2; phi: property fractions
+# over n_draws log-uniform positive constant draws on [c_lo, c_hi], x on n_x
+# log-spaced points on [x_lo, x_hi] (hsr.propprior.PhiConfig). Samples on
+# GitHub Actions (.github/workflows/propprior.yml: one matrix job per run,
+# every prior of that run); lookalike: also rescore the look-alike test from
+# its committed designs and evidence shards.
+propprior:
+  priors: [hpy3_depth, fnprior_kn, tree_ad3]
+  n_samples: 5000
+  ridge: 0.001
+  lookalike: true
+  phi: {n_draws: 64, c_lo: 0.1, c_hi: 10.0, x_lo: 0.01, x_hi: 30.0, n_x: 200, seed: 0, max_nodes: 200,
+        tol: 0.05, slope_max: 5.0}

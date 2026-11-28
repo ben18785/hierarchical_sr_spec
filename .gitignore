@@ -29,3 +29,6 @@ results/grammar/holdout_*
 results/grammar/temporal_*
 results/grammar/mechholdout_*
 results/grammar/hpyv/calib_*.json
+results/propprior/samples/
+results/propprior/variants/
+results/propprior/phi_config.json

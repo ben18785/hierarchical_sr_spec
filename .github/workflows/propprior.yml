@@ -1,0 +1,83 @@
+# Property-tilted priors (hsr.propprior; workflow/rules/propprior.smk): for
+# every comparison run with a committed input (results/propprior/inputs/
+# <run>.json.xz) one matrix job retrains each base prior of config
+# propprior.priors on that run's training forms, scores the support, draws
+# two sets of forward samples and computes the properties phi (rule
+# propprior_sample, pinned conda env workflow/envs/fnprior.yaml), and
+# uploads results/propprior/samples/<run>/ as the artifact
+# propprior-samples-<run>. The report is built locally from the downloaded
+# artifacts (rule propprior_report). Nothing here fetches data.
+#
+# workflow_dispatch needs the file on the default branch; until it is merged
+# there, a run is started by pushing a change to .github/propprior-trigger on
+# a branch (free text; a last line containing [only=<run> <run> ...] runs
+# only those runs).
+name: propprior
+on:
+  push:
+    paths:
+      - ".github/propprior-trigger"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "optional space-separated runs (default: every committed input)"
+        default: ""
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.mk.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: mk
+        env:
+          ONLY_IN: ${{ inputs.only }}
+        run: |
+          ONLY="$ONLY_IN"
+          if [ -z "$ONLY" ]; then
+            ONLY=$(tail -n 1 .github/propprior-trigger | sed -n 's/.*\[only=\([a-z0-9_ ]*\)\].*/\1/p')
+          fi
+          if [ -z "$ONLY" ]; then
+            ONLY=$(ls results/propprior/inputs/*.json.xz | xargs -n1 basename | sed 's/\.json\.xz$//' | tr '\n' ' ')
+          fi
+          RUNS=$(python3 -c "import json, sys; print(json.dumps(sys.argv[1].split()))" "$ONLY")
+          echo "runs=$RUNS" >> "$GITHUB_OUTPUT"
+          echo "runs: $RUNS"
+
+  samples:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        run: ${{ fromJson(needs.plan.outputs.runs) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: samples
+        run: |
+          PRIORS=$(python -c "import yaml; print(' '.join(yaml.safe_load(open('config/config.yaml'))['propprior']['priors']))")
+          TARGETS=""
+          for p in $PRIORS; do
+            TARGETS="$TARGETS results/propprior/samples/${{ matrix.run }}/$p.json.gz"
+          done
+          echo "targets:$TARGETS"
+          # targets before --allowed-rules, which takes a list
+          snakemake --use-conda --cores 3 --rerun-triggers=mtime $TARGETS \
+            --allowed-rules propprior_sample propprior_variant propprior_phi_config
+      - uses: actions/upload-artifact@v4
+        with:
+          name: propprior-samples-${{ matrix.run }}
+          path: results/propprior/samples/
