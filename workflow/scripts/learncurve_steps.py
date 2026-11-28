@@ -420,9 +420,14 @@ def plot(report_json, out_pdf):
     rows = [n for n in C if not n.endswith("_pooled")]
     metrics = [("all", "all pairs"), ("seen_full", "seen forms"), ("novel_full", "novel forms (fixed set)"),
                ("novel_sub", "novel forms (own subsample)")]
-    # categorical palette (validated for contrast and colour-vision deficiency)
-    pal = ["#2a6fdb", "#e0732f", "#2b9e6a", "#c4417a", "#7a5bd6", "#8c8c3c", "#555555"]
-    col = {p: pal[i % len(pal)] for i, p in enumerate(priors)}
+    # categorical slots in fixed order (a validated reference palette), with a
+    # distinct marker per prior as secondary encoding
+    pal = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
+    marks = ["o", "s", "^", "D", "v", "P"]
+    if len(priors) > len(pal):
+        raise ValueError("more priors than categorical slots")
+    col = {p: pal[i] for i, p in enumerate(priors)}
+    mk_of = {p: marks[i] for i, p in enumerate(priors)}
     fig, axes = plt.subplots(len(rows), len(metrics), figsize=(3.1 * len(metrics), 2.5 * len(rows)),
                              squeeze=False, constrained_layout=True)
     for i, n in enumerate(rows):
@@ -435,7 +440,7 @@ def plot(report_json, out_pdf):
                 x = [x for x, pt in zip(c["x"], cc["points"]) if pt["mean"] is not None]
                 y = [pt["mean"] for pt in cc["points"] if pt["mean"] is not None]
                 e = [pt["se"] or 0.0 for pt in cc["points"] if pt["mean"] is not None]
-                ax.errorbar(x, y, yerr=e, color=col[p], lw=1.4, ms=3.5, marker="o", capsize=2,
+                ax.errorbar(x, y, yerr=e, color=col[p], lw=1.4, ms=4, marker=mk_of[p], capsize=2,
                             label=p if (i == 0 and j == 0) else None)
             if not n.startswith("sources"):
                 ax.set_xscale("log", base=2)
