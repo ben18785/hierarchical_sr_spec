@@ -474,7 +474,7 @@ a discount moves mass from the frequently counted ones to the unseen ones more e
 Dirichlet does. Both $d$ and $\theta$ are learned from the data (Section~\ref{sec:inference}).
 
 %=========================================================================
-\section{Hierarchical Pitman--Yor: backing off to shorter contexts}\label{sec:hpy}
+\section{Hierarchical Pitman--Yor}\label{sec:hpy}
 
 What should the base $H$ be for context $u$? A natural choice is the distribution for a \emph{shorter}
 context: if $u = (\texttt{*}, \texttt{a})$ (``second child of a product whose first child is a
@@ -490,8 +490,11 @@ where $\emptyset$ is the empty context (all components dropped) and $g(u)$ is th
 contexts with the same set of components and the same child position (first or second) share one pair
 $(d, \theta)$.
 
-In the restaurant picture, there is one restaurant per context. Each training node is a customer in the
-restaurant of its full context. Whenever a restaurant opens a new table, the dish for that table is drawn
+In the restaurant picture, there is one restaurant per context. The customers are the nodes of the
+training trees: every node of every form in the training corpus is one customer, eating its own
+symbol, in the restaurant of its full context. For example, each time Michaelis--Menten appears in the
+corpus it contributes seven customers, one in each of the seven restaurants listed in
+Example~\ref{ex:contexts} (a \texttt{+} in restaurant (\texttt{/}, \texttt{x}), and so on). Whenever a restaurant opens a new table, the dish for that table is drawn
 from the parent distribution $G_{\pi(u)}$; in the restaurant picture, this sends one customer to the
 parent restaurant. So the parent restaurant's customers are the \emph{tables} of its children, not the
 raw observations. In symbols, the parent's count for $w$ is the number of tables serving $w$ in
