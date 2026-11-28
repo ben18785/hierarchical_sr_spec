@@ -399,12 +399,17 @@ class CompartmentSystem:
         return K
 
     def laplace(self, values):
-        """Laplace transform of the observed amount (input into compartment 0)."""
+        """Laplace transform of the observed amount (input into compartment 0),
+        solved exactly in the field QQ(s) (sympy DomainMatrix, with pivoting:
+        sympy's Matrix.LUsolve does not pivot and returned zoo when a leading
+        minor of sI - K vanished identically, e.g. a compartment with no outflow)."""
         K = self.matrix(values)
         M = S * sp.eye(self.n_comp) - K
-        b = sp.zeros(self.n_comp, 1)
-        b[0] = 1
-        y = M.LUsolve(b)[self.observed]
+        F = sp.QQ.frac_field(S)
+        n = self.n_comp
+        A = DomainMatrix([[F.convert(M[i, j]) for j in range(n)] for i in range(n)], (n, n), F)
+        b = DomainMatrix([[F.one]] + [[F.zero]] * (n - 1), (n, 1), F)
+        y = F.to_sympy(A.lu_solve(b)[self.observed, 0].element)
         if self.infusion:
             y = y / S
         return sp.cancel(sp.together(y))
