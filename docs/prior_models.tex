@@ -749,51 +749,168 @@ source (a new source's own restaurant would be empty, and an empty restaurant pr
 
 The context models build every tree from scratch, one symbol at a time. But the corpus contains the same
 forms over and over: Michaelis--Menten, the Hill function, the exponential. A context model can only
-give Michaelis--Menten the product of its seven symbol probabilities, which is much smaller than its
-actual frequency in the corpus. An \emph{adaptor} (Johnson, Griffiths \& Goldwater, 2007) adds a second
-layer that can reuse whole trees.
+give Michaelis--Menten the product of its seven symbol probabilities (about 0.012 in
+Figure~\ref{fig:mmsteps}), which is far below its actual frequency in the corpus, where it is one of the
+most common forms. An \emph{adaptor} (Johnson, Griffiths \& Goldwater, 2007) adds a second layer that can
+reuse whole trees.
 
-At an adapted position $u$ the tree is drawn from
-\[
-  H_u \sim \PY\big(a,\ b,\ B_u\big), \qquad
-  B_u(T) = G_u(\text{root symbol of } T) \times \prod_{\text{children } i} P_{u_i}(T_i),
-\]
-where $G_u$ is a context model of the previous section (the \emph{base}), $u_i$ is the position of
-child $i$, and $P_{u_i}$ is that position's own adaptor $H_{u_i}$ if it is adapted, or the base
-$B_{u_i}$ if not. In the restaurant picture, the customers are now whole (sub)trees and each table
-serves a whole tree. A new tree either joins a table serving the same tree (\emph{reusing} it whole), or
-opens a new table, in which case it is built symbol by symbol from the base. The predictive probability
-of a tree $T$ at an adapted position is
-\begin{equation}\label{eq:adaptor}
-  P(T) = \frac{n_T - a\, K_T + (b + a K)\, B_u(T)}{b + n},
+\paragraph{Subtrees.} A \emph{subtree} is a node together with everything below it. Every node of a tree
+is the top of one subtree. Figure~\ref{fig:subtrees} shows three of the subtrees of Michaelis--Menten:
+the whole tree (topped by node 1), the fraction $x/(a+x)$ (topped by node 3) and the denominator $a+x$
+(topped by node 5). We write $T$ for a tree or subtree, $\mathrm{top}(T)$ for the symbol at its top node,
+and $T_1, T_2$ for the subtrees hanging from that node's children. For $T = x/(a+x)$:
+$\mathrm{top}(T) = \texttt{/}$, $T_1 = x$ and $T_2 = a+x$.
+
+\begin{figure}[ht]
+\centering
+\newcommand{\mmfull}[3]{%
+  \node[sym, #1] (n1) at (0,0)      {*};
+  \node[sym, #1] (n2) at (-0.8,-0.8) {a};
+  \node[sym, #2] (n3) at (0.8,-0.8)  {/};
+  \node[sym, #2] (n4) at (0.25,-1.6) {x};
+  \node[sym, #3] (n5) at (1.35,-1.6) {+};
+  \node[sym, #3] (n6) at (0.8,-2.4)  {a};
+  \node[sym, #3] (n7) at (1.9,-2.4)  {x};
+  \foreach \a/\b in {n1/n2,n1/n3,n3/n4,n3/n5,n5/n6,n5/n7} \draw[gray] (\a) -- (\b);}
+\begin{tikzpicture}[sym/.style={font=\ttfamily\small, inner sep=1.5pt, minimum size=5mm, circle},
+                    on/.style={draw, fill=blue!20}, off/.style={text=gray!60}]
+  \begin{scope}\mmfull{on}{on}{on}
+    \node[font=\footnotesize, align=center] at (0.5,-3.3) {topped by node 1:\\$a\cdot x/(a+x)$};\end{scope}
+  \begin{scope}[xshift=4.6cm]\mmfull{off}{on}{on}
+    \node[font=\footnotesize, align=center] at (0.5,-3.3) {topped by node 3:\\$x/(a+x)$};\end{scope}
+  \begin{scope}[xshift=9.2cm]\mmfull{off}{off}{on}
+    \node[font=\footnotesize, align=center] at (0.5,-3.3) {topped by node 5:\\$a+x$};\end{scope}
+\end{tikzpicture}
+\caption{Three of the seven subtrees of the Michaelis--Menten tree (shaded). Each node is the top of
+one subtree: the node and everything below it.}
+\label{fig:subtrees}
+\end{figure}
+
+\paragraph{Positions.} Where a subtree sits in a larger tree is described exactly as for a single node:
+by the context of its top node (Section~\ref{sec:trees}). We call this the subtree's \emph{position}
+$u$. ``At position $u$'' means ``hanging from a node whose context is $u$''. The whole tree is at the
+\emph{root position}; in Michaelis--Menten the subtree $x/(a+x)$ is at the position ``second child of
+\texttt{*}, left sibling \texttt{a}''.
+
+\paragraph{Building a subtree from scratch: the base.} Without reuse, a subtree at position $u$ is built
+exactly as in the context models: choose its top symbol from $G_u$, then build each child's subtree at
+that child's own position $u_i$. Its probability is
+\begin{equation}\label{eq:base}
+  B_u(T) = G_u\big(\mathrm{top}(T)\big) \times \prod_{\text{children } i} P_{u_i}(T_i),
 \end{equation}
-where $n$ is the number of trees seen at that position, $K$ the number of tables, and $n_T$, $K_T$ the
-customers and tables of tree $T$.
+where $P_{u_i}$ is the probability of the child's subtree at its own position (defined below). If no
+position allows reuse, this is just the product of symbol probabilities of
+eq.~\eqref{eq:product}. For Michaelis--Menten at the root position,
+$B_{\text{root}}(T) = G_{\text{root}}(\texttt{*}) \times P_{u_2}(a) \times P_{u_3}\big(x/(a+x)\big)$, with
+$u_2$ and $u_3$ the positions of nodes 2 and 3.
+
+\paragraph{Reusing whole subtrees: the adaptor.} At an \emph{adapted} position, the subtree is instead
+drawn from an adaptor
+\[
+  H_u \sim \PY\big(a,\ b,\ B_u\big),
+\]
+a Pitman--Yor process whose base is the build-from-scratch distribution $B_u$. In the restaurant
+picture (Figure~\ref{fig:adaptor-rest}) there is one restaurant per adapted position, its customers are
+the training subtrees found at that position, and each table serves a whole subtree. A new subtree
+either joins a table already serving that exact subtree, reusing it whole, or opens a new table, whose
+subtree is built from scratch with probability~\eqref{eq:base}. So $P_u = H_u$ at an adapted position
+and $P_u = B_u$ at any other.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[tab/.style={draw, circle, minimum size=17mm, fill=gray!10, font=\small, align=center},
+                    cust/.style={circle, fill=black!70, inner sep=0pt, minimum size=1.8mm}]
+  \foreach \x/\lab/\n in {0/{$\dfrac{ax}{a+x}$}/8, 3.0/{$a\,e^{ax}$}/5, 6.0/{$\dfrac{ax}{a+x}$}/2, 9.0/{$a+ax$}/3} {
+    \node[tab] at (\x,0) {\lab};
+    \foreach \j in {1,...,\n} \node[cust] at ({\x+1.12*cos(90+(\j-0.5)*360/\n)},{1.12*sin(90+(\j-0.5)*360/\n)}) {};
+  }
+  \node[draw, dashed, circle, minimum size=17mm, font=\small, align=center] at (12.0,0) {new:\\build\\from $B$};
+  \node[font=\footnotesize, text width=14cm, align=center] at (6,-1.9)
+    {root position: 18 training forms at 4 tables; two tables serve Michaelis--Menten};
+\end{tikzpicture}
+\caption{The adaptor restaurant at the root position, with made-up numbers. Customers are whole training
+forms; each table serves one whole form. A new form joins a table serving the same form (reusing it) or
+opens a new table and is built symbol by symbol from the base $B_{\text{root}}$, eq.~\eqref{eq:base}.
+As in Figure~\ref{fig:crp}, two tables can serve the same form.}
+\label{fig:adaptor-rest}
+\end{figure}
+
+\paragraph{The probability of a subtree.} The predictive probability of $T$ at an adapted position $u$
+is eq.~\eqref{eq:py} with trees in place of symbols:
+\begin{equation}\label{eq:adaptor}
+  P_u(T) = \frac{n_T - a\, K_T + (b + a K)\, B_u(T)}{b + n},
+\end{equation}
+where $n$ is the number of training subtrees at position $u$, $K$ the number of tables, and $n_T$, $K_T$
+the customers and tables serving $T$. The first term is reuse, the second is building from scratch.
+
+\begin{example}\label{ex:adaptor}
+In Figure~\ref{fig:adaptor-rest}, take $a = 0.5$ and $b = 1$, so $n = 18$ and $K = 4$, and Michaelis--Menten
+has $n_T = 10$ customers at $K_T = 2$ tables. Its probability at the root is
+\[
+  P_{\text{root}}(\text{MM}) = \frac{10 - 0.5\times 2 + (1 + 0.5\times 4)\, B_{\text{root}}(\text{MM})}{1 + 18}
+  = 0.47 + 0.16\, B_{\text{root}}(\text{MM}),
+\]
+about $0.47$, whereas building it from scratch gives only $B_{\text{root}}(\text{MM})$, around $0.01$. A
+form never seen at the root ($n_T = K_T = 0$) gets $0.16\,B_{\text{root}}(T)$: its build-from-scratch
+probability, multiplied by the share $(b+aK)/(b+n)$ kept for new tables.
+\end{example}
 
 The two terms of~\eqref{eq:adaptor} explain the behaviour we see in the results. A form seen often gets
-roughly its corpus frequency $(n_T - aK_T)/(b+n)$, far more than the base alone would give. A form never
-seen gets only the base probability multiplied by the share kept for new tables,
-$(b + aK)/(b + n)$, which is well below one when the corpus repeats a modest number of forms many
-times. So adaptors win on familiar forms and pay a fixed toll on new ones.
+roughly its corpus frequency, far more than the base alone would give. A form never seen gets only the
+base probability multiplied by $(b + aK)/(b + n)$, which is well below one when the corpus repeats a
+modest number of forms many times. So adaptors win on familiar forms and pay a fixed toll on new ones.
+
+\paragraph{Reuse inside larger forms.} When positions below the root are adapted too, a familiar
+subtree can be reused inside an unfamiliar form. Take $a\cdot x/(a+x) + a$, Michaelis--Menten plus a
+constant (Figure~\ref{fig:reuse}). Its top symbol \texttt{+} comes from $G_{\text{root}}$; its first
+child's subtree, $a\cdot x/(a+x)$, is drawn from the adaptor at that child's position, ``first child of
+a \texttt{+} at the root'', and if that subtree has been seen there before it can be reused whole
+instead of being built symbol by symbol. Reuse is always within one position: a table at the root
+position cannot be used for a subtree hanging under a \texttt{+}, which has its own restaurant.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[sym/.style={font=\ttfamily\small, inner sep=1.5pt, minimum size=5mm, circle},
+                    re/.style={draw, fill=blue!20}, fr/.style={draw, fill=red!15}]
+  \node[sym, fr] (r)  at (0,0)     {+};
+  \node[sym, re] (n1) at (-1.6,-0.9) {*};
+  \node[sym, fr] (c)  at (1.6,-0.9)  {a};
+  \node[sym, re] (n2) at (-2.4,-1.7) {a};
+  \node[sym, re] (n3) at (-0.8,-1.7) {/};
+  \node[sym, re] (n4) at (-1.35,-2.5) {x};
+  \node[sym, re] (n5) at (-0.25,-2.5) {+};
+  \node[sym, re] (n6) at (-0.8,-3.3) {a};
+  \node[sym, re] (n7) at (0.3,-3.3)  {x};
+  \foreach \a/\b in {r/n1,r/c,n1/n2,n1/n3,n3/n4,n3/n5,n5/n6,n5/n7} \draw[gray] (\a) -- (\b);
+  \node[font=\footnotesize, anchor=west, text=red!60!black] at (0.4,0) {top symbol from $G_{\text{root}}$};
+  \node[font=\footnotesize, anchor=west, text=red!60!black] at (2.0,-0.9) {drawn at its own position};
+  \node[font=\footnotesize, align=left, text=blue!60!black] at (-4.6,-2.2)
+    {reused whole: one draw\\from the adaptor at\\``first child of a root \texttt{+}''};
+\end{tikzpicture}
+\caption{The form $a\cdot x/(a+x) + a$ under \texttt{tree\_ad3}. Blue: the subtree $a\cdot x/(a+x)$,
+which can be reused whole if it has been seen at this position; red: the parts drawn separately. A
+context model would instead multiply nine symbol probabilities.}
+\label{fig:reuse}
+\end{figure}
 
 The table counts also change what the base learns: the base sees one customer per \emph{table}, roughly
 one per distinct form, rather than one per occurrence. So frequent forms do not dominate the base, which
 then models the variety of forms rather than their popularity.
 
-The adaptor's parameters $(a, b)$ are shared within three groups (the root, first children, second
-children), with priors $a \sim \mathrm{Beta}(1,1)$ and $b \sim \mathrm{Gamma}(1,1)$. Inference is again
-MCMC: each training tree's seating is removed and a new one proposed from the top down, accepted or
-rejected by a Metropolis--Hastings step (exact, because the proposal's probability is tracked); between
-these updates the base's seating and all hyperparameters are updated as in
+The adaptor's parameters $(a, b)$ are shared within three groups (the root position, first children,
+second children), with priors $a \sim \mathrm{Beta}(1,1)$ and $b \sim \mathrm{Gamma}(1,1)$. Inference is
+again MCMC: each training tree's seating is removed and a new one proposed from the top down, accepted
+or rejected by a Metropolis--Hastings step (exact, because the proposal's probability is tracked);
+between these updates the base's seating and all hyperparameters are updated as in
 Section~\ref{sec:inference}. Predictions average over 10 snapshots, as before.
 
-\paragraph{\texttt{form\_ad}.} Only the root is adapted, with an \texttt{hpy2} base: a Pitman--Yor
-distribution over whole forms whose base is \texttt{hpy2}, which supplies the probability of new forms.
+\paragraph{\texttt{form\_ad}.} Only the root position is adapted, with an \texttt{hpy2} base: whole forms
+can be reused (Figure~\ref{fig:adaptor-rest}), and any form not reused is built by \texttt{hpy2}.
 
 \paragraph{\texttt{form\_ad3\_depth}.} As \texttt{form\_ad}, with the \texttt{hpy3\_depth} base.
 
-\paragraph{\texttt{tree\_ad3}.} Every position is adapted (any subtree can be reused anywhere, e.g.\ a
-saturating term $x/(c+x)$ inside a larger form), with an $n=3$ base without depth.
+\paragraph{\texttt{tree\_ad3}.} Every position is adapted, so subtrees can be reused inside larger forms
+(Figure~\ref{fig:reuse}), with an $n=3$ base without depth.
 
 %=========================================================================
 \section{Grammar priors (PCFGs)}\label{sec:pcfg}
