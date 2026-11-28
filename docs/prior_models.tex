@@ -4,7 +4,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tikz}
-\usetikzlibrary{positioning}
+\usetikzlibrary{positioning,decorations.pathreplacing}
 \usepackage{hyperref}
 
 \newtheorem{example}{Example}
@@ -388,10 +388,9 @@ $c_{w}$ ($w$ one of the 13 symbols), $c = \sum_w c_w$ in total. How should we es
 
 \paragraph{Maximum likelihood.} $\hat G_u(w) = c_w/c$. This gives probability zero to every symbol not
 seen in context $u$, and so (by the product~\eqref{eq:product}) probability zero to every tree that
-uses an unseen (context, symbol) pair. With hundreds of contexts and limited data this is fatal.
+uses an unseen (context, symbol) pair.
 
-\paragraph{Dirichlet prior.} Put a Dirichlet prior on $G_u$ with mean $H$ (some distribution over the
-symbols) and total concentration $\theta>0$, i.e.\ $G_u \sim \mathrm{Dirichlet}(\theta H)$. The
+\paragraph{Dirichlet prior.} Put a Dirichlet prior on $G_u$ with mean $H$ (itself a simplex, representing a valid probability distribution over the finite symbol set) and total concentration $\theta>0$, i.e.\ $G_u \sim \mathrm{Dirichlet}(\theta H)$. The
 posterior predictive probability of the next symbol is
 \begin{equation}\label{eq:dirichlet}
   P(w \mid \text{counts}) = \frac{c_w + \theta H(w)}{c + \theta}.
@@ -405,8 +404,55 @@ description. Picture a restaurant whose customers are the training observations,
 table serves one dish (a symbol). A new customer joins an existing table with probability proportional
 to the number of people already at it, or opens a new table with probability proportional to $\theta$,
 in which case the new table's dish is drawn from $H$. Summing over tables, the probability that the next
-customer eats $w$ is exactly~\eqref{eq:dirichlet}. The table picture looks like extra baggage here, but
-it is what makes the next two steps possible.
+customer eats $w$ is exactly~\eqref{eq:dirichlet}.
+
+\paragraph{An unusual use of the restaurant.} The Chinese restaurant is usually met with a
+\emph{continuous} base distribution $H$, for example in Dirichlet process mixture models, where $H$ is a
+prior over cluster parameters. Then two new tables draw the same dish with probability zero, so each
+table has its own dish and tables and distinct values are the same thing. Here $H$ is a \emph{discrete}
+distribution over just 13 symbols, so several tables can serve the same dish (Figure~\ref{fig:crp}).
+The count $c_w$ for a symbol is then split over $t_w$ tables, and the seating carries information
+that the counts alone do not. For the Dirichlet case this does not matter: the predictive
+probability~\eqref{eq:dirichlet} depends only on the counts $c_w$, so the restaurant is just a way of
+picturing it. In the Pitman--Yor and hierarchical models below it does matter: the number of tables
+$t_w$ serving each symbol sets how much probability is discounted (Section~\ref{sec:py}) and how many
+observations are passed up to the shorter context (Section~\ref{sec:hpy}). The seating is therefore an
+unknown that has to be inferred along with $d$ and $\theta$ (Section~\ref{sec:inference}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[tab/.style={draw, circle, minimum size=11mm, fill=gray!10, font=\ttfamily\large},
+                    cust/.style={circle, fill=black!70, inner sep=0pt, minimum size=2mm}]
+\node[tab, fill=blue!15] (t0) at (0.0,0) {x};
+\node[cust] at (0.00,0.85) {};
+\node[cust] at (-0.81,0.26) {};
+\node[cust] at (-0.50,-0.69) {};
+\node[cust] at (0.50,-0.69) {};
+\node[cust] at (0.81,0.26) {};
+\node[font=\footnotesize, align=center] at (0.0,-1.55) {table 1\\5 customers};
+\node[tab] (t1) at (2.6,0) {a};
+\node[cust] at (2.60,0.85) {};
+\node[cust] at (1.86,-0.43) {};
+\node[cust] at (3.34,-0.43) {};
+\node[font=\footnotesize, align=center] at (2.6,-1.55) {table 2\\3 customers};
+\node[tab, fill=blue!15] (t2) at (5.2,0) {x};
+\node[cust] at (5.20,0.85) {};
+\node[cust] at (5.20,-0.85) {};
+\node[font=\footnotesize, align=center] at (5.2,-1.55) {table 3\\2 customers};
+\node[tab] (t3) at (7.8,0) {+};
+\node[cust] at (7.80,0.85) {};
+\node[font=\footnotesize, align=center] at (7.8,-1.55) {table 4\\1 customer};
+\node[draw, dashed, circle, minimum size=11mm, font=\large] (new) at (10.4,0) {?};
+\node[font=\footnotesize, align=center] at (10.4,-1.55) {new table\\dish drawn from $H$};
+\node[font=\footnotesize, text=blue!60!black] at (2.6,-2.35) {dish \texttt{x}: $c_{\texttt{x}} = 7$ customers at $t_{\texttt{x}} = 2$ tables (tables 1 and 3, shaded)};
+\end{tikzpicture}
+\caption{A restaurant for one context $u$ with 11 customers (training observations) at four tables.
+Because $H$ puts mass on only 13 symbols, two tables can serve the same dish: here tables 1 and 3
+both serve \texttt{x}. A new customer joins table $k$ with probability proportional to its size
+(minus $d$ in the Pitman--Yor case) or opens a new table, whose dish is drawn from $H$ and may
+again be \texttt{x}.}
+\label{fig:crp}
+\end{figure}
 
 %=========================================================================
 \section{The Pitman--Yor process}\label{sec:py}
