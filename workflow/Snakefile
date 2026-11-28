@@ -1420,3 +1420,7 @@ rule paper1_report:
 rule paper1:
     input:
         rules.paper1_report.output,
+
+
+# mechanism-derived prior component (config mechprior)
+include: "rules/mechprior.smk"

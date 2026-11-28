@@ -1,0 +1,25 @@
+## Notes
+
+* **Canonicaliser fix (branch `canon`, not merged).** Every key here, literature and mechanism, is canonicalised by the
+  canonicaliser on `themes`. The fix on `canon` removes redundant constants in rank-deficient forms, re-canonicalises
+  keys to a fixed point and replaces the wall-clock limit by a CPU-time limit. Where it would change these results:
+  (i) literature keys with redundant constants would merge with their identifiable family, so some mechanism forms
+  now counted novel could become seen, and the seen / novel split of every test set shifts; (ii) ecocat2's redundant
+  novel form `c0*(c1 + c2*x1)*(c3 + x1)/(c4 + x1)` is the rational family (quadratic)/(linear), which a mechanism
+  could generate; (iii) the mechanism forms themselves are free-coefficient families with no redundant constants by
+  construction (one coefficient fixed in each denominator), so their keys should not change, except through the
+  fixed-point re-canonicalisation. P_lit and P_mech would both need refitting after a corpus rebuild.
+* **Circularity.** The mechanism-class tests score P_mech on forms of the same generator family it was trained on.
+  The `heldout` setting changes sizes and probabilities, but every form is still a free-coefficient family of the same
+  kind (rationals, exponential sums, ratios of exp(c/x1) sums). Gains there show that P_mech transfers within its own
+  families, not that it helps on literature forms; the literature tests (LOSO, hold-out sources, temporal) are the
+  ones that matter for paper 1.
+* **What lambda trades.** P_lambda gives up log(1 - lambda) on forms P_mech scores far below P_lit (most literature
+  forms) and gains up to log(lambda P_mech / P_lit) on forms P_mech scores far above it (mechanism-like novel forms).
+  At lambda = 0.1 the most a seen literature form can lose is log(0.9) = 0.105 nats.
+* **Foraging class.** Feeding rates from a forager's time budget (Holling II and III, Beddington-DeAngelis,
+  Crowley-Martin, ratio dependence, Erlang handling, prey escape, an alternative prey, satiation with a finite gut),
+  with x1 the prey density or the predator density, observed as the per-capita intake, the per-capita prey mortality
+  or the total intake. The closed forms are checked exactly in tests/test_foraging.py. Like the enzyme class, every
+  form is a rational function of x1, so it cannot produce the transcendental novel forms of ecocat2 (tanh, sin,
+  mortality laws, log-normal humps).

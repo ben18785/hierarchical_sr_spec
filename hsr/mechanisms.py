@@ -33,7 +33,8 @@ Mechanism generator (``random_mechanism``):
 * with probability p_deadend an extra x-free dead-end state (e.g. an
   isomerisation) is attached.
 
-Three mechanism classes (``CLASSES``; ``generate_class``) give three corpora:
+Four mechanism classes (``CLASSES``; ``generate_class``) give four corpora (foraging is
+used by the mechanism-derived prior component, hsr.mechprior):
 
 enzyme (x1 = ligand concentration)
     ``random_mechanism`` as above; form = free-coefficient rational family.
@@ -90,6 +91,39 @@ temperature (x1 = absolute temperature)
     mechanisms whose flux vanishes at saturation (substrate inhibition), forms
     with more than max_terms exponential terms in all, and (every class) forms
     that do not canonicalise or have more than max_consts constants.
+
+foraging (x1 = prey density or predator density)
+    ``random_foraging_mechanism``: a forager's time budget as a continuous-time
+    Markov chain (``foraging_chain``): searching, an Erlang sequence of h
+    handling stages (h uniform on 1..max_handling) ending in a capture (the
+    counted flux), and with their probabilities: escape of the prey from the
+    first stage (p_escape), an alternative prey at fixed density (p_alt),
+    interference with conspecifics (p_interf) while searching only
+    (Beddington-DeAngelis) or, with probability p_cm, from every state with the
+    budget frozen while interfering (Crowley-Martin), and satiation (p_gut): a
+    gut of capacity G (uniform on 1..max_gut) whose levels each carry the
+    searching/handling block, a capture moving the forager up one level and
+    digestion down one, with a hunger-dependent encounter rate with
+    probability p_hunger. x1 is the prey density (encounter rate a x1, or
+    a x1^2 for a type III response with probability p_type3) or, with
+    probability p_predator, the predator density (prey density fixed:
+    interference at rate c x1 and, with probability p_ratio, a ratio-dependent
+    encounter rate a/x1 or a/x1^2). The observed rate is the per-capita intake
+    or, with probability p_obs, the per-capita prey mortality (intake / x1,
+    x1 = prey) or the total intake (x1 * intake, x1 = predator). The intake is
+    a ratio of polynomials in x1 (the steady state of a linear system, as for
+    enzymes) and its form is the free-coefficient rational family of
+    ``mechanism_form``. Holling II and III, Beddington-DeAngelis,
+    Crowley-Martin and Arditi-Ginzburg come out exactly
+    (tests/test_foraging.py). Mechanisms whose rate does not depend on x1 are
+    dropped and counted.
+
+Exact solvers: the steady state at numeric rate constants is solved in the
+field QQ(x1) and the temperature class's flux polynomials are determinants
+in the polynomial ring of the rate constants (sympy DomainMatrix); both give
+exactly what the generic sympy solve gives (the committed corpora are
+reproduced) at a small fraction of the cost. ``generate_class`` takes a
+``gen`` dict of generator keyword arguments (config mechprior.settings).
 """
 from __future__ import annotations
 
@@ -98,6 +132,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import sympy as sp
+from sympy.polys.matrices import DomainMatrix
 
 X = sp.Symbol("x1", positive=True)
 
@@ -109,8 +144,11 @@ class Mechanism:
     release: list = field(default_factory=list)  # names of product-release edges (net flux counted)
     description: str = ""
 
-    def add(self, i, k, binds_x=False):
-        name = f"k{len(self.edges)}"
+    def add(self, i, k, binds_x=False, name=None):
+        """Add the transition i -> k with rate k_name * x1**binds_x (binds_x: a
+        bool, or an integer power of x1 such as 2 or -1). ``name`` ties the
+        rate constant to an existing edge's (the same constant on both)."""
+        name = name or f"k{len(self.edges)}"
         self.edges.append((i, k, binds_x, name))
         return name
 
@@ -119,14 +157,18 @@ class Mechanism:
 
     def flux(self, values=None):
         """Steady-state net flux through the release edges (sympy, in x1 and the
-        k's, or in x1 only when ``values`` maps each k name to a number)."""
-        ks = self.symbols() if values is None else {n: sp.Integer(v) for n, v in values.items()}
+        k's, or in x1 only when ``values`` maps each k name to a number). A
+        release name counts the flux through every edge carrying that rate
+        constant (tied rates; e.g. one completion step per gut level)."""
+        if values is not None:
+            return self._flux_numeric(values)
+        ks = self.symbols()
         m = self.n_states
         Q = sp.zeros(m, m)
         rate = {}
         for i, k, bx, name in self.edges:
-            r = ks[name] * (X if bx else 1)
-            rate[name] = (i, r)
+            r = ks[name] * X ** int(bx)
+            rate.setdefault(name, []).append((i, r))
             Q[k, i] += r
             Q[i, i] -= r
         A = Q.copy()
@@ -134,15 +176,37 @@ class Mechanism:
         b = sp.zeros(m, 1)
         b[m - 1] = 1
         p = A.LUsolve(b)
-        f = 0
+        return sp.cancel(sp.together(self._release_flux(rate, p, 0)))
+
+    def _release_flux(self, rate, p, zero):
+        f = zero
         for name in self.release:
-            i, r = rate[name]
-            f += r * p[i]
+            for i, r in rate[name]:
+                f += r * p[i]
             rev = self._reverse.get(name)
             if rev is not None:
-                j, rr = rate[rev]
-                f -= rr * p[j]
-        return sp.cancel(sp.together(f))
+                for j, rr in rate[rev]:
+                    f -= rr * p[j]
+        return f
+
+    def _flux_numeric(self, values):
+        """``flux`` at numeric rate constants, solved exactly in the field
+        QQ(x1) (sympy DomainMatrix; the same rational function as the generic
+        sympy solve, about 75 times faster)."""
+        K = sp.QQ.frac_field(X)
+        m = self.n_states
+        Q = [[K.zero] * m for _ in range(m)]
+        rate = {}
+        for i, k, bx, name in self.edges:
+            r = K.convert(sp.Integer(values[name]) * X ** int(bx))
+            rate.setdefault(name, []).append((i, r))
+            Q[k][i] += r
+            Q[i][i] -= r
+        for j in range(m):
+            Q[m - 1][j] = K.one
+        p = DomainMatrix(Q, (m, m), K).lu_solve(DomainMatrix([[K.zero]] * (m - 1) + [[K.one]], (m, 1), K))
+        p = [p[i, 0].element for i in range(m)]
+        return sp.cancel(K.to_sympy(self._release_flux(rate, p, K.zero)))
 
     _reverse: dict = field(default_factory=dict)
 
@@ -243,14 +307,21 @@ def family_string(sn, sd):
     return f"({num})/({den})"
 
 
+_CANON_CACHE: dict = {}
+
+
 def _canon(expr, max_consts):
     """Canonical skeleton (no constant cap inside canonicalise; the cap is
-    applied here so that drops can be counted by reason)."""
+    applied here so that drops can be counted by reason). Cached by the
+    expression's string: many mechanisms share one family."""
     from .canonical import canonicalise
-    try:
-        sk = canonicalise(expr, max_consts=None)
-    except Exception:
-        return None, "canonical_none"
+    s = str(expr)
+    if s not in _CANON_CACHE:
+        try:
+            _CANON_CACHE[s] = canonicalise(expr, max_consts=None)
+        except Exception:
+            _CANON_CACHE[s] = None
+    sk = _CANON_CACHE[s]
     if sk is None:
         return None, "canonical_none"
     if max_consts is not None and sk.n_consts > max_consts:
@@ -451,29 +522,28 @@ def flux_polys(mech, ligand):
     """(N, D): steady-state net flux through the release edges as a ratio of
     polynomials in the rate-constant symbols (and ``ligand`` on binding
     steps), by the matrix-tree theorem: p_i is proportional to the principal
-    minor of the Laplacian -Q with row and column i deleted."""
+    minor of the Laplacian -Q with row and column i deleted (determinants
+    computed exactly in the polynomial ring, sympy DomainMatrix)."""
     ks = mech.symbols()
+    R = sp.ZZ[tuple(sorted(ks.values(), key=str)) + (ligand,)]   # exact determinants in ZZ[k, ligand]
     m = mech.n_states
-    L = sp.zeros(m, m)
+    L = [[R.zero] * m for _ in range(m)]
     rate = {}
     for i, k, bx, name in mech.edges:
-        r = ks[name] * (ligand if bx else 1)
-        rate[name] = (i, r)
-        L[k, i] -= r
-        L[i, i] += r
+        r = R.convert(ks[name] * ligand ** int(bx))
+        rate.setdefault(name, []).append((i, r))
+        L[k][i] -= r
+        L[i][i] += r
     minors = []
     for i in range(m):
         idx = [j for j in range(m) if j != i]
-        minors.append(sp.expand(L.extract(idx, idx).det(method="berkowitz")) if m > 1 else sp.Integer(1))
-    N = 0
-    for name in mech.release:
-        i, r = rate[name]
-        N += r * minors[i]
-        rev = mech._reverse.get(name)
-        if rev is not None:
-            j, rr = rate[rev]
-            N -= rr * minors[j]
-    return sp.expand(N), sp.expand(sum(minors))
+        minors.append(DomainMatrix([[L[a][b] for b in idx] for a in idx], (m - 1, m - 1), R).det()
+                      if m > 1 else R.one)
+    N = mech._release_flux(rate, minors, R.zero)
+    D = R.zero
+    for x in minors:
+        D += x
+    return R.to_sympy(N), R.to_sympy(D)
 
 
 @dataclass
@@ -485,8 +555,11 @@ class ThermalMechanism:
     description: str = ""
 
 
-def random_thermal_mechanism(rng, max_states=4, max_extra=2, p_inact=0.4, p_eyring=0.3, p_saturating=0.5):
-    mech = random_mechanism(rng, max_states=max_states, max_extra=max_extra)
+def random_thermal_mechanism(rng, max_states=4, max_extra=2, p_inact=0.4, p_eyring=0.3, p_saturating=0.5,
+                             enzyme=None):
+    """``enzyme``: further keyword arguments of the underlying random_mechanism
+    (p_rev, p_second, p_deadend; default: its defaults)."""
+    mech = random_mechanism(rng, max_states=max_states, max_extra=max_extra, **(enzyme or {}))
     desc = [mech.description]
     n_inact = 0
     for which in range(2):
@@ -560,24 +633,205 @@ def thermal_form(th, max_terms=6, max_consts=8, why=None):
             "eyring": th.eyring, "saturating": th.saturating, "n_inact": th.n_inact}
 
 
+# ============================================================ foraging
+@dataclass
+class ForagingMechanism:
+    """A forager's time budget as a continuous-time Markov chain (``mech``)
+    and what is observed: the feeding rate (flux through the last handling
+    stage) times x1**obs_power."""
+    mech: Mechanism
+    variable: str = "prey"            # what x1 is: prey density N or predator density P
+    obs_power: int = 0                # 0 per-capita intake; -1 per-capita prey mortality; +1 total intake
+    type3: bool = False
+    ratio: bool = False
+    interference: str = "none"        # none | searching (Beddington-DeAngelis) | all (Crowley-Martin)
+    n_handling: int = 1
+    gut: int = 0                      # gut capacity (0: no satiation)
+    description: str = ""
+
+
+def foraging_chain(n_handling=1, q_enc=1, escape=False, alt_prey=False, interference="none", q_int=0, gut=0,
+                   hunger=False):
+    """The time-budget chain of a forager (module docstring, class foraging).
+
+    Without a gut (gut = 0): state 0 searches; it meets focal prey at rate
+    a x1**q_enc and then passes through handling stages 1..n_handling
+    (sequential, first-order: an Erlang handling time), the last returning to
+    searching with the prey eaten (the counted flux). Optional: the prey
+    escapes from stage 1 back to searching; an alternative prey at fixed
+    density (search -> A -> search, not counted); interference with
+    conspecifics at rate c x1**q_int and recovery at a constant rate, only
+    while searching (one interference state; Beddington-DeAngelis) or from
+    every state, the time budget being frozen while interfering (every state
+    doubled; Crowley-Martin).
+
+    With a gut of capacity G = gut >= 1 (satiation; Metz & van Batenburg
+    1985, Jeschke et al. 2002): the block above is repeated for gut levels
+    g = 0..G-1; eating a prey (the last handling stage) moves the forager to
+    the searching state of level g+1, digestion moves a searching forager
+    from level g to g-1 at rate d, and a full forager (level G) does not
+    search, only digests. With ``hunger`` the encounter rate constant
+    differs between levels (hunger-dependent search), otherwise it is shared.
+    Crowley-Martin interference is not combined with a gut (downgraded to
+    interference while searching).
+
+    Tied rate constants (one name on several edges): handling, escape,
+    alternative prey, interference, recovery and digestion; the counted flux
+    is through every edge of the completion constant."""
+    if gut and interference == "all":
+        interference = "searching"
+    mech = Mechanism(n_states=0)
+    mech._reverse = {}
+    release = f"h{n_handling}"
+
+    def block(level, enc_name, nxt):
+        """Searching and handling states of one gut level; returns the searching state."""
+        s0 = mech.n_states
+        mech.n_states += n_handling + 1
+        mech.add(s0, s0 + 1, q_enc, name=enc_name)
+        for s in range(1, n_handling):
+            mech.add(s0 + s, s0 + s + 1, 0, name=f"h{s}")
+        mech.add(s0 + n_handling, s0 if nxt is None else nxt, 0, name=release)
+        if escape:
+            mech.add(s0 + 1, s0, 0, name="e")
+        states = list(range(s0, s0 + n_handling + 1))
+        if alt_prey:
+            a = mech.n_states
+            mech.n_states += 1
+            mech.add(s0, a, 0, name="b")
+            mech.add(a, s0, 0, name="hb")
+            states.append(a)
+        if interference == "searching":
+            i = mech.n_states
+            mech.n_states += 1
+            mech.add(s0, i, q_int, name="c")
+            mech.add(i, s0, 0, name="r")
+        return s0, states
+
+    if not gut:
+        _, states = block(0, "a", None)
+        if interference == "all":
+            nb = mech.n_states
+            mech.n_states = 2 * nb
+            for s in states:
+                mech.add(s, s + nb, q_int, name="c")
+                mech.add(s + nb, s, 0, name="r")
+        elif interference not in ("none", "searching"):
+            raise ValueError(interference)
+    else:
+        # level g's block is built after level g+1's searching state exists: build the full state first
+        full = 0
+        mech.n_states = 1
+        searching = [None] * (gut + 1)
+        searching[gut] = full
+        for g in range(gut - 1, -1, -1):
+            searching[g], _ = block(g, f"a{g}" if hunger else "a", searching[g + 1])
+        for g in range(1, gut + 1):
+            mech.add(searching[g], searching[g - 1], 0, name="d")
+    mech.release = [release]
+    return mech
+
+
+def random_foraging_mechanism(rng, max_handling=3, p_escape=0.2, p_type3=0.25, p_alt=0.2, p_interf=0.4, p_cm=0.4,
+                              p_predator=0.3, p_ratio=0.3, p_obs=0.3, p_gut=0.3, max_gut=3, p_hunger=0.5):
+    """A random forager time budget (module docstring, class foraging)."""
+    variable = "predator" if rng.random() < p_predator else "prey"
+    ratio = bool(rng.random() < p_ratio)
+    type3 = bool(rng.random() < p_type3)
+    if variable == "prey":
+        # encounter a N (type II) or a N^2 (type III: attack rate proportional to N); under ratio
+        # dependence a N / P with P fixed (absorbed into a); interference c P with P fixed
+        q_enc, q_int = (2 if type3 else 1), 0
+    else:
+        # N fixed: encounter rate constant, or (N / P)^1 or (N / P)^2 under ratio dependence;
+        # interference with conspecifics at rate c P
+        q_enc, q_int = ((-2 if type3 else -1) if ratio else 0), 1
+    h = int(rng.integers(1, max_handling + 1))
+    escape = bool(rng.random() < p_escape)
+    alt = bool(rng.random() < p_alt)
+    interference = "none"
+    if rng.random() < p_interf:
+        interference = "all" if rng.random() < p_cm else "searching"
+    obs = 0
+    if rng.random() < p_obs:
+        obs = -1 if variable == "prey" else 1
+    gut, hunger = 0, False
+    if rng.random() < p_gut:
+        gut = int(rng.integers(1, max_gut + 1))
+        hunger = bool(rng.random() < p_hunger)
+        if interference == "all":
+            interference = "searching"
+    mech = foraging_chain(h, q_enc, escape, alt, interference, q_int, gut, hunger)
+    desc = [f"x1 = {variable} density", f"{h} handling stage(s)", "type III encounter" if type3 else "type II encounter"]
+    if ratio:
+        desc.append("ratio-dependent encounter")
+    if escape:
+        desc.append("prey escape")
+    if alt:
+        desc.append("alternative prey")
+    desc.append({"none": "no interference", "searching": "interference while searching (Beddington-DeAngelis)",
+                 "all": "interference in every state (Crowley-Martin)"}[interference])
+    if gut:
+        desc.append(f"gut capacity {gut}" + (" with hunger-dependent search" if hunger else ""))
+    desc.append({0: "per-capita intake", -1: "per-capita prey mortality", 1: "total intake"}[obs])
+    return ForagingMechanism(mech, variable, obs, type3, ratio, interference, h, gut, "; ".join(desc))
+
+
+def foraging_flux(fm, values=None):
+    """Observed rate of a ForagingMechanism (sympy; in x1 and the rate
+    constants, or in x1 only at numeric ``values``)."""
+    return sp.cancel(fm.mech.flux(values) * X ** fm.obs_power)
+
+
+def foraging_form(fm, rng=None, max_consts=8, why=None):
+    """Canonical key (or None) and details of a forager: the free-coefficient
+    rational family of its observed rate (as mechanism_form)."""
+    rng = rng or np.random.default_rng(0)
+    why = {} if why is None else why
+    names = list(dict.fromkeys(name for *_, name in fm.mech.edges))
+    vals = {name: int(rng.integers(2, 10_000)) for name in names}
+    f = foraging_flux(fm, vals)
+    if not f.has(X):
+        why["reason"] = "no_x"
+        return None
+    sn, sd = support(f)
+    s = family_string(sn, sd)
+    sk, reason = _canon(s, max_consts)
+    if sk is None:
+        why["reason"] = reason
+        return None
+    return {"key": sk.key, "n_consts": sk.n_consts, "family": s, "num_support": sn, "den_support": sd,
+            "description": fm.description, "variable": fm.variable, "obs_power": fm.obs_power,
+            "type3": fm.type3, "ratio": fm.ratio, "interference": fm.interference, "n_handling": fm.n_handling, "gut": fm.gut,
+            "n_states": fm.mech.n_states, "edges": [[i, k, int(bx)] for i, k, bx, _ in fm.mech.edges]}
+
+
 # ============================================================ corpora
-CLASSES = ("enzyme", "compartment", "temperature")
-X_MEANING = {"enzyme": "ligand concentration", "compartment": "time", "temperature": "absolute temperature"}
+CLASSES = ("enzyme", "compartment", "temperature", "foraging")
+X_MEANING = {"enzyme": "ligand concentration", "compartment": "time", "temperature": "absolute temperature",
+             "foraging": "prey or predator density"}
 
 
-def generate_class(cls, n, seed=0, max_consts=8, max_terms=6):
-    """n random mechanisms of one class -> (form records, Counter of drop reasons)."""
+def generate_class(cls, n, seed=0, max_consts=8, max_terms=6, gen=None):
+    """n random mechanisms of one class -> (form records, Counter of drop
+    reasons). ``gen``: keyword arguments of the class's random generator
+    (random_mechanism, random_compartment_system, random_thermal_mechanism,
+    random_foraging_mechanism); default: the generator's defaults."""
     from collections import Counter
     rng = np.random.default_rng(seed)
+    gen = dict(gen or {})
     out, drops = [], Counter()
     for i in range(n):
         why = {}
         if cls == "enzyme":
-            rec = mechanism_form(random_mechanism(rng), rng, max_consts=max_consts, why=why)
+            rec = mechanism_form(random_mechanism(rng, **gen), rng, max_consts=max_consts, why=why)
         elif cls == "compartment":
-            rec = compartment_form(random_compartment_system(rng), rng, max_consts=max_consts, why=why)
+            rec = compartment_form(random_compartment_system(rng, **gen), rng, max_consts=max_consts, why=why)
         elif cls == "temperature":
-            rec = thermal_form(random_thermal_mechanism(rng), max_terms=max_terms, max_consts=max_consts, why=why)
+            rec = thermal_form(random_thermal_mechanism(rng, **gen), max_terms=max_terms, max_consts=max_consts,
+                               why=why)
+        elif cls == "foraging":
+            rec = foraging_form(random_foraging_mechanism(rng, **gen), rng, max_consts=max_consts, why=why)
         else:
             raise ValueError(cls)
         if rec is None:
@@ -588,16 +842,46 @@ def generate_class(cls, n, seed=0, max_consts=8, max_terms=6):
     return out, drops
 
 
-def corpus_doc(cls, n, seed, max_consts=8, max_terms=6):
+def corpus_doc(cls, n, seed, max_consts=8, max_terms=6, gen=None):
     """Corpus-style document (per_model, freq, records) for one class."""
     from collections import Counter
-    recs, drops = generate_class(cls, n, seed, max_consts=max_consts, max_terms=max_terms)
+    recs, drops = generate_class(cls, n, seed, max_consts=max_consts, max_terms=max_terms, gen=gen)
     freq = Counter(r["key"] for r in recs)
-    return {"source": f"random {cls} mechanisms (hsr.mechanisms, x1 = {X_MEANING[cls]})", "class": cls,
-            "n_mechanisms": n, "seed": seed, "max_consts": max_consts, "max_terms": max_terms,
-            "dropped": dict(drops), "n_dropped": sum(drops.values()),
-            "per_model": {r["id"]: [r["key"]] for r in recs},
-            "freq": dict(freq.most_common()), "records": recs}
+    doc = {"source": f"random {cls} mechanisms (hsr.mechanisms, x1 = {X_MEANING[cls]})", "class": cls,
+           "n_mechanisms": n, "seed": seed, "max_consts": max_consts, "max_terms": max_terms,
+           "dropped": dict(drops), "n_dropped": sum(drops.values()),
+           "per_model": {r["id"]: [r["key"]] for r in recs},
+           "freq": dict(freq.most_common()), "records": recs}
+    if gen:
+        doc["generator"] = dict(gen)
+    return doc
+
+
+def corpus_summary(cls, n, seed, max_consts=8, max_terms=6, gen=None):
+    """Compact corpus of one class (no per-mechanism records): form
+    frequencies, constants per form and drop counts."""
+    from collections import Counter
+    recs, drops = generate_class(cls, n, seed, max_consts=max_consts, max_terms=max_terms, gen=gen)
+    freq = Counter(r["key"] for r in recs)
+    return {"class": cls, "x1": X_MEANING[cls], "n_mechanisms": n, "seeds": [seed], "max_consts": max_consts,
+            "max_terms": max_terms, "generator": dict(gen or {}), "dropped": dict(drops),
+            "freq": dict(freq.most_common()), "n_consts": {r["key"]: r["n_consts"] for r in recs}}
+
+
+def merge_summaries(docs):
+    """One compact corpus from shards of one class and generator setting."""
+    from collections import Counter
+    if len({d["class"] for d in docs}) != 1 or len({json.dumps(d["generator"], sort_keys=True) for d in docs}) != 1:
+        raise ValueError("shards of different classes or generator settings")
+    freq, drops, nc = Counter(), Counter(), {}
+    for d in docs:
+        freq.update(d["freq"])
+        drops.update(d["dropped"])
+        nc.update(d["n_consts"])
+    out = dict(docs[0])
+    out.update({"n_mechanisms": sum(d["n_mechanisms"] for d in docs), "seeds": [s for d in docs for s in d["seeds"]],
+                "dropped": dict(drops), "freq": dict(freq.most_common()), "n_consts": nc})
+    return out
 
 
 def main(argv=None):
@@ -608,13 +892,19 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-consts", type=int, default=8)
     ap.add_argument("--max-terms", type=int, default=6)
+    ap.add_argument("--gen", default="{}", help="JSON: keyword arguments of the class's random generator")
+    ap.add_argument("--summary", action="store_true", help="compact output (corpus_summary): no per-mechanism records")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    doc = corpus_doc(a.cls, a.n, a.seed, a.max_consts, a.max_terms)
+    gen = json.loads(a.gen)
+    if a.summary:
+        doc = corpus_summary(a.cls, a.n, a.seed, a.max_consts, a.max_terms, gen)
+    else:
+        doc = corpus_doc(a.cls, a.n, a.seed, a.max_consts, a.max_terms, gen)
     with open(a.out, "w") as fh:
         json.dump(doc, fh, indent=1)
-    print(f"{a.cls}: {len(doc['records'])} mechanisms, {len(doc['freq'])} distinct forms, "
-          f"{doc['n_dropped']} dropped {doc['dropped']}")
+    print(f"{a.cls}: {sum(doc['freq'].values())} mechanisms kept, {len(doc['freq'])} distinct forms, "
+          f"{sum(doc['dropped'].values())} dropped {doc['dropped']}")
 
 
 if __name__ == "__main__":

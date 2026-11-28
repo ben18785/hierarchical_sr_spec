@@ -180,3 +180,74 @@ paper1:
     rnls: {label: "CRAN nls code", licence: "GPL/MIT per package", route: "R parser of nls() calls"}
     ratelaws: {label: "SBO and COPASI rate laws", licence: "Artistic 2.0", route: "MathML / COPASI functions"}
     ecocat2: {label: "Ecology catalogue 2", licence: "GPL/MIT (formulas)", route: "transcribed, verified in R"}
+
+# mechanism-derived prior component (workflow/rules/mechprior.smk; hsr.mechprior):
+# P_lambda = (1 - lambda) P_lit + lambda P_mech, P_mech trained on random mechanisms
+# (hsr.mechanisms) of every class. Corpora, tree codes and fits run on GitHub Actions
+# (.github/workflows/mechprior.yml, started by a push that changes
+# .github/mechprior-trigger); the literature runs are read from a committed extract
+# (results/mechprior/lit.json.gz, rule mechprior_bundle, built locally from the
+# existing LOSO, hold-out and temporal run directories).
+#   settings: generator settings. n mechanisms per class in `shards` shards (shard j
+#     uses seed + j); gen: keyword arguments of each class's random generator
+#     (hsr.mechanisms; {} = the generator's defaults, i.e. the setting of the committed
+#     corpora hsr/data/corpus_mech_<class>.json).
+#   train: the setting P_mech is trained on; sensitivity: further training settings
+#     (variant A only); test: settings of the mechanism-class tests. `heldout` uses
+#     generator settings different from every training setting (larger mechanisms and
+#     other probabilities); `base0` is the committed seed-0 corpora's setting, the same
+#     generator as `base` with other seeds (fully circular; reference only).
+#   mech_variants: hsr.pyp variants (config hpyv) of P_mech variant A; src_variant: the
+#     source-hierarchical variant of variant B; lit_priors: P_lit; lambdas: reported grid
+#     (lambda chosen by LOSO on hsr.blend.w_grid); groups: Actions matrix jobs for the fits.
+mechprior:
+  classes: [enzyme, compartment, temperature, foraging]
+  max_consts: 8
+  max_terms: 6
+  train: base
+  sensitivity: [small, probs]
+  test: [heldout, base0]
+  mech_variants: [hpy2, hpy3_depth]
+  src_variant: hpy2_src
+  lit_priors: [hpy3_depth, fnprior_kn, tree_ad3]
+  lambdas: [0, 0.01, 0.03, 0.1, 0.3, 0.5]
+  groups: 12
+  settings:
+    base:
+      n: 20000
+      shards: 10
+      seed: 1000
+      gen: {enzyme: {}, compartment: {}, temperature: {}, foraging: {}}
+    small:          # smaller mechanisms
+      n: 20000
+      shards: 10
+      seed: 2000
+      gen:
+        enzyme: {max_states: 4, max_extra: 2, p_second: 0.4, p_deadend: 0.1}
+        compartment: {max_comp: 3}
+        temperature: {max_states: 3, max_extra: 1, p_inact: 0.3}
+        foraging: {max_handling: 2, max_gut: 2, p_gut: 0.2}
+    probs:          # the base sizes, other probabilities
+      n: 20000
+      shards: 10
+      seed: 3000
+      gen:
+        enzyme: {p_rev: 0.7, p_second: 0.4, p_deadend: 0.4}
+        compartment: {p_edge: 0.5, p_elim: 0.3, p_infusion: 0.5, p_transit: 0.4}
+        temperature: {p_inact: 0.6, p_eyring: 0.6, p_saturating: 0.3}
+        foraging: {p_escape: 0.4, p_type3: 0.5, p_alt: 0.4, p_interf: 0.6, p_cm: 0.6, p_predator: 0.5, p_gut: 0.5}
+    heldout:        # test only: larger mechanisms and other probabilities than any training setting
+      n: 4000
+      shards: 2
+      seed: 4000
+      gen:
+        enzyme: {max_states: 6, max_extra: 4, p_rev: 0.55, p_second: 0.7, p_deadend: 0.3}
+        compartment: {max_comp: 5, p_edge: 0.3, p_elim: 0.4, p_infusion: 0.4, p_transit: 0.3}
+        temperature: {max_states: 5, max_extra: 3, p_inact: 0.5, p_eyring: 0.45, p_saturating: 0.4, enzyme: {p_rev: 0.55}}
+        foraging: {max_handling: 4, max_gut: 4, p_gut: 0.45, p_escape: 0.3, p_type3: 0.35, p_alt: 0.3, p_interf: 0.5,
+                   p_cm: 0.5, p_predator: 0.4, p_ratio: 0.4, p_obs: 0.4}
+    base0:          # test only: the committed corpora's generator and seed (circular reference)
+      n: 1000
+      shards: 1
+      seed: 0
+      gen: {enzyme: {}, compartment: {}, temperature: {}, foraging: {}}
