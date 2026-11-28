@@ -479,12 +479,40 @@ Dirichlet does. Both $d$ and $\theta$ are learned from the data (Section~\ref{se
 What should the base $H$ be for context $u$? A natural choice is the distribution for a \emph{shorter}
 context: if $u = (\texttt{*}, \texttt{a})$ (``second child of a product whose first child is a
 constant''), a good prior guess for $G_u$ is the distribution for $(\texttt{a})$ or $(\texttt{*})$,
-which has more data. Centring $G_u$ on a shorter context's distribution is partial pooling, as in any
-hierarchical model: a context with plenty of training nodes follows its own counts, while a context
-with few is pulled towards the shorter context, and one with none simply uses it. We call $\pi(u)$ the
-\emph{coarser context} of $u$. Write
-$\pi(u)$ for the context obtained by dropping one component of $u$ (which one is dropped first is
-fixed for each prior; by default the most distant ancestor goes first, as in \texttt{fnprior}). The
+which has more data. Write $\pi(u)$ for the context obtained by dropping one component of $u$ (which
+one is dropped first is fixed for each prior; by default the most distant ancestor goes first, as in
+\texttt{fnprior}). We call $\pi(u)$ the \emph{coarser context} of $u$.
+
+Repeatedly dropping components links all the contexts into a tree of their own, with the empty context
+$\emptyset$ at the top (Figure~\ref{fig:ctxtree}). In this tree $\pi(u)$ is the \emph{parent} of $u$,
+and $u$ is one of the \emph{children} of $\pi(u)$. (These are parents and children of contexts, not of
+nodes in an expression tree.) A parent context describes more training nodes than any of its children: every node
+whose context is $(\texttt{*}, \texttt{a})$ also has left sibling \texttt{a}, so it fits the
+description $(\texttt{a})$ too, as do the nodes of $(\texttt{+}, \texttt{a})$ and so on. (How these
+nodes are counted in the parent's restaurant is subtler; see below.)
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[ctx/.style={draw, rounded corners, font=\small, inner sep=3pt},
+                    level distance=13mm, level 1/.style={sibling distance=52mm}, level 2/.style={sibling distance=24mm}, edge from parent/.style={draw, gray, ->, >=stealth}]
+  \node[ctx] {$\emptyset$ (empty context)}
+    child {node[ctx] {$(\texttt{a})$}
+      child {node[ctx, fill=blue!10] {$(\texttt{*}, \texttt{a})$}}
+      child {node[ctx, fill=orange!15] {$(\texttt{+}, \texttt{a})$}}}
+    child {node[ctx] {$(\texttt{x})$}
+      child {node[ctx] {$(\texttt{/}, \texttt{x})$}}
+      child {node[ctx] {$(\texttt{-}, \texttt{x})$}}};
+\end{tikzpicture}
+\caption{Part of the tree of contexts for second children with $n=2$. A context's parent is
+obtained by dropping its first component: $(\texttt{*},\texttt{a})$ (``second child of \texttt{*} whose
+left sibling is \texttt{a}'') and $(\texttt{+},\texttt{a})$ are both children of $(\texttt{a})$ (``second
+child whose left sibling is \texttt{a}''). The shaded contexts are the two child restaurants of
+Figure~\ref{fig:hcrp}.}
+\label{fig:ctxtree}
+\end{figure}
+
+Each $G_u$ is centred on its parent's distribution $G_{\pi(u)}$. This is partial pooling, as in any
+hierarchical model: a context with plenty of training nodes follows its own counts, a context with few
+is pulled towards its parent, and one with none simply uses its parent's distribution. The
 hierarchical Pitman--Yor model (Teh, 2006) is
 \begin{align}
   G_u &\sim \PY\big(d_{g(u)},\ \theta_{g(u)},\ G_{\pi(u)}\big) \quad \text{for every context } u, \label{eq:hpy}\\
@@ -499,8 +527,8 @@ training trees: every node of every form in the training corpus is one customer,
 symbol, in the restaurant of its full context. For example, each time Michaelis--Menten appears in the
 corpus it contributes seven customers, one in each of the seven restaurants listed in
 Example~\ref{ex:contexts} (a \texttt{+} in restaurant (\texttt{/}, \texttt{x}), and so on). Whenever a restaurant opens a new table, the dish for that table is drawn
-from the parent distribution $G_{\pi(u)}$; in the restaurant picture, this sends one customer to the
-parent restaurant. So the parent restaurant's customers are the \emph{tables} of its children, not the
+from the parent's distribution $G_{\pi(u)}$; in the restaurant picture, this sends one customer to the
+\emph{parent restaurant}, the restaurant of $\pi(u)$. So the parent restaurant's customers are the \emph{tables} of its children, not the
 raw observations. In symbols, the parent's count for $w$ is the number of tables serving $w$ in
 its children, $c_{\pi(u)w} = \sum_{v:\,\pi(v)=\pi(u)} t_{vw}$ (Figure~\ref{fig:hcrp}).
 
@@ -554,7 +582,7 @@ its children, $c_{\pi(u)w} = \sum_{v:\,\pi(v)=\pi(u)} t_{vw}$ (Figure~\ref{fig:h
 \end{tikzpicture}
 \caption{Two levels of the hierarchical restaurant. The contexts $u = (\texttt{*},\texttt{a})$ (left; the
 restaurant of Figure~\ref{fig:crp}) and $u' = (\texttt{+},\texttt{a})$ (right) both have $(\texttt{a})$ as
-their coarser context, obtained by dropping the parent. Each table in a child restaurant sends one customer, eating that
+their parent context (Figure~\ref{fig:ctxtree}), obtained by dropping the parent symbol \texttt{*} or \texttt{+}. Each table in a child restaurant sends one customer, eating that
 table's dish, to the parent restaurant (arrows; customers and arrows from $u'$ are orange). So the parent sees
 3 customers eating \texttt{x} (one per \texttt{x} table: two from $u$, one from $u'$), not the 11
 observations of \texttt{x}. Every restaurant still serves only the 13 symbols, so every $G$ is a
