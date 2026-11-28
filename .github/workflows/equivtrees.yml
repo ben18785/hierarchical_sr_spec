@@ -1,0 +1,239 @@
+# Equivalent trees (hsr.equivtrees; workflow/rules/equivtrees.smk; config
+# equivtrees): prior mass on non-canonical trees and on each test form's class
+# of equivalent trees, and the scores of three proper fixes. Every step is a
+# Snakemake target (pinned conda env workflow/envs/fnprior.yaml, and hsr.yaml for
+# the folds); the jobs pass intermediate files on as artifacts:
+#
+#   base         generalised map, folds of every run, fitted priors, forward samples
+#   canon        R / R* of every sampled tree (config equivtrees.jobs.canon jobs)
+#   constrained  merged canon map, forbidden configurations, constrained priors
+#   enum         per test form: class enumeration and every fix's log P (jobs.enum jobs)
+#   report       results/grammar/equivtrees.md / .json (artifact equivtrees-report)
+#
+# Nothing here fetches data. workflow_dispatch needs the file on the default
+# branch; until then a run is started by pushing a change to
+# .github/equivtrees-trigger on a branch (free text, e.g. the reason for the run).
+name: equivtrees
+on:
+  push:
+    paths:
+      - ".github/equivtrees-trigger"
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash -el {0}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      canon: ${{ steps.mk.outputs.canon }}
+      enum: ${{ steps.mk.outputs.enum }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - id: mk
+        run: |
+          read NC NE < <(python3 -c "import yaml; e = yaml.safe_load(open('config/config.yaml'))['equivtrees']['jobs']; print(e['canon'], e['enum'])")
+          echo "canon=[$(seq -s, 0 $((NC - 1)))]" >> "$GITHUB_OUTPUT"
+          echo "enum=[$(seq -s, 0 $((NE - 1)))]" >> "$GITHUB_OUTPUT"
+
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: folds, fits and samples
+        run: |
+          T=$(python -c "import yaml; e = yaml.safe_load(open('config/config.yaml'))['equivtrees']; print(' '.join(f'results/equivtrees/{r}/samples.json' for r in e['runs']))")
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $T \
+            --allowed-rules generalised holdout_folds temporal_folds loso_folds equivtrees_fit equivtrees_sample
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivtrees-base
+          path: |
+            results/grammar/generalised.json
+            results/grammar/*/folds.json
+            results/equivtrees/*/models.pkl
+            results/equivtrees/*/samples.json
+
+  canon:
+    needs: [plan, base]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.canon) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivtrees-base
+          path: results
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: order mtimes of downloaded files (upstream first)
+        run: |
+          for g in results/grammar/generalised.json "results/grammar/*/folds.json" "results/equivtrees/*/models.pkl" \
+                   "results/equivtrees/*/samples.json" "results/equivtrees/*/canon/*.json" "results/equivtrees/*/canon.json" \
+                   "results/equivtrees/*/constrained.json" "results/equivtrees/*/enum/*.json"; do
+            for f in $g; do [ -e "$f" ] && touch "$f"; done
+            sleep 1
+          done
+      - name: canon shards
+        run: |
+          T=$(python -c "import yaml; e = yaml.safe_load(open('config/config.yaml'))['equivtrees']; n = e['canon_shards']; j = e['jobs']['canon']; print(' '.join(f'results/equivtrees/{r}/canon/{i}of{n}.json' for r in e['runs'] for i in range(n) if i % j == ${{ matrix.job }}))")
+          echo "targets: $T"
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $T --allowed-rules equivtrees_canon_shard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivtrees-canon-${{ matrix.job }}
+          path: results/equivtrees/*/canon/
+
+  constrained:
+    needs: [canon]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivtrees-base
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: equivtrees-canon-*
+          path: results/equivtrees
+          merge-multiple: true
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: order mtimes of downloaded files (upstream first)
+        run: |
+          for g in results/grammar/generalised.json "results/grammar/*/folds.json" "results/equivtrees/*/models.pkl" \
+                   "results/equivtrees/*/samples.json" "results/equivtrees/*/canon/*.json" "results/equivtrees/*/canon.json" \
+                   "results/equivtrees/*/constrained.json" "results/equivtrees/*/enum/*.json"; do
+            for f in $g; do [ -e "$f" ] && touch "$f"; done
+            sleep 1
+          done
+      - name: merge and constrained priors
+        run: |
+          T=$(python -c "import yaml; e = yaml.safe_load(open('config/config.yaml'))['equivtrees']; print(' '.join(f'results/equivtrees/{r}/constrained.json' for r in e['runs']))")
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $T --allowed-rules equivtrees_canon equivtrees_constrained
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivtrees-constrained
+          path: |
+            results/equivtrees/*/canon.json
+            results/equivtrees/*/constrained.json
+
+  enum:
+    needs: [plan, constrained]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.enum) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivtrees-base
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivtrees-constrained
+          path: results/equivtrees
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: order mtimes of downloaded files (upstream first)
+        run: |
+          for g in results/grammar/generalised.json "results/grammar/*/folds.json" "results/equivtrees/*/models.pkl" \
+                   "results/equivtrees/*/samples.json" "results/equivtrees/*/canon/*.json" "results/equivtrees/*/canon.json" \
+                   "results/equivtrees/*/constrained.json" "results/equivtrees/*/enum/*.json"; do
+            for f in $g; do [ -e "$f" ] && touch "$f"; done
+            sleep 1
+          done
+      - name: enum shards
+        run: |
+          T=$(python -c "import yaml; e = yaml.safe_load(open('config/config.yaml'))['equivtrees']; n = e['enum_shards']; j = e['jobs']['enum']; print(' '.join(f'results/equivtrees/{r}/enum/{i}of{n}.json' for r in e['runs'] for i in range(n) if i % j == ${{ matrix.job }}))")
+          echo "targets: $T"
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $T --allowed-rules equivtrees_enum_shard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivtrees-enum-${{ matrix.job }}
+          path: results/equivtrees/*/enum/
+
+  report:
+    needs: [enum]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivtrees-base
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivtrees-constrained
+          path: results/equivtrees
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: equivtrees-enum-*
+          path: results/equivtrees
+          merge-multiple: true
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: order mtimes of downloaded files (upstream first)
+        run: |
+          for g in results/grammar/generalised.json "results/grammar/*/folds.json" "results/equivtrees/*/models.pkl" \
+                   "results/equivtrees/*/samples.json" "results/equivtrees/*/canon/*.json" "results/equivtrees/*/canon.json" \
+                   "results/equivtrees/*/constrained.json" "results/equivtrees/*/enum/*.json"; do
+            for f in $g; do [ -e "$f" ] && touch "$f"; done
+            sleep 1
+          done
+      - name: report
+        run: snakemake --use-conda --cores 1 --rerun-triggers=mtime equivtrees --allowed-rules equivtrees_report equivtrees
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivtrees-report
+          path: |
+            results/grammar/equivtrees.md
+            results/grammar/equivtrees.json
+            results/equivtrees/*/constrained.json
+            results/equivtrees/*/enum/
