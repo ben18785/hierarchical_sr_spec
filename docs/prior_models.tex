@@ -206,9 +206,31 @@ In this notation, the components a context can use are
   \item $d$: the depth, capped at 6;
   \item $s$: the corpus source of the training form (used by one variant only).
 \end{itemize}
-Following \texttt{fnprior}, with ``order'' $n$ a first child's context is its $n$ nearest ancestors
-$(a_n,\dots,a_1)$, and a second child's context is its $n-1$ nearest ancestors and its left sibling,
-$(a_{n-1},\dots,a_1,l)$. Whether a node is a first or a second child is always part of its context, so
+\paragraph{The order $n$.} How much of this information a context uses is set by a single number $n$,
+the \emph{order}: the number of neighbouring symbols the context contains. Following \texttt{fnprior},
+a first child's context is its $n$ nearest ancestors, $(a_n,\dots,a_1)$, and a second child's context
+is its $n-1$ nearest ancestors and its left sibling, $(a_{n-1},\dots,a_1,l)$; either way, $n$ symbols.
+Larger $n$ means more specific contexts, which predict better when there is enough training data for
+them, but there are many more of them and each has fewer training nodes. For two nodes of the
+Michaelis--Menten tree (Figure~\ref{fig:family}):
+\begin{center}
+\begin{tabular}{lll}
+  \toprule
+  $n$ & node 5 (\texttt{+}, a second child) & node 6 (\texttt{a}, a first child)\\
+  \midrule
+  0 & () & ()\\
+  1 & (left sibling \texttt{x}) & (parent \texttt{+})\\
+  2 & (parent \texttt{/}, left sibling \texttt{x}) & (grandparent \texttt{/}, parent \texttt{+})\\
+  3 & (grandparent \texttt{*}, parent \texttt{/}, left sibling \texttt{x}) & (great-grandparent \texttt{*}, grandparent \texttt{/}, parent \texttt{+})\\
+  \bottomrule
+\end{tabular}
+\end{center}
+With $n=0$ the context contains no symbols, only whether the node is a first or second child. The
+priors below are named after their order: \texttt{sym0} has $n=0$, \texttt{hpy2} has $n=2$ and
+\texttt{hpy3\_depth} has $n=3$ (plus the depth). Dropping a component to get the coarser context
+(Section~\ref{sec:hpy}) lowers $n$ by one.
+
+ Whether a node is a first or a second child is always part of its context, so
 the two never share a distribution, even when the listed symbols happen to agree: the numerator and
 the denominator of a division are predicted separately. The root counts as a first child.
 
