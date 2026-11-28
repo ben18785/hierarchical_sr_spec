@@ -518,9 +518,24 @@ hierarchical Pitman--Yor model (Teh, 2006) is
   G_u &\sim \PY\big(d_{g(u)},\ \theta_{g(u)},\ G_{\pi(u)}\big) \quad \text{for every context } u, \label{eq:hpy}\\
   G_{\emptyset} &\sim \PY\big(d_{0},\ \theta_{0},\ \Unif(13 \text{ symbols})\big), \notag
 \end{align}
-where $\emptyset$ is the empty context (all components dropped) and $g(u)$ is the \emph{group} of $u$:
-contexts with the same set of components and the same child position (first or second) share one pair
-$(d, \theta)$.
+where $\emptyset$ is the empty context (all components dropped) and $g(u)$ is the \emph{group} of $u$.
+
+\paragraph{Groups.} Every context $u$ has its own distribution $G_u$, but not its own discount and
+concentration: there are thousands of contexts, many with only a handful of training nodes, far too few
+to learn two parameters each. Instead, contexts of the same \emph{kind} share one pair $(d,\theta)$.
+Two contexts are of the same kind (are in the same group) if they are for the same child position
+(first or second) and are built from the same components, whatever the symbols in them. With $n=2$:
+\begin{itemize}
+  \item all second-child contexts of the form (parent, left sibling), such as $(\texttt{*},\texttt{a})$,
+  $(\texttt{+},\texttt{a})$ and $(\texttt{/},\texttt{x})$ in Figure~\ref{fig:ctxtree}, form one group;
+  \item all second-child contexts of the form (left sibling), such as $(\texttt{a})$ and $(\texttt{x})$,
+  form another;
+  \item the empty second-child context is a group on its own;
+\end{itemize}
+and likewise three groups for first children: (grandparent, parent), (parent) and empty. So
+\texttt{hpy2} has six pairs $(d,\theta)$ in all, one per level of Figure~\ref{fig:ctxtree} for each
+child position. This is the same idea as sharing one variance parameter across the groups of a
+hierarchical model rather than giving each group its own.
 
 In the restaurant picture, there is one restaurant per context. The customers are the nodes of the
 training trees: every node of every form in the training corpus is one customer, eating its own
