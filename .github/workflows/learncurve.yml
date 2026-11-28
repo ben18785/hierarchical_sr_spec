@@ -1,0 +1,129 @@
+# Learning curves of the tree priors (hsr.learncurve; workflow/rules/learncurve.smk;
+# config learncurve). Each of the <jobs> matrix jobs (config learncurve.jobs)
+# runs its share of the score targets results/learncurve/scores/<fit>/<prior>.npz
+# (assigned by estimated cost: hsr.learncurve.plan_jobs) through Snakemake
+# (rules learncurve_trees, learncurve_score; pinned conda env
+# workflow/envs/fnprior.yaml) on the committed design
+# results/learncurve/design.json, and uploads them as the artifact
+# learncurve-scores-<job>. A final job builds the report and figure (rules
+# learncurve_report, learncurve_plot) from all shards and uploads them as
+# learncurve-report. Nothing here fetches data.
+#
+# workflow_dispatch needs the file on the default branch; until it is merged
+# there, a run is started by pushing a change to .github/learncurve-trigger on
+# a branch (its contents are free text, e.g. the reason for the run; a last
+# line containing [only=3 7 12] runs only those job indices).
+name: learncurve
+on:
+  push:
+    paths:
+      - ".github/learncurve-trigger"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "optional space-separated job indices to run (default: all)"
+        default: ""
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.mk.outputs.jobs }}
+      njobs: ${{ steps.mk.outputs.njobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - id: mk
+        env:
+          ONLY_IN: ${{ inputs.only }}
+        run: |
+          ONLY="$ONLY_IN"
+          if [ -z "$ONLY" ]; then
+            ONLY=$(tail -n 1 .github/learncurve-trigger | sed -n 's/.*\[only=\([0-9 ]*\)\].*/\1/p')
+          fi
+          NJOBS=$(python3 -c "import yaml; print(yaml.safe_load(open('config/config.yaml'))['learncurve']['jobs'])")
+          echo "njobs=$NJOBS" >> "$GITHUB_OUTPUT"
+          if [ -n "$ONLY" ]; then
+            echo "jobs=[$(echo $ONLY | tr ' ' ',')]" >> "$GITHUB_OUTPUT"
+          else
+            echo "jobs=[$(seq -s, 0 $((NJOBS - 1)))]" >> "$GITHUB_OUTPUT"
+          fi
+          echo "$NJOBS jobs; only: ${ONLY:-all}"
+
+  score:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "numpy==2.5.5"
+      - name: score shards
+        run: |
+          TARGETS=$(python workflow/scripts/learncurve_steps.py targets results/learncurve/design.json \
+            config/config.yaml ${{ matrix.job }} ${{ needs.plan.outputs.njobs }})
+          echo "job ${{ matrix.job }}: $(echo $TARGETS | wc -w) targets"
+          # 4 cores; memory-hungry adaptor fits are limited by the mem_mb resource (config learncurve.mem_mb)
+          snakemake --use-conda --cores 4 --resources mem_mb=14000 --keep-going --rerun-triggers=mtime \
+            $TARGETS --allowed-rules learncurve_trees learncurve_score
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learncurve-scores-${{ matrix.job }}
+          path: results/learncurve/scores/
+          if-no-files-found: warn
+
+  report:
+    needs: score
+    if: always()
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "numpy==2.5.5"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: learncurve-scores-*
+          path: results/learncurve/scores
+          merge-multiple: true
+      - name: report
+        run: |
+          echo "${{ github.run_id }}" > results/learncurve/RUN_ID
+          ls results/learncurve/scores | wc -l
+          snakemake --use-conda --cores 2 --rerun-triggers=mtime learncurve \
+            --allowed-rules learncurve_report learncurve_plot learncurve
+          cat results/grammar/learncurve.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learncurve-report
+          path: |
+            results/learncurve/RUN_ID
+            results/grammar/learncurve.md
+            results/grammar/learncurve.json
+            results/grammar/learncurve.pdf
+            results/grammar/learncurve.png

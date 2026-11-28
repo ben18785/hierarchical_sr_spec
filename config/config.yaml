@@ -180,3 +180,33 @@ paper1:
     rnls: {label: "CRAN nls code", licence: "GPL/MIT per package", route: "R parser of nls() calls"}
     ratelaws: {label: "SBO and COPASI rate laws", licence: "Artistic 2.0", route: "MathML / COPASI functions"}
     ecocat2: {label: "Ecology catalogue 2", licence: "GPL/MIT (formulas)", route: "transcribed, verified in R"}
+
+# learning curves of the tree priors (rules learncurve_*; workflow/rules/learncurve.smk;
+# hsr.learncurve): every prior retrained on a fraction of the models of each
+# training source (nested subsamples, reps replicates) and on all sources but
+# k (sources_axis), scored on the hold-out sources, leave one source out and
+# the temporal split. The fits run on GitHub Actions
+# (.github/workflows/learncurve.yml, started by a push that changes
+# .github/learncurve-trigger): jobs matrix jobs, score targets assigned by
+# estimated cost (cost: seconds per weighted training pair, plus overhead).
+learncurve:
+  seed: 0
+  fractions: [0.1, 0.25, 0.5, 0.75, 1.0]
+  reps: 3
+  temporal_cutoff: 2015
+  tests:               # weightings per test
+    holdout: [equal, pooled]
+    temporal: [equal, pooled]
+    loso: [equal]
+  loso_sources: []     # empty: all 12 training sources
+  sources_axis:
+    k: [2, 4, 6, 8, 10]   # sources left out (k = 0 is the fraction-1 hold-out fit)
+    weightings: [equal]
+  priors: [sym0, fnprior_kn, hpy2, hpy3_depth, tree_ad3, form_ad3_depth]   # tree priors: hpyv.variants
+  sweeps: 20
+  keep: 10
+  flat_nats: 0.25      # report: |change over the last doubling| below this (nats per pair) is "flat"
+  jobs: 60
+  cost: {overhead: 60, sym0: 0.0007, fnprior_kn: 0.002, hpy2: 0.0016, hpy3_depth: 0.0037, tree_ad3: 0.0042,
+         form_ad3_depth: 0.0039}
+  mem_mb: {sym0: 2500, fnprior_kn: 3500, hpy2: 3000, hpy3_depth: 4000, tree_ad3: 7000, form_ad3_depth: 7000}

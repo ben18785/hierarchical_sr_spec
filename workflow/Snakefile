@@ -1420,3 +1420,7 @@ rule paper1_report:
 rule paper1:
     input:
         rules.paper1_report.output,
+
+
+# learning curves of the tree priors (rules learncurve_*)
+include: "rules/learncurve.smk"
