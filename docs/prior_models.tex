@@ -569,8 +569,10 @@ training trees: every node of every form in the training corpus is one customer,
 symbol, in the restaurant of its full context. For example, each time Michaelis--Menten appears in the
 corpus it contributes seven customers, one in each of the seven restaurants listed in
 Example~\ref{ex:contexts} (a \texttt{+} in restaurant (\texttt{/}, \texttt{x}), and so on). Whenever a restaurant opens a new table, the dish for that table is drawn
-from the parent's distribution $G_{\pi(u)}$; in the restaurant picture, this sends one customer to the
-\emph{parent restaurant}, the restaurant of $\pi(u)$. So the parent restaurant's customers are the \emph{tables} of its children, not the
+from the parent's distribution $G_{\pi(u)}$. In the restaurant picture, drawing from $G_{\pi(u)}$ means a
+customer arriving in the \emph{parent restaurant} (the restaurant of $\pi(u)$) and being served there;
+the dish that customer gets is the new table's dish. So every table in a child restaurant is paired
+with one customer in its parent's restaurant. So the parent restaurant's customers are the \emph{tables} of its children, not the
 raw observations. In symbols, the parent's count for $w$ is the number of tables serving $w$ in
 its children, $c_{\pi(u)w} = \sum_{v:\,\pi(v)=\pi(u)} t_{vw}$ (Figure~\ref{fig:hcrp}).
 
@@ -579,53 +581,57 @@ its children, $c_{\pi(u)w} = \sum_{v:\,\pi(v)=\pi(u)} t_{vw}$ (Figure~\ref{fig:h
 \begin{tikzpicture}[tab/.style={draw, circle, minimum size=9mm, fill=gray!10, font=\ttfamily},
   cust/.style={circle, fill=#1, inner sep=0pt, minimum size=1.8mm},
   rest/.style={draw, rounded corners, thick, gray!70, inner sep=6pt},
-  up/.style={->, >=stealth, thin, #1}]
+  up/.style={<-, >=stealth, thin, #1}]
 \node[tab, fill=blue!15] (T1) at (-6.00,-4.00) {x};
-\node[cust=black!70] at (-6.00,-3.30) {};
-\node[cust=black!70] at (-6.67,-3.78) {};
-\node[cust=black!70] at (-6.41,-4.57) {};
-\node[cust=black!70] at (-5.59,-4.57) {};
-\node[cust=black!70] at (-5.33,-3.78) {};
+\node[cust=black!70] at (-6.41,-3.43) {};
+\node[cust=black!70] at (-6.67,-4.22) {};
+\node[cust=black!70] at (-6.00,-4.70) {};
+\node[cust=black!70] at (-5.33,-4.22) {};
+\node[cust=black!70] at (-5.59,-3.43) {};
 \node[tab] (T2) at (-4.20,-4.00) {a};
-\node[cust=black!70] at (-4.20,-3.30) {};
-\node[cust=black!70] at (-4.81,-4.35) {};
-\node[cust=black!70] at (-3.59,-4.35) {};
+\node[cust=black!70] at (-4.81,-3.65) {};
+\node[cust=black!70] at (-4.20,-4.70) {};
+\node[cust=black!70] at (-3.59,-3.65) {};
 \node[tab, fill=blue!15] (T3) at (-2.40,-4.00) {x};
-\node[cust=black!70] at (-2.40,-3.30) {};
-\node[cust=black!70] at (-2.40,-4.70) {};
+\node[cust=black!70] at (-3.10,-4.00) {};
+\node[cust=black!70] at (-1.70,-4.00) {};
 \node[tab] (T4) at (-0.60,-4.00) {+};
-\node[cust=black!70] at (-0.60,-3.30) {};
+\node[cust=black!70] at (-0.60,-4.70) {};
 \node[font=\footnotesize, align=center] at (-3.3,-5.25) {child restaurant: context $u = (\texttt{*}, \texttt{a})$\\11 observations at 4 tables};
 \node[tab, fill=blue!15] (S1) at (2.60,-4.00) {x};
-\node[cust=orange!90!black] at (2.60,-3.30) {};
-\node[cust=orange!90!black] at (1.90,-4.00) {};
-\node[cust=orange!90!black] at (2.60,-4.70) {};
-\node[cust=orange!90!black] at (3.30,-4.00) {};
+\node[cust=orange!90!black] at (2.11,-3.51) {};
+\node[cust=orange!90!black] at (2.11,-4.49) {};
+\node[cust=orange!90!black] at (3.09,-4.49) {};
+\node[cust=orange!90!black] at (3.09,-3.51) {};
 \node[tab] (S2) at (4.40,-4.00) {a};
-\node[cust=orange!90!black] at (4.40,-3.30) {};
+\node[cust=orange!90!black] at (4.40,-4.70) {};
 \node[font=\footnotesize, align=center] at (3.5,-5.25) {child restaurant: context $u' = (\texttt{+}, \texttt{a})$\\5 observations at 2 tables};
 \node[tab, fill=blue!15] (P1) at (-2.20,0) {x};
 \node[cust=black!70] (cT1) at (-2.65,-0.72) {};
-\draw[up=black!60] ([yshift=3mm]T1.north) -- (cT1);
+\draw[up=black!60] (T1.north) -- (cT1);
 \node[cust=black!70] (cT3) at (-2.20,-0.72) {};
-\draw[up=black!60] ([yshift=3mm]T3.north) -- (cT3);
+\draw[up=black!60] (T3.north) -- (cT3);
 \node[cust=orange!90!black] (cS1) at (-1.75,-0.72) {};
-\draw[up=orange!90!black] ([yshift=3mm]S1.north) -- (cS1);
+\draw[up=orange!90!black] (S1.north) -- (cS1);
 \node[tab] (P2) at (0.20,0) {a};
 \node[cust=black!70] (cT2) at (-0.02,-0.72) {};
-\draw[up=black!60] ([yshift=3mm]T2.north) -- (cT2);
+\draw[up=black!60] (T2.north) -- (cT2);
 \node[cust=orange!90!black] (cS2) at (0.43,-0.72) {};
-\draw[up=orange!90!black] ([yshift=3mm]S2.north) -- (cS2);
+\draw[up=orange!90!black] (S2.north) -- (cS2);
 \node[tab] (P3) at (2.40,0) {+};
 \node[cust=black!70] (cT4) at (2.40,-0.72) {};
-\draw[up=black!60] ([yshift=3mm]T4.north) -- (cT4);
+\draw[up=black!60] (T4.north) -- (cT4);
 \node[font=\footnotesize, align=center] at (5.6,0) {parent restaurant:\\context $\pi(u) = \pi(u') = (\texttt{a})$\\6 customers = the 6 child tables};
-\draw[up=gray, dashed] (0.2,0.6) -- (0.2,1.5) node[above, font=\footnotesize, align=center] {its 3 tables send 3 customers up to the empty context $\emptyset$,\\whose own new tables draw from Uniform(13 symbols)};
+\draw[up=gray, dashed] (0.2,0.6) -- (0.2,1.5) node[above, font=\footnotesize, align=center] {its 3 tables are paired with 3 customers in the empty context $\emptyset$,\\whose own new tables take their dishes from Uniform(13 symbols)};
 \end{tikzpicture}
 \caption{Two levels of the hierarchical restaurant. The contexts $u = (\texttt{*},\texttt{a})$ (left; the
 restaurant of Figure~\ref{fig:crp}) and $u' = (\texttt{+},\texttt{a})$ (right) both have $(\texttt{a})$ as
-their parent context (Figure~\ref{fig:ctxtree}), obtained by dropping the parent symbol \texttt{*} or \texttt{+}. Each table in a child restaurant sends one customer, eating that
-table's dish, to the parent restaurant (arrows; customers and arrows from $u'$ are orange). So the parent sees
+their parent context (Figure~\ref{fig:ctxtree}), obtained by dropping the parent symbol \texttt{*} or \texttt{+}. Each table in a child restaurant is paired with one customer in the parent
+restaurant. When the table was opened, its dish was drawn from the parent's distribution
+$G_{(\texttt{a})}$; in the restaurant picture that draw \emph{is} a customer arriving in the parent
+restaurant and being served a dish there, and that dish becomes the child table's dish. The arrows show
+the dish passing down from the parent customer to the child table (customers and arrows belonging to
+$u'$ are orange). Read the other way, each child table adds one customer to the parent. So the parent sees
 3 customers eating \texttt{x} (one per \texttt{x} table: two from $u$, one from $u'$), not the 11
 observations of \texttt{x}. Every restaurant still serves only the 13 symbols, so every $G$ is a
 distribution over 13 symbols; the tables are a grouping of draws, not extra outcomes. The parent
