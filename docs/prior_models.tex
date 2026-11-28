@@ -550,8 +550,8 @@ sibling~=~\texttt{a}). Its group ignores the symbols and keeps only the slots: t
 same group when they have the same slots, even if different symbols fill them. So
 $(\texttt{*},\texttt{a})$ and $(\texttt{/},\texttt{x})$ are in the same group (both are ``parent, left
 sibling''), but $(\texttt{a})$ is not (``left sibling'' only). Contexts for first children and for
-second children are never in the same group, since their slots differ (a first child has no left
-sibling). With $n=2$:
+second children are never in the same group, even the empty ones: first and second children are kept
+apart throughout. With $n=2$:
 \begin{itemize}
   \item all second-child contexts of the form (parent, left sibling), such as $(\texttt{*},\texttt{a})$,
   $(\texttt{+},\texttt{a})$ and $(\texttt{/},\texttt{x})$ in Figure~\ref{fig:ctxtree}, form one group;
