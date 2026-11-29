@@ -40,3 +40,4 @@ results/mechprior/mech_keys.json
 results/mechprior/corpora/shards/
 results/mechprior/fits/*/folds.json
 results/mechprior/fits/group_*.done
+results/equivtrees/

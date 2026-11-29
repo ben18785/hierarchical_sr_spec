@@ -299,3 +299,28 @@ mechprior:
       shards: 1
       seed: 0
       gen: {enzyme: {}, compartment: {}, temperature: {}, foraging: {}}
+
+# equivalent trees (rules equivtrees_*; hsr.equivtrees; workflow/rules/equivtrees.smk):
+# runs whose folds are rescored; priors (hpyv variants, plus fnprior_kn); forward
+# samples per prior; canonicaliser limits per sampled tree (CPU seconds, nodes);
+# shards (GitHub Actions, .github/workflows/equivtrees.yml); rearrangement-class
+# cap and extra nodes per test form (the exactly enumerated part N(K) of the
+# class: rearrangements of the code and of its verified one-step redundant
+# variants); full-pipeline checks per form; (iii): a local
+# configuration is forbidden if it occurs in at least forbid_min_count sampled
+# non-canonical trees and in no canonical tree (training codes, canonical samples)
+equivtrees:
+  runs: [holdout_equal, temporal_2015_equal]
+  priors: [sym0, fnprior_kn, hpy2, hpy3_depth, tree_ad3]
+  n_samples: 50000
+  seed: 0
+  cpu_limit: 10
+  max_nodes: 60
+  canon_shards: 40
+  enum_shards: 40
+  jobs: {canon: 10, enum: 20}   # Actions matrix jobs (4 cores each) for the shard targets
+  class_cap: 1000      # rearrangements of the code (and of R*(code)); at most 2 cap + 10 insertion_cap in all
+  insertion_cap: 50    # rearrangements per verified one-step redundant variant (hsr.equivtrees.insertions)
+  extra_nodes: 2
+  full_checks: 3
+  forbid_min_count: 20

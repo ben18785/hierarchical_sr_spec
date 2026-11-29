@@ -149,6 +149,22 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
   - **Sampler order effect:** the HPY Gibbs samplers depend on the order of the training list by about 1 nat per pair
     at 20 sweeps (see `workflow/notes/mechprior.md`). Worth checking before relying on small differences.
 
+- **Equivalent trees** (`equivtrees.md`, branch `equivtrees`; Actions run 46230076382). The tree priors
+  give probability to trees, but each form is scored by one code tree.
+  - **Leak:** mass on trees that have a form but are not its canonical tree. It is 9% for `tree_ad3`, 22% for
+    `hpy3_depth`, 30% for `hpy2`/`fnprior_kn` and 59% for `sym0` (plus 59% of `sym0`'s mass on constants).
+  - **Cost to a test form with a canonical code:** 0.1-0.9 nats (seen) and 0.7-2.1 nats (novel). These are
+    lower bounds and grow with size.
+  - **Non-canonical test codes:** 26% of hold-out and 39% of temporal codes are not canonical (shared
+    constants, unreduced keys). They cost 4-20 nats and account for half of the novel pairs. The `canon`
+    branch matters here.
+  - **Fixes:**
+    - The form-level prior (i) gains +1-2 nats overall and +5-9 nats on novel pairs, and shrinks the
+      seen/novel gap by 3-9 nats.
+    - Conditioning on canonical trees (ii) gets most of that on the hold-outs, cheaply.
+    - Local constraints (iii) do not help.
+    - Rankings are unchanged.
+
 ## Open work, in rough priority order
 
 1. **Finish `canon` (needs the user's go-ahead to run).** The code is done and its tests pass. Still to do:

@@ -1429,3 +1429,5 @@ include: "rules/learncurve.smk"
 
 # mechanism-derived prior component (config mechprior)
 include: "rules/mechprior.smk"
+
+include: "rules/equivtrees.smk"

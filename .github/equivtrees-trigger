@@ -1,0 +1,3 @@
+run 1: equivalent-tree leak and fixes, hold-out (equal) and temporal 2015 (equal)
+run 2: child-process wall-clock backstop for canonicalisations that the CPU-time signal cannot interrupt (run 46198374248 had canon jobs running 2-3x longer than the rest)
+run 3: the hang was in fnprior parsing of a form key (code_of), outside the guard; form and code now both run in the guarded child
