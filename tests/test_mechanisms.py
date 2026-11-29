@@ -118,3 +118,12 @@ def test_generate_classes_count_drops():
         recs, drops = generate_class(cls, 12, seed=1)
         assert len(recs) + sum(drops.values()) == 12
         assert all(r["n_consts"] <= 8 for r in recs)
+
+
+def test_compartment_solve_pivots():
+    # compartment 1 has no outflow and is not dosed: an unpivoted LU solve of sI - K hit a zero
+    # pivot here and returned zoo ("improper rational function")
+    sysm = _cs(4, [(0, 2, "k0"), (0, 3, "k1"), (1, 2, "k2"), (3, 1, "k4"), (3, 2, "k5")], [(2, "k3")], 1)
+    R = sysm.laplace({"k0": 3, "k1": 5, "k2": 7, "k3": 11, "k4": 13, "k5": 17})
+    assert not R.has(sp.zoo)
+    assert compartment_form(sysm) is not None

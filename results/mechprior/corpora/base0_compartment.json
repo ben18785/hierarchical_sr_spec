@@ -1,0 +1,63 @@
+{
+ "class": "compartment",
+ "x1": "time",
+ "n_mechanisms": 1000,
+ "seeds": [
+  0
+ ],
+ "max_consts": 8,
+ "max_terms": 6,
+ "generator": {},
+ "dropped": {
+  "too_many_consts": 8,
+  "oscillatory": 45
+ },
+ "freq": {
+  "c0*exp(c1*x1)": 349,
+  "c0*exp(c1*x1) + c2": 240,
+  "c0*exp(c1*x1) + c2*exp(c3*x1)": 124,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4": 66,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4*exp(c5*x1)": 37,
+  "c0 + c1*exp(c2*x1) + c3*exp(c4*x1) + c5*exp(c6*x1)": 33,
+  "c0*x1 + c1*exp(c2*x1) + c3": 28,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4*exp(c5*x1) + c6*exp(c7*x1)": 13,
+  "c0 + (c1*x1 + c2)*exp(c3*x1)": 12,
+  "c0*x1*exp(c1*x1)": 11,
+  "c0*x1**2*exp(c1*x1)": 10,
+  "c0 + c1*x1 + c2*exp(c3*x1) + c4*exp(c5*x1)": 6,
+  "c0 + c1*x1 + c2*exp(c3*x1) + c4*exp(c5*x1) + c6*exp(c7*x1)": 4,
+  "c0 + (c1*x1**2 + c2*x1 + c3)*exp(c4*x1)": 3,
+  "c0*exp(c1*x1) + (c2*x1 + c3)*exp(c4*x1)": 2,
+  "c0 + c1*exp(c2*x1) + (c3 + c4*x1)*exp(c5*x1)": 2,
+  "c0*x1 + c1 + (c2*x1 + c3)*exp(c4*x1)": 2,
+  "c0 + c4*exp(c5*x1) + (c1 + c2*x1)*exp(c3*x1)": 1,
+  "c3*exp(c4*x1) + c5*exp(c6*x1) + (c0 + c1*x1)*exp(c2*x1)": 1,
+  "c0*exp(c1*x1) + c5*exp(c6*x1) + (c2 + c3*x1)*exp(c4*x1)": 1,
+  "c0 + c1*x1 + (c2 + c3*x1 + c4*x1**2)*exp(c5*x1)": 1,
+  "c0*exp(c1*x1) + (c2 + c3*x1 + c4*x1**2)*exp(c5*x1)": 1
+ },
+ "n_consts": {
+  "c0 + c1*x1 + c2*exp(c3*x1) + c4*exp(c5*x1)": 6,
+  "c0*exp(c1*x1)": 2,
+  "c0 + (c1*x1**2 + c2*x1 + c3)*exp(c4*x1)": 5,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4": 5,
+  "c0*x1 + c1*exp(c2*x1) + c3": 4,
+  "c0*exp(c1*x1) + c2": 3,
+  "c0 + c1*exp(c2*x1) + c3*exp(c4*x1) + c5*exp(c6*x1)": 7,
+  "c0*exp(c1*x1) + c2*exp(c3*x1)": 4,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4*exp(c5*x1)": 6,
+  "c0 + c4*exp(c5*x1) + (c1 + c2*x1)*exp(c3*x1)": 6,
+  "c0*exp(c1*x1) + (c2*x1 + c3)*exp(c4*x1)": 5,
+  "c0 + c1*exp(c2*x1) + (c3 + c4*x1)*exp(c5*x1)": 6,
+  "c0 + (c1*x1 + c2)*exp(c3*x1)": 4,
+  "c0*x1*exp(c1*x1)": 2,
+  "c0*x1**2*exp(c1*x1)": 2,
+  "c0 + c1*x1 + c2*exp(c3*x1) + c4*exp(c5*x1) + c6*exp(c7*x1)": 8,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4*exp(c5*x1) + c6*exp(c7*x1)": 8,
+  "c0*x1 + c1 + (c2*x1 + c3)*exp(c4*x1)": 5,
+  "c3*exp(c4*x1) + c5*exp(c6*x1) + (c0 + c1*x1)*exp(c2*x1)": 7,
+  "c0*exp(c1*x1) + c5*exp(c6*x1) + (c2 + c3*x1)*exp(c4*x1)": 7,
+  "c0 + c1*x1 + (c2 + c3*x1 + c4*x1**2)*exp(c5*x1)": 6,
+  "c0*exp(c1*x1) + (c2 + c3*x1 + c4*x1**2)*exp(c5*x1)": 6
+ }
+}

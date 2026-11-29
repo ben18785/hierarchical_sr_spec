@@ -1426,3 +1426,6 @@ include: "rules/propprior.smk"
 
 # learning curves of the tree priors (rules learncurve_*)
 include: "rules/learncurve.smk"
+
+# mechanism-derived prior component (config mechprior)
+include: "rules/mechprior.smk"

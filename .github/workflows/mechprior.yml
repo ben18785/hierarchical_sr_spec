@@ -1,0 +1,202 @@
+# Mechanism-derived prior component (workflow/rules/mechprior.smk; hsr.mechprior;
+# config mechprior). Four stages, every step a Snakemake target with the pinned
+# conda envs (workflow/envs):
+#   corpora  one job per generator setting: the mechanism corpora of every class
+#            (rules mechprior_shard, mechprior_corpus)
+#   trees    tree codes of the mechanism forms (rules mechprior_keys, mechprior_trees)
+#   fits     <groups> matrix jobs, each every groups-th fit on 3 cores (rules
+#            mechprior_folds, mechprior_hpyv, mechprior_fnprior, mechprior_group):
+#            P_mech variant A, variant B and its reference refit per literature run,
+#            and the literature priors on the mechanism-class tests
+#   report   mechprior_report; uploads the artifact mechprior-results (corpora,
+#            tree codes, fit scores, report) to be committed on the branch
+# The literature runs are read from the committed results/mechprior/lit.json.gz
+# (rule mechprior_bundle, built locally). Nothing here fetches data.
+#
+# workflow_dispatch needs the file on the default branch; until it is merged there,
+# a run is started by pushing a change to .github/mechprior-trigger on a branch
+# (its contents are free text, e.g. the reason for the run).
+name: mechprior
+on:
+  push:
+    paths:
+      - ".github/mechprior-trigger"
+  workflow_dispatch:
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      settings: ${{ steps.mk.outputs.settings }}
+      groups: ${{ steps.mk.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - id: mk
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, yaml
+          c = yaml.safe_load(open("config/config.yaml"))["mechprior"]
+          s = [c["train"]] + list(c["sensitivity"]) + list(c["test"])
+          print("settings=" + json.dumps(s))
+          print("groups=" + json.dumps(list(range(c["groups"]))))
+          EOF
+          cat "$GITHUB_OUTPUT"
+
+  corpora:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        setting: ${{ fromJson(needs.plan.outputs.settings) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: corpora
+        run: |
+          TARGETS=$(python -c "import yaml; c = yaml.safe_load(open('config/config.yaml'))['mechprior']; print(' '.join(f'results/mechprior/corpora/${{ matrix.setting }}_{k}.json' for k in c['classes']))")
+          echo "targets: $TARGETS"
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $TARGETS --allowed-rules mechprior_shard mechprior_corpus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mechprior-corpora-${{ matrix.setting }}
+          path: results/mechprior/corpora/*.json
+
+  trees:
+    needs: corpora
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mechprior-corpora-*
+          path: results/mechprior/corpora
+          merge-multiple: true
+      - name: tree codes
+        run: |
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime results/mechprior/trees_mech.json results/mechprior/cfg.json \
+            --allowed-rules mechprior_keys mechprior_trees mechprior_cfg
+          python -c "import json; print(json.dumps(json.load(open('results/mechprior/trees_mech.json'))['check'], indent=1))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mechprior-trees
+          path: |
+            results/mechprior/trees_mech.json
+            results/mechprior/cfg.json
+
+  fits:
+    needs: [plan, trees]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        group: ${{ fromJson(needs.plan.outputs.groups) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mechprior-corpora-*
+          path: results/mechprior/corpora
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: mechprior-trees
+          path: results/mechprior
+      - name: fits
+        run: |
+          # 3 cores: the equally weighted fits train on about 250,000 trees each
+          snakemake --use-conda --cores 3 --rerun-triggers=mtime results/mechprior/fits/group_${{ matrix.group }}.done \
+            --allowed-rules mechprior_trees_all mechprior_folds mechprior_hpyv mechprior_fnprior mechprior_group hpyv_variant
+          rm -f results/mechprior/trees_all.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mechprior-fits-${{ matrix.group }}
+          path: |
+            results/mechprior/fits/**/*.json
+            !results/mechprior/fits/**/folds.json
+
+  report:
+    needs: fits
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mechprior-corpora-*
+          path: results/mechprior/corpora
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: mechprior-trees
+          path: results/mechprior
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mechprior-fits-*
+          path: results/mechprior/fits
+          merge-multiple: true
+      - name: report
+        run: |
+          echo "${{ github.run_id }}" > results/mechprior/RUN_ID
+          snakemake --use-conda --cores 2 --rerun-triggers=mtime mechprior --allowed-rules mechprior_report mechprior
+          cat results/grammar/mechprior.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mechprior-results
+          path: |
+            results/mechprior/corpora/*.json
+            results/mechprior/trees_mech.json
+            results/mechprior/cfg.json
+            results/mechprior/RUN_ID
+            results/mechprior/fits/**/*.json
+            results/grammar/mechprior.md
+            results/grammar/mechprior.json

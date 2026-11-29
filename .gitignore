@@ -34,3 +34,9 @@ results/propprior/variants/
 results/propprior/phi_config.json
 results/learncurve/scores/
 results/learncurve/trees.json
+# mechprior (workflow/rules/mechprior.smk): intermediate files
+results/mechprior/trees_all.json
+results/mechprior/mech_keys.json
+results/mechprior/corpora/shards/
+results/mechprior/fits/*/folds.json
+results/mechprior/fits/group_*.done
