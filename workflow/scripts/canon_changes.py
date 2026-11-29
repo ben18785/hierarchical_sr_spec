@@ -1,6 +1,8 @@
 """Effect of a change of canonicalisation on the corpora (results/grammar/canon_changes.md).
 
-    python canon_changes.py OLD_DIR NEW_DIR OLD_GEN NEW_GEN out.md [out.json]
+    python canon_changes.py keys   OLD_DIR NEW_DIR OLD_GEN NEW_GEN keys.json
+    python canon_changes.py shard  keys.json I N out.json CPU FIT_CPU WALL_FACTOR FIT_TOP
+    python canon_changes.py report OLD_DIR NEW_DIR OLD_GEN NEW_GEN keys.json out.md out.json SHARD...
 
 OLD_DIR / NEW_DIR hold corpus_*.json (and corpus.json) before and after a
 rebuild; OLD_GEN / NEW_GEN are the matching corpus_generalised.json files
@@ -13,10 +15,30 @@ test of workflow/scripts/holdout_report.py (as it is) and with the
 row-equilibrated test of hsr.canonical.is_redundant. Changed pairs are
 checked numerically: the new form is fitted to curves of the old one and
 conversely, at random positive constants.
+
+Steps (rules canon_keys, canon_shard, canon_changes; heavy shards run on
+GitHub Actions, .github/workflows/canon_changes.yml):
+
+  keys    every distinct form, old and new, over all sources (no sympy), with
+          the number of models using each old form
+  shard   the sympy work of one shard (keys[I::N]): for every key the two
+          redundancy tests; for every old key its final form (reduce_key) and,
+          if that differs, the constants and redundancy of the final form and,
+          for the FIT_TOP most used old forms, the numerical fit check. Each
+          step runs under a CPU-time limit (CPU s; FIT_CPU s for the fits) in
+          a child process that is killed after WALL_FACTOR times that limit of
+          wall-clock time (a backstop for sympy work in C that the CPU-time
+          signal cannot interrupt). Status per step: ok, timeout (CPU limit),
+          hang (killed by the backstop) or error.
+  report  merges the shards (cheap; no sympy) into the tables. A key whose
+          final form timed out is counted as unchanged and one whose
+          redundancy test timed out as not redundant; both are counted and
+          listed.
 """
 import json
 import os
 import sys
+import time
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -24,9 +46,6 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(__file__))
-
-from hsr.candidates import skeleton_from_key  # noqa: E402
-from hsr.canonical import consts_of, is_redundant, reduce_key  # noqa: E402
 
 TRAIN = ["biomodels", "sabiork", "cellml", "curvelib", "biocat", "biomodels_nc", "thermal", "ecocurves", "modeldb",
          "nlmixr2lib", "allodb", "jws"]
@@ -49,19 +68,40 @@ def _load(d, name, gen=None):
     return out
 
 
-def _redundant_report(key):
+def _load_all(old_dir, new_dir, old_gen_path, new_gen_path):
+    with open(old_gen_path) as fh:
+        old_gen = json.load(fh)["map"]
+    with open(new_gen_path) as fh:
+        new_gen = json.load(fh)["map"]
+    out = {}
+    for name in TRAIN + HOLDOUT:
+        out[name] = (_load(old_dir, name, old_gen if name == "biomodels" else None),
+                     _load(new_dir, name, new_gen if name == "biomodels" else None))
+    return out
+
+
+# ------------------------------------------------------- per-key sympy work
+def _redundant_pair(key):
+    """(report test, equilibrated test)."""
     from holdout_report import redundant
-    return bool(redundant(key))
-
-
-def _redundant_eq(key):
+    from hsr.candidates import skeleton_from_key
+    from hsr.canonical import is_redundant
+    rep = bool(redundant(key))
     try:
-        return is_redundant(skeleton_from_key(key).expr)
+        eq = bool(is_redundant(skeleton_from_key(key).expr))
     except Exception:
-        return False
+        eq = False
+    return rep, eq
+
+
+def _reduce(key):
+    from hsr.canonical import reduce_key
+    return reduce_key(key)
 
 
 def _n_consts(key):
+    from hsr.candidates import skeleton_from_key
+    from hsr.canonical import consts_of
     try:
         return len(consts_of(skeleton_from_key(key).expr))
     except Exception:
@@ -70,6 +110,7 @@ def _n_consts(key):
 
 def _fit_residual(src_key, dst_key, seed=0, n_tries=2):
     """Worst relative RMS misfit of dst fitted to curves of src (None if no curve could be drawn)."""
+    from hsr.candidates import skeleton_from_key
     from hsr.likelihood import CompiledSkeleton, _lm
     rng = np.random.default_rng(seed)
     try:
@@ -94,36 +135,149 @@ def _fit_residual(src_key, dst_key, seed=0, n_tries=2):
             phib, _, _ = _lm(b, X, Y, np.ones((S, 40)), starts, np.full(S, 40.0), 3.0, False, 800, 1e-15)
             rms = np.sqrt(np.mean((b.f(X, phib) - Y) ** 2, axis=1))
         r = np.nanmin(rms) / (np.std(y) + 1e-12) if np.any(np.isfinite(rms)) else np.inf
-        worst = max(worst, r)
+        worst = max(worst, float(r))
         n_ok += 1
     return worst if n_ok else None
 
 
-def main(old_dir, new_dir, old_gen_path, new_gen_path, out_md, out_json=None, n_check=40):
-    with open(old_gen_path) as fh:
-        old_gen = json.load(fh)["map"]
-    with open(new_gen_path) as fh:
-        new_gen = json.load(fh)["map"]
-    rows, examples, all_old, all_new = [], {}, {}, {}
-    per_source = {}
-    red_cache = {}
+def _fits(k, v):
+    return _fit_residual(k, v), _fit_residual(v, k)
+
+
+STEPS = {"red": _redundant_pair, "reduce": _reduce, "consts": _n_consts, "fits": _fits}
+
+
+def _limited(step, args, cpu):
+    """(status, value) of STEPS[step](*args) under a CPU-time limit (run in the child)."""
+    from hsr.corpus import _Timeout, cpu_time_limit
+    try:
+        with cpu_time_limit(cpu):
+            return "ok", STEPS[step](*args)
+    except _Timeout:
+        return "timeout", None
+    except (Exception, RecursionError) as e:
+        return "error", f"{type(e).__name__}: {e}"[:200]
+
+
+class Worker:
+    """``_limited`` in a child process, killed after ``wall_factor`` times the
+    CPU limit of wall-clock time (status "hang"), as hsr.equivtrees._Worker."""
+
+    def __init__(self, wall_factor):
+        self.wall_factor = float(wall_factor)
+        self.pool = None
+
+    def __call__(self, step, args, cpu):
+        import multiprocessing as mp
+        if self.pool is None:
+            self.pool = mp.get_context("fork").Pool(1)
+        res = self.pool.apply_async(_limited, (step, args, cpu))
+        try:
+            return tuple(res.get(timeout=self.wall_factor * cpu))
+        except mp.TimeoutError:
+            self.pool.terminate()
+            self.pool = None
+            return "hang", None
+
+    def close(self):
+        if self.pool is not None:
+            self.pool.terminate()
+            self.pool = None
+
+
+def key_work(run, key, old, fit, cpu, fit_cpu):
+    """Every per-key result of one key; ``run(step, args, cpu)`` -> (status, value)."""
+    out = {}
+    st, val = run("red", (key,), cpu)
+    out["red_status"] = st
+    out["red"] = list(val) if st == "ok" else [False, False]
+    if not old:
+        return out
+    st, v = run("reduce", (key,), cpu)
+    out["reduce_status"] = st
+    v = v if st == "ok" and v else key
+    out["final"] = v
+    if v == key:
+        return out
+    st, val = run("red", (v,), cpu)
+    out["final_red_status"] = st
+    out["final_red"] = list(val) if st == "ok" else [False, False]
+    out["consts"] = [run("consts", (key,), cpu)[1], run("consts", (v,), cpu)[1]]
+    if fit:
+        st, val = run("fits", (key, v), fit_cpu)
+        out["fits_status"] = st
+        out["fits"] = list(val) if st == "ok" else [None, None]
+    return out
+
+
+# ------------------------------------------------------------------- steps
+def keys(old_dir, new_dir, old_gen_path, new_gen_path, out):
+    data = _load_all(old_dir, new_dir, old_gen_path, new_gen_path)
+    models = Counter()
+    new = set()
+    for old_pm, new_pm in data.values():
+        models.update(k for ks in old_pm.values() for k in ks)
+        new |= {k for ks in new_pm.values() for k in ks}
+    rank = {k: i for i, k in enumerate(sorted(models, key=lambda k: (-models[k], k)))}
+    ks = sorted(set(models) | new, key=lambda k: (len(k), k))      # shards by key[i::n]: long keys spread out
+    with open(out, "w") as fh:
+        json.dump({"keys": [{"key": k, "old": k in models, "new": k in new, "models": models.get(k, 0),
+                             "rank": rank.get(k)} for k in ks]}, fh, indent=0)
+    print(len(ks), "keys;", len(models), "old,", len(new), "new", flush=True)
+
+
+def shard(keys_path, i, n, out, cpu, fit_cpu, wall_factor, fit_top):
+    i, n, cpu, fit_cpu, fit_top = int(i), int(n), float(cpu), float(fit_cpu), int(fit_top)
+    with open(keys_path) as fh:
+        mine = json.load(fh)["keys"][i::n]
+    W = Worker(wall_factor)
+    res = {}
+    t0 = time.time()
+    try:
+        for j, e in enumerate(mine):
+            t1 = time.time()
+            fit = e["old"] and e["rank"] is not None and e["rank"] < fit_top
+            r = key_work(W, e["key"], e["old"], fit, cpu, fit_cpu)
+            r["seconds"] = round(time.time() - t1, 2)
+            res[e["key"]] = r
+            bad = {s: r[s] for s in r if s.endswith("_status") and r[s] != "ok"}
+            if bad or j % 50 == 0:
+                print(f"{j}/{len(mine)} {time.time() - t0:.0f}s {r['seconds']}s {bad or ''} {e['key'][:120]}",
+                      flush=True)
+    finally:
+        W.close()
+    with open(out, "w") as fh:
+        json.dump({"shard": f"{i}of{n}", "cpu_limit": cpu, "fit_cpu_limit": fit_cpu,
+                   "wall_factor": float(wall_factor), "fit_top": fit_top, "results": res}, fh, indent=0)
+
+
+def report(old_dir, new_dir, old_gen_path, new_gen_path, keys_path, out_md, out_json, *shards, n_check=40):
+    data = _load_all(old_dir, new_dir, old_gen_path, new_gen_path)
+    R, meta = {}, None
+    for p in shards:
+        with open(p) as fh:
+            d = json.load(fh)
+        meta = {k: d[k] for k in ("cpu_limit", "fit_cpu_limit", "wall_factor", "fit_top")}
+        R.update(d["results"])
+    with open(keys_path) as fh:
+        expected = {e["key"] for e in json.load(fh)["keys"]}
+    missing = sorted(expected - set(R))
 
     def red(k):
-        if k not in red_cache:
-            red_cache[k] = (_redundant_report(k), _redundant_eq(k))
-        return red_cache[k]
+        if k in R:
+            return tuple(R[k]["red"])
+        return False, False
 
+    def final(k):
+        return R.get(k, {}).get("final", k)
+
+    examples, all_old, all_new = {}, {}, {}
+    per_source = {}
     for name in TRAIN + HOLDOUT:
-        old = _load(old_dir, name, old_gen if name == "biomodels" else None)
-        new = _load(new_dir, name, new_gen if name == "biomodels" else None)
+        old, new = data[name]
         f_old = Counter(k for ks in old.values() for k in ks)
         f_new = Counter(k for ks in new.values() for k in ks)
-        mapping = {}
-        for k in f_old:
-            try:
-                mapping[k] = reduce_key(k)
-            except Exception:
-                mapping[k] = k
+        mapping = {k: final(k) for k in f_old}
         pre = defaultdict(set)
         for k, v in mapping.items():
             pre[v].add(k)
@@ -150,14 +304,10 @@ def main(old_dir, new_dir, old_gen_path, new_gen_path, out_md, out_json=None, n_
         per_source[name]["_top_red_old"] = sorted(((n, k) for k, n in f_old.items() if red(k)[0]), reverse=True)[:12]
         per_source[name]["_top_red_new"] = [(n, k, red(k)[1]) for n, k in
                                             sorted(((n, k) for k, n in f_new.items() if red(k)[0]), reverse=True)[:15]]
-        for k, n in f_old.items():
+        for k in f_old:
             all_old.setdefault(k, set()).add(name)
-        for k, n in f_new.items():
+        for k in f_new:
             all_new.setdefault(k, set()).add(name)
-        print(name, per_source[name], flush=True)
-
-    def tot(names, field):
-        return sum(per_source[n][field] for n in names)
 
     def union_red(names, which, new):
         pool = all_new if new else all_old
@@ -165,16 +315,32 @@ def main(old_dir, new_dir, old_gen_path, new_gen_path, out_md, out_json=None, n_
         idx = 0 if which == "report" else 1
         return sum(red(k)[idx] for k in ks), len(ks)
 
-    # numerical check of the most used changes
+    # numerical check of the most used changes (fits precomputed in the shards)
     top = sorted(examples.items(), key=lambda kv: (-kv[1]["models"], kv[0]))
     checks = []
     for (k, v), ex in top[:n_check]:
-        fwd, bwd = _fit_residual(k, v), _fit_residual(v, k)
+        r = R.get(k, {})
+        fwd, bwd = r.get("fits", [None, None])
+        cons = r.get("consts", [None, None])
+        fr = r.get("final_red", [False, False])
         checks.append({"old": k, "new": v, "models": ex["models"], "sources": sorted(ex["sources"]),
-                       "consts_old": _n_consts(k), "consts_new": _n_consts(v),
-                       "new_fits_old": fwd, "old_fits_new": bwd,
-                       "new_redundant": red(v)[0], "new_redundant_eq": red(v)[1]})
-        print(checks[-1], flush=True)
+                       "consts_old": cons[0], "consts_new": cons[1],
+                       "new_fits_old": fwd, "old_fits_new": bwd, "fits_status": r.get("fits_status", "not run"),
+                       "new_redundant": fr[0], "new_redundant_eq": fr[1]})
+
+    # time outs, by step and status
+    status = defaultdict(Counter)
+    slow = defaultdict(list)
+    for k, r in R.items():
+        for s, v in r.items():
+            if s.endswith("_status"):
+                status[s[:-7]][v] += 1
+                if v != "ok":
+                    slow[s[:-7]].append({"key": k, "status": v, "old": k in all_old, "new": k in all_new})
+    n_red_to = sum(1 for k, r in R.items() if r["red_status"] != "ok")
+    n_red_to_old = sum(1 for k in all_old if k in R and R[k]["red_status"] != "ok")
+    n_red_to_new = sum(1 for k in all_new if k in R and R[k]["red_status"] != "ok")
+    n_reduce_to = sum(1 for k in all_old if k in R and R[k].get("reduce_status", "ok") != "ok")
 
     L = ["# Canonicalisation changes (branch canon)", ""]
     L.append("Corpora rebuilt from the cached downloads with the new canonicalisation (hsr/canonical.py: "
@@ -182,7 +348,8 @@ def main(old_dir, new_dir, old_gen_path, new_gen_path, out_md, out_json=None, n_
              "exp(c*f(x)), exp(a)*exp(b) -> exp(a + b), reduce_redundant and reduce_key), compared with the "
              "corpora committed on `themes` (bea2b95). BioModels curated keys are compared through their "
              "generalised forms (corpus_generalised.json), as the priors see them. Generated by "
-             "workflow/scripts/canon_changes.py.")
+             "workflow/scripts/canon_changes.py from per-key shards computed on GitHub Actions "
+             "(.github/workflows/canon_changes.yml).")
     L.append("")
     L.append("Columns: forms = distinct forms (expressible keys); gone / new = forms present only before / only "
              "after; recanon. = old forms whose final form (hsr.canonical.reduce_key) differs; merged = groups of "
@@ -201,24 +368,46 @@ def main(old_dir, new_dir, old_gen_path, new_gen_path, out_md, out_json=None, n_
                  f"({p['merged_old_keys']}) | {p['red_report_old']} -> {p['red_report_new']} | "
                  f"{p['red_eq_old']} -> {p['red_eq_new']} |")
     L.append("")
+    totals = {}
     for label, names in (("all training sources", TRAIN), ("hold-out sources", HOLDOUT), ("all sources", TRAIN + HOLDOUT)):
         ro, no = union_red(names, "report", False)
         rn, nn = union_red(names, "report", True)
         eo, _ = union_red(names, "eq", False)
         en, _ = union_red(names, "eq", True)
+        totals[label] = {"forms_old": no, "forms_new": nn, "red_report_old": ro, "red_report_new": rn,
+                         "red_eq_old": eo, "red_eq_new": en}
         L.append(f"- {label}: distinct forms {no} -> {nn}; redundant (report test) {ro} -> {rn}; "
                  f"redundant (equilibrated test) {eo} -> {en}.")
     L.append("")
     L.append("Model-form pairs (each model's distinct forms once): " + ", ".join(
         f"{n} {per_source[n]['pairs_old']} -> {per_source[n]['pairs_new']}" for n in TRAIN + HOLDOUT) + ".")
     L.append("")
+    L.append("## Time outs")
+    L.append("")
+    L.append(f"Every step ran under a CPU-time limit of {meta['cpu_limit']:g} s ({meta['fit_cpu_limit']:g} s for "
+             f"the fit check, run for the {meta['fit_top']} most used old forms) in a child process killed after "
+             f"{meta['wall_factor']:g} times that limit of wall-clock time ('hang'). Keys: {len(R)} of "
+             f"{len(expected)} computed" + (f" ({len(missing)} missing: their shard failed)" if missing else "")
+             + ".")
+    L.append("")
+    L.append("| step | ok | timeout (CPU) | hang (wall) | error |")
+    L.append("|---|---|---|---|---|")
+    for s in ("red", "reduce", "final_red", "fits"):
+        c = status.get(s, Counter())
+        L.append(f"| {s} | {c['ok']} | {c['timeout']} | {c['hang']} | {c['error']} |")
+    L.append("")
+    L.append(f"Forms whose redundancy tests did not finish are counted as not redundant: {n_red_to_old} old forms, "
+             f"{n_red_to_new} new forms ({n_red_to} distinct). Old forms whose final form did not finish are "
+             f"counted as unchanged in 'recanon.': {n_reduce_to}. They are listed in canon_changes.json "
+             f"(timeouts).")
+    L.append("")
     L.append("## Most used changes")
     L.append("")
     L.append("Old form -> new form, number of models using the old form (all sources), constants before -> after, "
              "and the numerical check: relative RMS misfit of the new form fitted to curves of the old one and "
              "of the old form fitted to curves of the new one (random positive constants; < 1e-4 means the same "
-             "family up to reparametrisation; '-' no finite curve drawn), and whether the new form still fails "
-             "the report's rank test.")
+             "family up to reparametrisation; '-' no finite curve drawn or the check did not finish), and "
+             "whether the new form still fails the report's rank test.")
     L.append("")
     L.append("| old | new | models | consts | new fits old | old fits new | still redundant |")
     L.append("|---|---|---|---|---|---|---|")
@@ -253,7 +442,7 @@ def main(old_dir, new_dir, old_gen_path, new_gen_path, out_md, out_json=None, n_
     L.append("Most used redundant forms before (models):")
     L.append("")
     for n, k in m["_top_red_old"]:
-        L.append(f"- {n}: `{k}` -> `{reduce_key(k)}`")
+        L.append(f"- {n}: `{k}` -> `{final(k)}`")
     L.append("")
     L.append("Most used forms still flagged by the report test after (models; equilibrated test):")
     L.append("")
@@ -263,12 +452,15 @@ def main(old_dir, new_dir, old_gen_path, new_gen_path, out_md, out_json=None, n_
     with open(out_md, "w") as fh:
         fh.write("\n".join(L) + "\n")
     for p in per_source.values():
-        for f in [f for f in p if f.startswith("_")]:
-            p.pop(f)
-    if out_json:
-        with open(out_json, "w") as fh:
-            json.dump({"per_source": per_source, "checks": checks}, fh, indent=1, sort_keys=True)
+        for fld in [fld for fld in p if fld.startswith("_")]:
+            p.pop(fld)
+    with open(out_json, "w") as fh:
+        json.dump({"per_source": per_source, "totals": totals, "checks": checks, "limits": meta,
+                   "n_keys": len(expected), "missing": missing,
+                   "status": {s: dict(c) for s, c in status.items()},
+                   "timeouts": {s: v for s, v in slow.items()}}, fh, indent=1, sort_keys=True)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    cmd, args = sys.argv[1], sys.argv[2:]
+    {"keys": keys, "shard": shard, "report": report}[cmd](*args)

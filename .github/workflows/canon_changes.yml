@@ -1,0 +1,137 @@
+# Canonicalisation change report (workflow/scripts/canon_changes.py; rules
+# canon_baseline, canon_keys, canon_shard, canon_changes; config canon_changes).
+# Each of the <shards> matrix jobs (config canon_changes.shards) runs one shard
+# of the per-key sympy work, results/canon/shards/<i>of<n>.json, through
+# Snakemake (pinned conda env workflow/envs/hsr.yaml) on the committed corpora
+# (hsr/data) and the corpora at the baseline revision (git show, so the
+# checkout has the full history), and uploads it as the artifact
+# canon-shard-<i>. A final job merges the shards into the report and uploads it
+# as canon-changes-report. Nothing here fetches data.
+#
+# workflow_dispatch needs the file on the default branch; until it is merged
+# there, a run is started by pushing a change to .github/canon-changes-trigger
+# on a branch (its contents are free text, e.g. the reason for the run; a last
+# line containing [only=3 7 12] runs only those shard indices).
+name: canon_changes
+on:
+  push:
+    paths:
+      - ".github/canon-changes-trigger"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "optional space-separated shard indices to run (default: all)"
+        default: ""
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.mk.outputs.shards }}
+      nshards: ${{ steps.mk.outputs.nshards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - id: mk
+        env:
+          ONLY_IN: ${{ inputs.only }}
+        run: |
+          ONLY="$ONLY_IN"
+          if [ -z "$ONLY" ]; then
+            ONLY=$(tail -n 1 .github/canon-changes-trigger | sed -n 's/.*\[only=\([0-9 ]*\)\].*/\1/p')
+          fi
+          N=$(python3 -c "import yaml; print(yaml.safe_load(open('config/config.yaml'))['canon_changes']['shards'])")
+          echo "nshards=$N" >> "$GITHUB_OUTPUT"
+          if [ -n "$ONLY" ]; then
+            echo "shards=[$(echo $ONLY | tr ' ' ',')]" >> "$GITHUB_OUTPUT"
+          else
+            echo "shards=[$(seq -s, 0 $((N - 1)))]" >> "$GITHUB_OUTPUT"
+          fi
+          echo "$N shards; only: ${ONLY:-all}"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: shard
+        run: |
+          mkdir -p results/canon/baseline
+          T=results/canon/shards/${{ matrix.shard }}of${{ needs.plan.outputs.nshards }}.json
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime $T \
+            --allowed-rules canon_baseline canon_keys canon_shard
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canon-shard-${{ matrix.shard }}
+          path: |
+            results/canon/shards/
+            results/canon/keys.json
+          if-no-files-found: warn
+
+  report:
+    needs: [plan, shard]
+    if: always()
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: keys
+        run: |
+          mkdir -p results/canon/baseline
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime results/canon/keys.json \
+            --allowed-rules canon_baseline canon_keys
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: canon-shard-*
+          path: results/canon/downloaded
+          merge-multiple: true
+      - name: report
+        run: |
+          echo "${{ github.run_id }}" > results/canon/RUN_ID
+          mkdir -p results/canon/shards
+          cp results/canon/downloaded/shards/* results/canon/shards/
+          cmp results/canon/keys.json results/canon/downloaded/keys.json
+          ls results/canon/shards/*.json | wc -l
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime canon_changes --allowed-rules canon_changes
+          cat results/grammar/canon_changes.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canon-changes-report
+          path: |
+            results/canon/RUN_ID
+            results/grammar/canon_changes.md
+            results/grammar/canon_changes.json

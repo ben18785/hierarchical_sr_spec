@@ -842,34 +842,87 @@ rule holdout:
 
 
 # ============================================ canonicalisation changes (canon)
-# Corpora committed at config canon_baseline (a git revision) against the
-# current ones: forms merged, redundant constants before and after.
+# Corpora committed at config canon_changes.baseline (a git revision) against
+# the current ones: forms merged, redundant constants before and after. The
+# per-key sympy work (rule canon_shard) is heavy and runs on GitHub Actions
+# (.github/workflows/canon_changes.yml, started by a push that changes
+# .github/canon-changes-trigger), one shard per matrix job; the report is
+# built from the downloaded shards:
+#
+#     snakemake --cores 1 --rerun-triggers mtime canon_changes --allowed-rules canon_changes
+CC = config["canon_changes"]
 CANON_NAMES = ["corpus.json", "corpus_generalised.json"] + [f"corpus_{n}.json" for n in LOSO if n != "biomodels"] \
               + [f"corpus_{n}.json" for n in HOLDOUTS]
+CANON_ARGS = ("results/canon/baseline hsr/data results/canon/baseline/corpus_generalised.json "
+              "hsr/data/corpus_generalised.json")
+CANON_SHARDS = [f"results/canon/shards/{i}of{CC['shards']}.json" for i in range(CC["shards"])]
 
 
 rule canon_baseline:
+    """The corpora at the baseline revision (needs the git history)."""
     output:
         expand("results/canon/baseline/{f}", f=CANON_NAMES),
     params:
-        rev=config.get("canon_baseline", "bea2b95"),
+        rev=CC["baseline"],
     shell:
         "for f in {CANON_NAMES}; do git show {params.rev}:hsr/data/$f > results/canon/baseline/$f; done"
 
 
-rule canon_changes:
+rule canon_keys:
+    """Every distinct form, old and new, over all sources (no sympy)."""
     input:
         base=expand("results/canon/baseline/{f}", f=CANON_NAMES),
         new=expand("hsr/data/{f}", f=CANON_NAMES),
-        code=["workflow/scripts/canon_changes.py", "hsr/canonical.py"],
+        code="workflow/scripts/canon_changes.py",
+    output:
+        "results/canon/keys.json",
+    conda:
+        HSR_ENV
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/canon_changes.py keys {CANON_ARGS} {output}"
+
+
+rule canon_shard:
+    """Per-key redundancy tests, final forms and fit checks of one shard, each under a CPU-time limit
+    with a child-process backstop (config canon_changes)."""
+    input:
+        keyfile="results/canon/keys.json",
+        code=["workflow/scripts/canon_changes.py", "hsr/canonical.py", "workflow/scripts/holdout_report.py"],
+    output:
+        "results/canon/shards/{i}of{n}.json",
+    wildcard_constraints:
+        i=r"\d+",
+        n=r"\d+",
+    log:
+        "results/canon/shards/{i}of{n}.log",
+    params:
+        cpu=CC["cpu_limit"],
+        fit_cpu=CC["fit_cpu_limit"],
+        wall=CC["wall_factor"],
+        fit_top=CC["fit_top"],
+    conda:
+        HSR_ENV
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/canon_changes.py shard {input.keyfile} {wildcards.i} {wildcards.n} "
+        "{output} {params.cpu} {params.fit_cpu} {params.wall} {params.fit_top} 2>&1 | tee {log}"
+
+
+rule canon_changes:
+    """Report from the merged shards (cheap)."""
+    input:
+        base=expand("results/canon/baseline/{f}", f=CANON_NAMES),
+        new=expand("hsr/data/{f}", f=CANON_NAMES),
+        keyfile="results/canon/keys.json",
+        shards=CANON_SHARDS,
+        code="workflow/scripts/canon_changes.py",
     output:
         md="results/grammar/canon_changes.md",
         json="results/grammar/canon_changes.json",
     conda:
         HSR_ENV
     shell:
-        "PYTHONPATH={ROOT} python workflow/scripts/canon_changes.py results/canon/baseline hsr/data "
-        "results/canon/baseline/corpus_generalised.json hsr/data/corpus_generalised.json {output.md} {output.json}"
+        "PYTHONPATH={ROOT} python workflow/scripts/canon_changes.py report {CANON_ARGS} {input.keyfile} {output.md} "
+        "{output.json} {input.shards}"
 
 
 # ================================================= temporal hold-out (temporal_*)

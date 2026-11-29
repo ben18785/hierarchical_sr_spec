@@ -71,3 +71,15 @@ holdout_sources: [rnls, ratelaws, ecocat2]
 temporal:
   cutoffs: [2010, 2015, 2020]
   weightings: [equal, pooled]
+
+# canonicalisation change report (rules canon_*; workflow/scripts/canon_changes.py). The per-key sympy
+# work runs in `shards` jobs on GitHub Actions (.github/workflows/canon_changes.yml); every step has a
+# CPU-time limit of cpu_limit s (fit_cpu_limit s for the numerical fit check, run for the fit_top most
+# used old forms) and is killed after wall_factor times its limit of wall-clock time.
+canon_changes:
+  baseline: "bea2b95"
+  shards: 24
+  cpu_limit: 60
+  fit_cpu_limit: 120
+  wall_factor: 4
+  fit_top: 400
