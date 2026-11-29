@@ -479,7 +479,7 @@ def report(old_dir, new_dir, old_gen_path, new_gen_path, keys_path, out_md, out_
         L.append("Changes with a misfit of 1e-6 or more (models; constants; misfits new->old, old->new):")
         L.append("")
         for m in misfits[:40]:
-            fw, bw = m["fits"][m["sign"]]
+            fw, bw = m["fits"]
             L.append(f"- {m['models']}; {m['sign']}; {f(fw)}, {f(bw)}: `{m['old']}` -> `{m['new']}`")
         L.append("")
     L.append("## Most used changes")
