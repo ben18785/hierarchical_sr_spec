@@ -33,6 +33,8 @@ from propprior_steps import _load
 MODELS = {"positive": pp.PROPS, "signed": pp.PROPS + pp.PROPS_S}
 
 
+PHI_TOL = 4 / 64   # largest platform difference tolerated in a fraction-of-draws property (sin forms)
+
 def _f(x, nd=2):
     return "" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:.{nd}f}"
 
@@ -180,7 +182,7 @@ def report(out_md, out_json, spec_path):
     def run(r, p):
         return Run(os.path.join(S["inputs_dir"], f"{r}.json.xz"), os.path.join(S["samples_dir"], r, f"{p}.json.gz"))
 
-    runs, phi_ref = {}, {}
+    runs, phi_ref, phi_diff = {}, {}, {}
     res = {"priors": priors, "weightings": weightings, "ridge": ridge, "run_id": run_id, "n_samples": S["n_samples"],
            "models": {}, "profiles": {}, "checks": {}, "sample_diag": {}}
     for p in priors:
@@ -192,10 +194,16 @@ def report(out_md, out_json, spec_path):
             res["phi_config"] = mech.S["phi_config"]
             res["props"] = mech.names
             allr = [mech, *temporal.values(), *loso.values()]
-            for r in allr:      # phi of a support form must not depend on the job
+            for r in allr:      # phi of a support form must not depend on the job ...
                 for k, v in zip(r.support, r.phi_sup):
                     if k in phi_ref and not np.allclose(phi_ref[k], v, atol=1e-6):
-                        raise ValueError(f"phi of {k} differs between jobs")
+                        # ... except through the platform's libm: sin of ~1e32 (the limit probes at
+                        # x = 1e16) differs between runner CPUs, moving a few of the constant draws.
+                        # Each job's Z and scores use its own phi, so each fit stays consistent.
+                        d = float(np.max(np.abs(np.asarray(phi_ref[k]) - np.asarray(v))))
+                        if "sin" not in k or d > PHI_TOL:
+                            raise ValueError(f"phi of {k} differs between jobs (max {d})")
+                        phi_diff[k] = max(phi_diff.get(k, 0.0), d)
                     phi_ref.setdefault(k, v)
             res["sample_diag"].setdefault(p, {})[w] = {
                 r.name: {"fit_seconds": r.S.get("fit_seconds"), "sample_seconds": r.S.get("sample_seconds"),
@@ -212,6 +220,8 @@ def report(out_md, out_json, spec_path):
                 prof[f"temporal {c} novel pairs"] = _profile(r.phi[r.novel])
             res["profiles"].setdefault(p, {})[w] = {k: v.tolist() for k, v in prof.items()}
             res["checks"].setdefault(p, {})[w] = check_scores(allr, p, S.get("check", {}))
+    res["phi_platform_diffs"] = {"n_forms": len(phi_diff), "n_support": len(phi_ref),
+                                 "max": max(phi_diff.values(), default=0.0)}
     for m, names in MODELS.items():
         if all(n in res["props"] for n in names):
             res["models"][m] = evaluate_model(runs, names, S, ridge)
@@ -464,6 +474,10 @@ def write_md(out_md, res, S):
             mx = [v["max_abs_diff"] for v in c.values() if v["max_abs_diff"] is not None]
             mm = sum(v["n_finite_mismatch"] for v in c.values())
             L.append(f"| {p} | {w} | {len(c)} | {_f(max(mx), 6) if mx else ''} | {mm} |")
-    L.append("")
+    pd = res.get("phi_platform_diffs", {})
+    L += ["", f"phi of a support form is the same in every job except for {pd.get('n_forms', 0)} of "
+          f"{pd.get('n_support', 0)} forms, all containing sin, where up to {round(pd.get('max', 0) * 64)} of the 64 "
+          "constant draws differ in a limit property: sin at the probe x = 1e16 (arguments near 1e32) differs "
+          "between runner CPUs. Each job's Z^ and scores use its own phi, so every fit is self-consistent.", ""]
     with open(out_md, "w") as fh:
         fh.write("\n".join(L))
