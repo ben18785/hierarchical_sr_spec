@@ -120,6 +120,15 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
   - Retrained base priors match the committed scores exactly. 158 sin forms have phi that differ by at most 3 of 64
     draws between runner CPUs (libm at x = 1e16); this is tolerated and reported.
 
+- **Learning curves** (`learncurve.md/.pdf`, branch `learncurve`, merged; Actions run 46197264410, 1,530 fits):
+  each prior was retrained on 10–100% of every source and on 2–12 sources.
+  - **Novel forms:** no curve has flattened. The last doubling of the data gains 0.4–1 nat per pair (2 for
+    `hpy3_depth` on the hold-out sources). That is about the spread between priors, but small next to the
+    roughly 17-nat gap between seen and novel forms.
+  - **Seen forms:** flat for `fnprior_kn` and `hpy2`. Still rising, by 0.3–0.6 nats per doubling, for the adaptors.
+  - **Number of sources:** most of the novel-form gain comes from 2 → 6 sources; 8 → 12 is nearly level.
+  - The 100% fits reproduce `holdout.md` exactly.
+
 ## Open work, in rough priority order
 
 1. **Finish `canon` (needs the user's go-ahead to run).** The code is done and its tests pass. Still to do:
