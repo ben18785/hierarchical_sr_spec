@@ -129,7 +129,7 @@ def _all_trees(samples, models):
 def canon(samples, models, shard, out, cpu_limit, max_nodes):
     i, n = (int(x) for x in shard.split("of"))
     mine = _all_trees(samples, models)[i::n]
-    C = eq.Classifier(float(cpu_limit), int(max_nodes))
+    C = eq.Classifier(float(cpu_limit), int(max_nodes), wall=eq.WALL_FACTOR * float(cpu_limit))
     res = {}
     t0 = time.time()
     for j, p in enumerate(mine):
@@ -229,7 +229,8 @@ def enum(models, samples, canon_path, constrained_path, shard, out, cap, ins_cap
             if rec["status"] == "ok":
                 by_rep[name][rec["rep"]].append((p, c))
     codes = sorted({c for c in M["test"]["codes"].values() if c is not None})[i::n]
-    C = eq.Classifier(_load(canon_path).get("cpu_limit", eq.CPU_LIMIT), _load(canon_path).get("max_nodes", eq.MAX_NODES))
+    cpu = _load(canon_path).get("cpu_limit", eq.CPU_LIMIT)
+    C = eq.Classifier(cpu, _load(canon_path).get("max_nodes", eq.MAX_NODES), wall=eq.WALL_FACTOR * cpu)
     rng = np.random.default_rng(i)
     res = {}
     t0 = time.time()

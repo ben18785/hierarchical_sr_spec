@@ -63,6 +63,7 @@ from . import treecode as tc
 MAX_ITER = 4
 CPU_LIMIT = 10.0          # seconds of CPU per canonicalisation (ITIMER_PROF)
 MAX_NODES = 60            # larger trees are not canonicalised (status "large")
+WALL_FACTOR = 6           # child-process backstop: killed after WALL_FACTOR * CPU_LIMIT wall seconds
 
 
 # ------------------------------------------------------------ tree <-> key
@@ -119,18 +120,54 @@ def code_of(key):
     return key_to_tree(key)
 
 
-class Classifier:
-    """Memoised R and R* (trees as prefix strings in the cache)."""
+def _form_of_prefix(p, cpu_limit, max_nodes):
+    return form_of(unprefix(p), cpu_limit, max_nodes)
 
-    def __init__(self, cpu_limit=CPU_LIMIT, max_nodes=MAX_NODES):
+
+class _Worker:
+    """form_of in a child process, killed after ``wall`` seconds: a backstop
+    for sympy work in C code that the CPU-time signal cannot interrupt."""
+
+    def __init__(self, wall):
+        self.wall = wall
+        self.pool = None
+
+    def __call__(self, t, cpu_limit, max_nodes):
+        import multiprocessing as mp
+        if self.pool is None:
+            self.pool = mp.get_context("fork").Pool(1)
+        res = self.pool.apply_async(_form_of_prefix, (prefix(t), cpu_limit, max_nodes))
+        try:
+            return res.get(timeout=self.wall)
+        except mp.TimeoutError:
+            self.pool.terminate()
+            self.pool = None
+            return "timeout", None
+
+    def close(self):
+        if self.pool is not None:
+            self.pool.terminate()
+            self.pool = None
+
+
+class Classifier:
+    """Memoised R and R* (trees as prefix strings in the cache). With
+    ``wall`` set, each canonicalisation runs in a child process that is
+    killed after ``wall`` seconds (status "timeout")."""
+
+    def __init__(self, cpu_limit=CPU_LIMIT, max_nodes=MAX_NODES, wall=None):
         self.cpu_limit = cpu_limit
         self.max_nodes = max_nodes
         self.R = {}          # prefix -> (status, prefix of R(T) or None, key)
+        self.worker = _Worker(wall) if wall else None
 
     def r(self, t):
         p = prefix(t)
         if p not in self.R:
-            st, key = form_of(t, self.cpu_limit, self.max_nodes)
+            if self.worker is not None and tc.has_x(t) and tc.size(t) <= self.max_nodes:
+                st, key = self.worker(t, self.cpu_limit, self.max_nodes)
+            else:
+                st, key = form_of(t, self.cpu_limit, self.max_nodes)
             c = code_of(key) if st == "ok" else None
             if st == "ok" and c is None:
                 st = "uncodable"

@@ -58,6 +58,23 @@ def test_classifier():
     assert C.rstar(P("- x x"))[0] == "invalid"
     # an integer exponent is coded as a constant: x*x is in the power-law class
     assert C.rstar(P("* a * x x")) == ("ok", "* a pow x a")
+    # the child-process backstop gives the same answers
+    W = eq.Classifier(cpu_limit=20, wall=120)
+    for pre in ("+ x a", "* a * a x", "+ a a", "* a / x + a x"):
+        assert W.rstar(P(pre)) == C.rstar(P(pre))
+    W.worker.close()
+
+
+def _hang(t, cpu_limit, max_nodes):
+    import time
+    time.sleep(30)
+
+
+def test_worker_backstop(monkeypatch):
+    monkeypatch.setattr(eq, "form_of", _hang)
+    w = eq._Worker(wall=1)
+    assert w(P("+ a x"), 10, 60) == ("timeout", None)
+    w.close()
 
 
 def test_learn_forbidden():
