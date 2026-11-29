@@ -73,7 +73,7 @@ def _hang(t, cpu_limit, max_nodes):
 def test_worker_backstop(monkeypatch):
     monkeypatch.setattr(eq, "form_of", _hang)
     w = eq._Worker(wall=1)
-    assert w(P("+ a x"), 10, 60) == ("timeout", None)
+    assert w(P("+ a x"), 10, 60) == ("timeout", None, None)
     w.close()
 
 

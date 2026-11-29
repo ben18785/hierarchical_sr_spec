@@ -120,13 +120,33 @@ def code_of(key):
     return key_to_tree(key)
 
 
-def _form_of_prefix(p, cpu_limit, max_nodes):
-    return form_of(unprefix(p), cpu_limit, max_nodes)
+def classify(t, cpu_limit=CPU_LIMIT, max_nodes=MAX_NODES):
+    """(status, prefix of R(T) or None, key): the form (``form_of``) and its
+    code, each under the CPU-time limit (fnprior's parser can also stall)."""
+    st, key = form_of(t, cpu_limit, max_nodes)
+    if st != "ok":
+        return st, None, None
+    old = signal.signal(signal.SIGPROF, _on_prof)
+    signal.setitimer(signal.ITIMER_PROF, cpu_limit)
+    try:
+        c = code_of(key)
+    except _Timeout:
+        return "timeout", None, key
+    finally:
+        signal.setitimer(signal.ITIMER_PROF, 0)
+        signal.signal(signal.SIGPROF, old)
+    if c is None:
+        return "uncodable", None, key
+    return "ok", prefix(c), key
+
+
+def _classify_prefix(p, cpu_limit, max_nodes):
+    return classify(unprefix(p), cpu_limit, max_nodes)
 
 
 class _Worker:
-    """form_of in a child process, killed after ``wall`` seconds: a backstop
-    for sympy work in C code that the CPU-time signal cannot interrupt."""
+    """``classify`` in a child process, killed after ``wall`` seconds: a
+    backstop for sympy work that the CPU-time signal cannot interrupt."""
 
     def __init__(self, wall):
         self.wall = wall
@@ -136,13 +156,13 @@ class _Worker:
         import multiprocessing as mp
         if self.pool is None:
             self.pool = mp.get_context("fork").Pool(1)
-        res = self.pool.apply_async(_form_of_prefix, (prefix(t), cpu_limit, max_nodes))
+        res = self.pool.apply_async(_classify_prefix, (prefix(t), cpu_limit, max_nodes))
         try:
             return res.get(timeout=self.wall)
         except mp.TimeoutError:
             self.pool.terminate()
             self.pool = None
-            return "timeout", None
+            return "timeout", None, None
 
     def close(self):
         if self.pool is not None:
@@ -165,13 +185,9 @@ class Classifier:
         p = prefix(t)
         if p not in self.R:
             if self.worker is not None and tc.has_x(t) and tc.size(t) <= self.max_nodes:
-                st, key = self.worker(t, self.cpu_limit, self.max_nodes)
+                self.R[p] = tuple(self.worker(t, self.cpu_limit, self.max_nodes))
             else:
-                st, key = form_of(t, self.cpu_limit, self.max_nodes)
-            c = code_of(key) if st == "ok" else None
-            if st == "ok" and c is None:
-                st = "uncodable"
-            self.R[p] = (st, None if c is None else prefix(c), key)
+                self.R[p] = classify(t, self.cpu_limit, self.max_nodes)
         return self.R[p]
 
     def rstar(self, t):
