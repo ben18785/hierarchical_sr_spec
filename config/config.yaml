@@ -80,6 +80,6 @@ canon_changes:
   baseline: "bea2b95"
   shards: 24
   cpu_limit: 60
-  fit_cpu_limit: 120
+  fit_cpu_limit: 600
   wall_factor: 4
-  fit_top: 400
+  fit_top: 100000

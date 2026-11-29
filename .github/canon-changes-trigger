@@ -1,1 +1,1 @@
-canon_changes report on the rebuilt corpora (per-key CPU-time limits with a child-process backstop, 24 shards)
+canon_changes with the robust fit check (both signs, 192+384 starts) on every changed key; diagnosis of the misfits

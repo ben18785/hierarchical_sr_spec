@@ -99,6 +99,11 @@ def _reduce(key):
     return reduce_key(key)
 
 
+FIT_STARTS = 192      # LM starts per curve
+FIT_RETRY = 384       # more starts for a curve whose best fit misfits by more than FIT_GOOD
+FIT_GOOD = 1e-8
+
+
 def _n_consts(key):
     from hsr.candidates import skeleton_from_key
     from hsr.canonical import consts_of
@@ -108,10 +113,33 @@ def _n_consts(key):
         return None
 
 
-def _fit_residual(src_key, dst_key, seed=0, n_tries=2):
-    """Worst relative RMS misfit of dst fitted to curves of src (None if no curve could be drawn)."""
+def _starts(rng, S, k):
+    """LM starts: a third positive, a third N(0, 2), a third positive with random signs (constants are real)."""
+    n1 = S // 3
+    n3 = S - 2 * n1
+    return np.vstack([np.abs(rng.normal(1.0, 1.0, (n1, k))) + 0.05, rng.normal(0.0, 2.0, (n1, k)),
+                      (np.abs(rng.normal(1.0, 1.0, (n3, k))) + 0.05) * rng.choice([-1.0, 1.0], (n3, k))])
+
+
+def _best_fit(b, x, y, rng, S, max_iter=2000):
+    from hsr.likelihood import _lm
+    X = np.broadcast_to(x[None, :, None], (S, len(x), 1))
+    Y = np.broadcast_to(y[None, :], (S, len(x)))
+    with np.errstate(all="ignore"):
+        phib, _, _ = _lm(b, X, Y, np.ones((S, len(x))), _starts(rng, S, b.k), np.full(S, float(len(x))), 3.0,
+                         False, max_iter, 1e-15)
+        rms = np.sqrt(np.mean((b.f(X, phib) - Y) ** 2, axis=1))
+    return float(np.nanmin(rms) / (np.std(y) + 1e-12)) if np.any(np.isfinite(rms)) else float("inf")
+
+
+def _fit_residual(src_key, dst_key, sign="positive", seed=0, n_tries=2, S=FIT_STARTS, retry=FIT_RETRY,
+                  good=FIT_GOOD):
+    """Worst relative RMS misfit of dst fitted (multi-start Levenberg-Marquardt) to curves of src at random
+    constants, uniform on [0.5, 1.5] (sign "positive") or with random signs ("mixed"); None if no curve
+    could be drawn. A curve whose best fit misfits by more than ``good`` is refitted from ``retry`` more
+    starts."""
     from hsr.candidates import skeleton_from_key
-    from hsr.likelihood import CompiledSkeleton, _lm
+    from hsr.likelihood import CompiledSkeleton
     rng = np.random.default_rng(seed)
     try:
         a, b = CompiledSkeleton(skeleton_from_key(src_key)), CompiledSkeleton(skeleton_from_key(dst_key))
@@ -119,29 +147,27 @@ def _fit_residual(src_key, dst_key, seed=0, n_tries=2):
         return None
     x = np.linspace(0.3, 3.0, 40)
     worst, n_ok = 0.0, 0
-    for _ in range(30):
+    for _ in range(100):
         if n_ok == n_tries:
             break
         phi = rng.uniform(0.5, 1.5, a.k)
+        if sign == "mixed":
+            phi = phi * rng.choice([-1.0, 1.0], a.k)
         with np.errstate(all="ignore"):
             y = a.f(x[None, :, None], phi[None, :])[0]
         if not np.all(np.isfinite(y)) or np.ptp(y) < 1e-3 or np.abs(y).max() > 1e6:
             continue
-        S = 48
-        starts = np.abs(rng.normal(1.0, 1.0, (S, b.k))) + 0.05
-        X = np.broadcast_to(x[None, :, None], (S, 40, 1))
-        Y = np.broadcast_to(y[None, :], (S, 40))
-        with np.errstate(all="ignore"):
-            phib, _, _ = _lm(b, X, Y, np.ones((S, 40)), starts, np.full(S, 40.0), 3.0, False, 800, 1e-15)
-            rms = np.sqrt(np.mean((b.f(X, phib) - Y) ** 2, axis=1))
-        r = np.nanmin(rms) / (np.std(y) + 1e-12) if np.any(np.isfinite(rms)) else np.inf
-        worst = max(worst, float(r))
+        r = _best_fit(b, x, y, rng, S)
+        if r > good and retry:
+            r = min(r, _best_fit(b, x, y, rng, retry))
+        worst = max(worst, r)
         n_ok += 1
     return worst if n_ok else None
 
 
 def _fits(k, v):
-    return _fit_residual(k, v), _fit_residual(v, k)
+    """{sign: [new fitted to old, old fitted to new]} for sign positive and mixed."""
+    return {s: [_fit_residual(k, v, s), _fit_residual(v, k, s)] for s in ("positive", "mixed")}
 
 
 STEPS = {"red": _redundant_pair, "reduce": _reduce, "consts": _n_consts, "fits": _fits}
@@ -206,7 +232,7 @@ def key_work(run, key, old, fit, cpu, fit_cpu):
     if fit:
         st, val = run("fits", (key, v), fit_cpu)
         out["fits_status"] = st
-        out["fits"] = list(val) if st == "ok" else [None, None]
+        out["fits"] = val if st == "ok" else None
     return out
 
 
@@ -262,6 +288,9 @@ def report(old_dir, new_dir, old_gen_path, new_gen_path, keys_path, out_md, out_
     with open(keys_path) as fh:
         expected = {e["key"] for e in json.load(fh)["keys"]}
     missing = sorted(expected - set(R))
+
+    def f(r):
+        return "-" if r is None else f"{r:.1e}"
 
     def red(k):
         if k in R:
@@ -320,13 +349,45 @@ def report(old_dir, new_dir, old_gen_path, new_gen_path, keys_path, out_md, out_
     checks = []
     for (k, v), ex in top[:n_check]:
         r = R.get(k, {})
-        fwd, bwd = r.get("fits", [None, None])
+        fits = r.get("fits") or {}
+        fwd, bwd = fits.get("positive", [None, None])
+        mfwd, mbwd = fits.get("mixed", [None, None])
         cons = r.get("consts", [None, None])
         fr = r.get("final_red", [False, False])
         checks.append({"old": k, "new": v, "models": ex["models"], "sources": sorted(ex["sources"]),
                        "consts_old": cons[0], "consts_new": cons[1],
-                       "new_fits_old": fwd, "old_fits_new": bwd, "fits_status": r.get("fits_status", "not run"),
+                       "new_fits_old": fwd, "old_fits_new": bwd, "new_fits_old_mixed": mfwd,
+                       "old_fits_new_mixed": mbwd, "fits_status": r.get("fits_status", "not run"),
                        "new_redundant": fr[0], "new_redundant_eq": fr[1]})
+
+    fit_scope = ("every old form" if meta["fit_top"] >= len(all_old)
+                 else f"the {meta['fit_top']} most used old forms")
+    # distribution of the fit check over every changed key that has one
+    bins = [("< 1e-8", 0, 1e-8), ("1e-8 to 1e-6", 1e-8, 1e-6), ("1e-6 to 1e-4", 1e-6, 1e-4),
+            ("1e-4 to 1e-2", 1e-4, 1e-2), (">= 1e-2", 1e-2, np.inf)]
+    dist = {}
+    misfits = []
+    changed_all = sorted({k for (k, v) in examples})
+    for sign in ("positive", "mixed"):
+        c = Counter()
+        for k in changed_all:
+            fits = (R.get(k, {}).get("fits") or {}).get(sign)
+            if R.get(k, {}).get("fits_status") not in ("ok",):
+                c[R.get(k, {}).get("fits_status", "not run")] += 1
+                continue
+            vals = [x for x in fits if x is not None]
+            if not vals:
+                c["no curve"] += 1
+                continue
+            w = max(vals)
+            for lab, lo, hi in bins:
+                if lo <= w < hi:
+                    c[lab] += 1
+            if w >= 1e-6:
+                misfits.append({"old": k, "new": R[k]["final"], "sign": sign, "fits": fits,
+                                "models": sum(ex["models"] for (kk, _), ex in examples.items() if kk == k)})
+        dist[sign] = dict(c)
+    misfits.sort(key=lambda m: (-m["models"], m["old"], m["sign"]))
 
     # time outs, by step and status
     status = defaultdict(Counter)
@@ -401,19 +462,37 @@ def report(old_dir, new_dir, old_gen_path, new_gen_path, keys_path, out_md, out_
              f"counted as unchanged in 'recanon.': {n_reduce_to}. They are listed in canon_changes.json "
              f"(timeouts).")
     L.append("")
+    L.append("## Fit check of every change")
+    L.append("")
+    L.append(f"Every old form whose final form differs ({len(changed_all)}; fit check run for {fit_scope}): worst relative RMS misfit over both directions (new form "
+             f"fitted to curves of the old one and conversely; 2 curves each, multi-start Levenberg-Marquardt from "
+             f"{FIT_STARTS} starts of both signs, {FIT_RETRY} more for a curve above {FIT_GOOD:g}), at random "
+             f"constants on [0.5, 1.5] (positive) and with random signs (mixed).")
+    L.append("")
+    labs = [b[0] for b in bins] + sorted({k for d in dist.values() for k in d} - {b[0] for b in bins})
+    L.append("| constants | " + " | ".join(labs) + " |")
+    L.append("|---|" + "---|" * len(labs))
+    for sign in ("positive", "mixed"):
+        L.append(f"| {sign} | " + " | ".join(str(dist[sign].get(lab, 0)) for lab in labs) + " |")
+    L.append("")
+    if misfits:
+        L.append("Changes with a misfit of 1e-6 or more (models; constants; misfits new->old, old->new):")
+        L.append("")
+        for m in misfits[:40]:
+            fw, bw = m["fits"][m["sign"]]
+            L.append(f"- {m['models']}; {m['sign']}; {f(fw)}, {f(bw)}: `{m['old']}` -> `{m['new']}`")
+        L.append("")
     L.append("## Most used changes")
     L.append("")
     L.append("Old form -> new form, number of models using the old form (all sources), constants before -> after, "
              "and the numerical check: relative RMS misfit of the new form fitted to curves of the old one and "
-             "of the old form fitted to curves of the new one (random positive constants; < 1e-4 means the same "
+             "of the old form fitted to curves of the new one (random positive constants, see above; < 1e-4 means the same "
              "family up to reparametrisation; '-' no finite curve drawn or the check did not finish), and "
              "whether the new form still fails the report's rank test.")
     L.append("")
     L.append("| old | new | models | consts | new fits old | old fits new | still redundant |")
     L.append("|---|---|---|---|---|---|---|")
 
-    def f(r):
-        return "-" if r is None else f"{r:.1e}"
     for c in checks:
         L.append(f"| `{c['old']}` | `{c['new']}` | {c['models']} | {c['consts_old']} -> {c['consts_new']} | "
                  f"{f(c['new_fits_old'])} | {f(c['old_fits_new'])} | {'yes' if c['new_redundant'] else 'no'} |")
@@ -458,7 +537,8 @@ def report(old_dir, new_dir, old_gen_path, new_gen_path, keys_path, out_md, out_
         json.dump({"per_source": per_source, "totals": totals, "checks": checks, "limits": meta,
                    "n_keys": len(expected), "missing": missing,
                    "status": {s: dict(c) for s, c in status.items()},
-                   "timeouts": {s: v for s, v in slow.items()}}, fh, indent=1, sort_keys=True)
+                   "timeouts": {s: v for s, v in slow.items()},
+                   "fit_distribution": dist, "misfits": misfits}, fh, indent=1, sort_keys=True)
 
 
 if __name__ == "__main__":
