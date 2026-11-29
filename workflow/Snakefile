@@ -925,6 +925,82 @@ rule canon_changes:
         "{output.json} {input.shards}"
 
 
+# ------------------------------------- canonicaliser change as a key map (canon_map_*)
+# A new canonicaliser applied to the committed corpora without a rebuild: every
+# distinct key of the corpora at config canon_map.source_rev is mapped to its
+# final form (rule canon_map_shard: hsr.canonical.reduce_key per key, sharded
+# on GitHub Actions, .github/workflows/canon_map.yml, started by a push that
+# changes .github/canon-map-trigger), then the files are rewritten from the map
+# (rule canon_map_apply, cheap; it also copies them into hsr/data):
+#
+#     snakemake --cores 1 --rerun-triggers mtime canon_map_apply --allowed-rules canon_map_apply
+CM = config["canon_map"]
+CM_SHARDS = [f"results/canon/map/shards/{i}of{CM['shards']}.json" for i in range(CM["shards"])]
+
+
+rule canon_premap:
+    """The corpora to be mapped, at config canon_map.source_rev (needs the git history)."""
+    output:
+        expand("results/canon/premap/{f}", f=CANON_NAMES),
+    params:
+        rev=CM["source_rev"],
+    shell:
+        "mkdir -p results/canon/premap && "
+        "for f in {CANON_NAMES}; do git show {params.rev}:hsr/data/$f > results/canon/premap/$f; done"
+
+
+rule canon_map_keys:
+    input:
+        corpora=expand("results/canon/premap/{f}", f=CANON_NAMES),
+        code="workflow/scripts/canon_map.py",
+    output:
+        "results/canon/map/keys.json",
+    conda:
+        HSR_ENV
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/canon_map.py keys results/canon/premap {output}"
+
+
+rule canon_map_shard:
+    """reduce_key of one shard of the keys (and generalise of the new BioModels literal keys), each under
+    a CPU-time limit with a child-process backstop (config canon_map)."""
+    input:
+        keyfile="results/canon/map/keys.json",
+        code=["workflow/scripts/canon_map.py", "workflow/scripts/canon_changes.py", "hsr/canonical.py",
+              "hsr/grammar_compare.py"],
+    output:
+        "results/canon/map/shards/{i}of{n}.json",
+    wildcard_constraints:
+        i=r"\d+",
+        n=r"\d+",
+    log:
+        "results/canon/map/shards/{i}of{n}.log",
+    params:
+        cpu=CM["cpu_limit"],
+        wall=CM["wall_factor"],
+    conda:
+        HSR_ENV
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/canon_map.py shard {input.keyfile} {wildcards.i} {wildcards.n} "
+        "{output} {params.cpu} {params.wall} 2>&1 | tee {log}"
+
+
+rule canon_map_apply:
+    """The corpora rewritten from the merged map (cheap), copied into hsr/data."""
+    input:
+        corpora=expand("results/canon/premap/{f}", f=CANON_NAMES),
+        shards=CM_SHARDS,
+        code="workflow/scripts/canon_map.py",
+    output:
+        corpora=expand("results/canon/map/out/{f}", f=CANON_NAMES),
+        map="results/grammar/canon_map.json",
+    conda:
+        HSR_ENV
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/canon_map.py apply results/canon/premap results/canon/map/out "
+        "{output.map} {input.shards} && cp {output.corpora} hsr/data/"
+
+
 # ================================================= temporal hold-out (temporal_*)
 # Test 3: train every prior only on models published before a cutoff year Y,
 # score the forms of models published from Y on, split into forms already used

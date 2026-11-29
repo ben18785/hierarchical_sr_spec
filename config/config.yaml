@@ -83,3 +83,12 @@ canon_changes:
   fit_cpu_limit: 600
   wall_factor: 4
   fit_top: 100000
+
+# the canonicaliser change applied to the committed corpora as a key map (rules canon_map_*;
+# workflow/scripts/canon_map.py; .github/workflows/canon_map.yml): the corpora at source_rev are mapped
+# key by key (reduce_key under a CPU-time limit of cpu_limit s, killed after wall_factor times that limit)
+canon_map:
+  source_rev: "5717940"
+  shards: 24
+  cpu_limit: 600
+  wall_factor: 4

@@ -501,6 +501,9 @@ def _absorb_to_fixed_point(expr):
 #     d/dc_i with J v = 0 identically. Its flow leaves f unchanged, so a
 #     constant k with v_k = w_k (pure shift) can be fixed at 0, or with
 #     v_k = z_k c_k (pure scaling) at 1 (for c_k > 0, the usual sign caveat);
+#     failing those, bilinear symmetries (components linear in the constants
+#     and in c_i times a constant: a shift inside exp(c*(k + x)) compensated by
+#     scalings at rate c), fixed the same way (``_bilinear_symmetries``);
 #   * identities that expose such symmetries to the absorption rules:
 #     (k*g + h)**p = k**p (g + h/k)**p and log(k*g + h) = log(k) + log(g + h/k)
 #     (k > 0), c**f(x) = exp(log(c) f(x)) for a constant used only as a base,
@@ -625,6 +628,97 @@ def _affine_symmetries(num, tol=1e-9):
             if ok:
                 out.append((i, kind))
     return out
+
+
+def _sym_basis(cv, i):
+    """Basis functions of the i-th component of a bilinear symmetry field at
+    constants cv: 1, c_i, c_l and c_i*c_l (l != i)."""
+    o = np.delete(cv, i)
+    with np.errstate(all="ignore"):
+        return np.concatenate([[1.0, cv[i]], o, cv[i] * o])
+
+
+def _sym_field(a, k):
+    """The field v(c) of a coefficient vector a (blocks of 2k per constant)."""
+    A = a.reshape(k, 2 * k)
+
+    def v(c):
+        return np.array([A[i] @ _sym_basis(c, i) for i in range(k)])
+    return v
+
+
+def _rk4(v, c, t, n=400):
+    """c after time t along dc/dt = v(c) (classical Runge-Kutta, n steps)."""
+    h = t / n
+    with np.errstate(all="ignore"):
+        for _ in range(n):
+            k1 = v(c)
+            k2 = v(c + h / 2 * k1)
+            k3 = v(c + h / 2 * k2)
+            k4 = v(c + h * k3)
+            c = c + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            if not np.all(np.isfinite(c)):
+                break
+    return c
+
+
+def _bilinear_symmetries(num, tol=1e-9):
+    """[(k, kind)] as _affine_symmetries, for symmetries whose components are
+    v_i = w_i + z_i c_i + sum_l (a_il + b_il c_i) c_l: a shift of one
+    constant compensated by scalings at rates set by other constants, as in
+    c0*exp(c2*(c3 + x1))/(c1 + exp(c2*(c3 + x1))) (c3 -> c3 + t with
+    c0, c1 -> c0, c1 * exp(c2*t)), which no constant-coefficient field
+    describes. The field is found numerically (null space of the Jacobian
+    times the basis functions) and its finite flow, integrated with RK4, is
+    checked to leave f unchanged, as for the affine case."""
+    k = num.k
+    m = 2 * k
+    blocks = []
+    for cv in _draws(k, 1, n=int(np.ceil(k * m / max(k - 1, 1))) + k):
+        M = num.jac(cv)
+        if not len(M):
+            continue
+        blocks.append(np.hstack([M[:, [i]] * _sym_basis(cv, i)[None, :] for i in range(k)]))
+    if not blocks:
+        return []
+    A = np.vstack(blocks)
+    if A.shape[0] < k * m or not np.all(np.isfinite(A)):
+        return []
+    A = _equilibrate_rows(A)
+    D = np.linalg.norm(A, axis=0)
+    D[D == 0] = 1.0
+    _, s, Vt = np.linalg.svd(A / D, full_matrices=True)
+    s = np.concatenate([s, np.zeros(Vt.shape[0] - len(s))])
+    null = Vt[s < tol * max(s[0], 1e-300)]
+    if not len(null):
+        return []
+    B = (null / D).T
+    out = []
+    checks = _draws(k, 2, n=2)
+    for i in range(k):
+        rows = list(range(i * m, (i + 1) * m))
+        for kind, one in (("shift", i * m), ("scale", i * m + 1)):
+            target = np.zeros(m)
+            target[one - i * m] = 1.0
+            S = B[rows]
+            a, *_ = np.linalg.lstsq(S, target, rcond=None)
+            if not np.allclose(S @ a, target, atol=1e-8):
+                continue
+            v = _sym_field(B @ a, k)
+            ok = True
+            for cv in checks:
+                t = -cv[i] if kind == "shift" else -np.log(cv[i])
+                if not _invariant(num, cv, _rk4(v, cv.copy(), t)):
+                    ok = False
+                    break
+            if ok:
+                out.append((i, kind))
+    return out
+
+
+def _symmetries(num):
+    """Constant-coefficient symmetries, or bilinear ones if there is none."""
+    return _affine_symmetries(num) or _bilinear_symmetries(num)
 
 
 def _equilibrate_rows(A):
@@ -815,7 +909,7 @@ def reduce_redundant(expr, n_vars=1, positive=True, max_rounds=None):
             break
         # fix constants along symmetries: each possible first choice (only the
         # first one for large forms), then greedily until none is left
-        syms = _affine_symmetries(num)
+        syms = _symmetries(num)
         small = sp.count_ops(expr) <= _REDUCE_SMALL_OPS
         sym_cands = []
         for j, kind in (syms if small else syms[:1]):
@@ -903,7 +997,7 @@ def _fix_symmetries(expr, max_steps=_REDUCE_MAX_CONSTS):
         num = _numeric(expr)
         if num is None or num.k < 2:
             break
-        syms = _affine_symmetries(num)
+        syms = _symmetries(num)
         if not syms:
             break
         j, kind = syms[0]

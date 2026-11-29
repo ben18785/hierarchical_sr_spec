@@ -108,6 +108,14 @@ REDUCED = [
     # Heligman-Pollard: the scale of the logistic term c6**x1*c7/(c6**x1*c7 + c8)
     ("c5*exp(c4*(c2 + log(x1))**2) + c6**x1*c7/(c6**x1*c7 + c8) + exp(c1*(c0 + x1)**c3)",
      "c5*exp(c4*(c2 + log(x1))**2) + exp(c1*(c0 + x1)**c3) + exp(c6*x1)/(c7 + exp(c6*x1))"),
+    # bilinear symmetries: a shift inside exponentials compensated by scalings at rates set by
+    # other constants (the most used redundant forms of ModelDB, CellML and JWS)
+    ("c0*exp(c3*c4 + c4*x1)/(c1 + exp(c2*c3 + c2*x1))", "c0*exp(c3*x1)/(c1 + exp(c2*x1))"),
+    ("(c0 + c1*exp(c2*(c3 + x1)))/(c4 + exp(c2*(c3 + x1)))", "(c0 + c1*exp(c2*x1))/(c3 + exp(c2*x1))"),
+    ("exp((c0 + x1)*(c3/(c5 + exp(c2*(c1 + x1))) + c4))", "exp((c0 + c1/(c2 + exp(c3*x1)))*(c4 + x1))"),
+    ("(c0 + exp(c1*c2 + c1*x1))/(c3*exp(-c1*x1) + c4 + exp(c1*c2 + c1*x1))",
+     "(c0 + exp(c1*x1))/(c2*exp(-c1*x1) + c3 + exp(c1*x1))"),
+    ("c0*exp(c2*c3 + c3*x1)/(c5 + exp(c1*c2 + c1*x1)) + c4", "c0*exp(c3*x1)/(c1 + exp(c2*x1)) + c4"),
 ]
 
 IDENTIFIABLE = [

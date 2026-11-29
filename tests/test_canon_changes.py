@@ -82,3 +82,22 @@ def test_keys_shard_report(tmp_path):
     assert out["missing"] == [] and out["n_keys"] == 3
     assert out["checks"][0]["old"] == "c0*c1*x1" and out["checks"][0]["new_fits_old"] < 1e-4
     assert "## Time outs" in open(md).read()
+
+
+# ------------------------------------------------------------ canon_map.py
+import canon_map as cm  # noqa: E402
+
+
+def test_rewrite_merges_keys():
+    d = {"per_model": {"m1": ["a", "b"], "m2": ["b"], "m3": ["c"]},
+         "freq": {"a": 1, "b": 2, "c": 1},
+         "stats": {"distinct_keys": 3, "model_key_pairs": 4, "laws": 9},
+         "verification": {"v": {"key": "a", "formula": "x"}}, "not_expressible": {}}
+    cm._rewrite(d, {"a": "b", "b": "b", "c": "c2"})
+    assert d["per_model"] == {"m1": ["b"], "m2": ["b"], "m3": ["c2"]}
+    assert d["freq"] == {"b": 2, "c2": 1}            # a per-model count: recounted
+    assert d["stats"] == {"distinct_keys": 2, "model_key_pairs": 3, "laws": 9}
+    assert d["verification"]["v"]["key"] == "b"
+    e = {"per_model": {"m1": ["a", "b"]}, "freq": {"a": 5, "b": 2}, "curated": {"r": ["a"]}}
+    cm._rewrite(e, {"a": "b", "b": "b"})
+    assert e["freq"] == {"b": 7} and e["curated"] == {"r": ["b"]}   # a law count: summed
