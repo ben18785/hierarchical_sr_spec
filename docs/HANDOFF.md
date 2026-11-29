@@ -106,6 +106,20 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
     `gh workflow run` doesn't work because the workflow isn't on `prototype`, and merging it there needs
     the user's OK.
 
+- **Property-tilted prior** (`propprior.md`, branch `propprior`, merged; Actions run 46198190567):
+  P_beta(T) = P_tree(T) exp(beta . phi(T)) / Z(beta). phi is 10 semantic properties (positive, monotone,
+  saturating, limits at 0 and infinity, ...), each the fraction of 64 constant draws for which it holds.
+  Model "signed" adds the same 10 with random-sign constants. beta is fitted by LOSO; Z is estimated by Monte Carlo.
+  - **The tilt barely helps.** On honest LOSO the gain is -0.15 to +0.28 nats per pair. It helps only `fnprior_kn`
+    (the signed model gains +0.16 equal, +0.28 pooled). `tree_ad3` and `hpy3_depth` lose about 0.1 nats.
+  - Hold-out, mechanism and temporal gains are mostly -0.3 to +0.4 nats. The exception is `fnprior_kn` on
+    enzyme and compartment mechanisms, which gains +0.6 to +0.7.
+  - The novel-form penalty is unchanged.
+  - Look-alike P(true) moves by at most 0.006.
+  - Reading: the tree priors already carry the semantic regularities. This is a negative result worth one paragraph.
+  - Retrained base priors match the committed scores exactly. 158 sin forms have phi that differ by at most 3 of 64
+    draws between runner CPUs (libm at x = 1e16); this is tolerated and reported.
+
 ## Open work, in rough priority order
 
 1. **Finish `canon` (needs the user's go-ahead to run).** The code is done and its tests pass. Still to do:
