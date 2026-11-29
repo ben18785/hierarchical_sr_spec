@@ -1,26 +1,21 @@
 {
 "freq": {
-"(c1 + c3*x1**4 + c4*x1 + c5*x1**3 + c6*x1**2)/(c0*c2*x1**2 + c0*c7 + c0*x1 + c2*c8*x1**3 + c7*c8*x1 + c8*x1**2)": 1,
+"(c0 + c2*x1**4 + c3*x1 + c4*x1**3 + c5*x1**2)/(c1*c7*x1**3 + c1*x1**2 + c6*c7*x1 + c6 + c7*x1**2 + x1)": 1,
+"(c1*exp(c3*x1) + c5 + c6*exp(c2*x1) + c7*exp(c0*x1) + c8*exp(c0*x1 + c3*x1) + c9*exp(c0*x1 + c2*x1))/(c4 + exp(c0*x1))": 1,
 "(c1*x1*(c3*x1 + c4 + x1**2) + c2*x1*(c0 + x1)*(c3*x1 + c4 + x1**2) + c5*x1**2*(c0 + x1) + c6*(c0 + x1)*(c3*x1 + c4 + x1**2))/((c0 + x1)*(c3*x1 + c4 + x1**2))": 1,
-"(c2*x1**c5 + c3*x1**c0 + c4*x1**c0*x1**c5)/(c1 + x1**c5)": 1,
 "(c3 + c4*x1**c7 + c5*x1**c0 + c6*x1**c2)/(c1 + x1**c8)": 1,
 "c0 + log(x1)": 2,
 "c0 + x1": 4,
-"c0*(c1*(c2 + x1)**20 + c4)**c5 + c3": 1,
-"c0*c1/(c0*c1 + exp(c2*x1))": 1,
-"c0*c1/(c0*c1 + x1**c2)": 1,
-"c0*exp(c1*x1 + c2)/(c0*exp(c1*x1 + c2) + c3)": 1,
+"c0*(c1 + (c2 + x1)**20)**c3 + c4": 1,
 "c0*exp(c1*x1)": 2,
 "c0*exp(c1*x1**c2/(c3 + x1**c2))": 1,
 "c0*exp(c1*x1**c2/(c3 + x1**c2)) + c4": 1,
-"c0*exp(c2 + c3*x1)/(c1 + exp(c2)*exp(c3*x1))": 1,
-"c0*exp(c2 + c3*x1)/(c1 + exp(c2)*exp(c3*x1)) + c4": 1,
 "c0*exp(c2*x1)/(c1 + exp(c2*x1))": 1,
 "c0*exp(c2*x1)/(c1 + exp(c2*x1)) + c3": 1,
 "c0*exp(x1)": 3,
 "c0*x1": 52,
 "c0*x1 + c1": 52,
-"c0*x1 + c1*x1*(c2*(c3 + x1)**20 + c4)**c5": 1,
+"c0*x1 + c1*x1*(c2 + (c3 + x1)**20)**c4": 1,
 "c0*x1 + c1*x1*log(x1)": 1,
 "c0*x1 + c1*x1/(c2 + x1) + c3": 5,
 "c0*x1**2 + c1*x1": 1,
@@ -28,9 +23,12 @@
 "c0*x1**c1": 11,
 "c0*x1**c1 + c2": 4,
 "c0*x1**c1 + c2*x1": 3,
+"c0*x1**c1 + c2*x1**c3/(c4 + x1**c3)": 1,
 "c0*x1**c1/(c2 + x1**c3)": 1,
 "c0*x1/(c1 + x1)": 4,
 "c0*x1/(c1 + x1) + c2": 25,
+"c0/(c0 + exp(c1*x1))": 1,
+"c0/(c0 + x1**c1)": 1,
 "c0/(c1 + x1)": 3,
 "c0/(c1 + x1) + c2": 16,
 "c0/(c1 + x1**c2) + c3": 2,
@@ -38,8 +36,7 @@
 "c0/x1": 9,
 "c0/x1 + c1": 4,
 "c1*x1**c4 + c3/(c2 + x1**c0) + c5": 1,
-"c1/(c0 + x1**c5) + c2*x1**c4 + c3": 1,
-"c2*exp(c0*x1)/(c1 + exp(c0*x1)) + c4*exp(c7*x1) + c5*exp(c3*x1) + c6": 1,
+"exp(c1*x1)/(c0 + exp(c1*x1))": 1,
 "x1**c0": 1
 },
 "not_expressible": {},
@@ -72,7 +69,7 @@
 "c0/(c1 + x1) + c2"
 ],
 "nlmixr2lib:endogenous/phenylalanine_charbonneau_2021": [
-"(c1 + c3*x1**4 + c4*x1 + c5*x1**3 + c6*x1**2)/(c0*c2*x1**2 + c0*c7 + c0*x1 + c2*c8*x1**3 + c7*c8*x1 + c8*x1**2)",
+"(c0 + c2*x1**4 + c3*x1 + c4*x1**3 + c5*x1**2)/(c1*c7*x1**3 + c1*x1**2 + c6*c7*x1 + c6 + c7*x1**2 + x1)",
 "(c1*x1*(c3*x1 + c4 + x1**2) + c2*x1*(c0 + x1)*(c3*x1 + c4 + x1**2) + c5*x1**2*(c0 + x1) + c6*(c0 + x1)*(c3*x1 + c4 + x1**2))/((c0 + x1)*(c3*x1 + c4 + x1**2))",
 "c0*x1",
 "c0*x1 + c1",
@@ -271,13 +268,13 @@
 "c0*x1**c1 + c2"
 ],
 "nlmixr2lib:specificDrugs/Grimm_2023_trontinemab": [
-"(c2*x1**c5 + c3*x1**c0 + c4*x1**c0*x1**c5)/(c1 + x1**c5)",
 "c0 + x1",
 "c0*x1",
 "c0*x1 + c1",
 "c0*x1 + c1*x1/(c2 + x1) + c3",
 "c0*x1**c1",
-"c0*x1**c1 + c2"
+"c0*x1**c1 + c2",
+"c0*x1**c1 + c2*x1**c3/(c4 + x1**c3)"
 ],
 "nlmixr2lib:specificDrugs/Kovalenko_2020_dupilumab": [
 "c0*x1",
@@ -301,23 +298,20 @@
 "c0*x1**c1"
 ],
 "nlmixr2lib:specificDrugs/Xie_2019_agomelatine": [
+"(c1*exp(c3*x1) + c5 + c6*exp(c2*x1) + c7*exp(c0*x1) + c8*exp(c0*x1 + c3*x1) + c9*exp(c0*x1 + c2*x1))/(c4 + exp(c0*x1))",
 "(c3 + c4*x1**c7 + c5*x1**c0 + c6*x1**c2)/(c1 + x1**c8)",
 "c0 + log(x1)",
-"c0*c1/(c0*c1 + exp(c2*x1))",
-"c0*c1/(c0*c1 + x1**c2)",
-"c0*exp(c1*x1 + c2)/(c0*exp(c1*x1 + c2) + c3)",
 "c0*exp(c1*x1)",
-"c0*exp(c2 + c3*x1)/(c1 + exp(c2)*exp(c3*x1))",
-"c0*exp(c2 + c3*x1)/(c1 + exp(c2)*exp(c3*x1)) + c4",
 "c0*exp(c2*x1)/(c1 + exp(c2*x1))",
 "c0*exp(c2*x1)/(c1 + exp(c2*x1)) + c3",
 "c0*x1",
 "c0*x1 + c1",
 "c0*x1**c1",
 "c0*x1**c1/(c2 + x1**c3)",
+"c0/(c0 + exp(c1*x1))",
+"c0/(c0 + x1**c1)",
 "c0/(c1 + x1**c2) + c3",
-"c1/(c0 + x1**c5) + c2*x1**c4 + c3",
-"c2*exp(c0*x1)/(c1 + exp(c0*x1)) + c4*exp(c7*x1) + c5*exp(c3*x1) + c6"
+"exp(c1*x1)/(c0 + exp(c1*x1))"
 ],
 "nlmixr2lib:specificDrugs/Zhu_2017_lebrikizumab": [
 "c0*exp(c1*x1)",
@@ -333,10 +327,10 @@
 ],
 "nlmixr2lib:therapeuticArea/oncology/oncology_xenograft_simeoni_2004": [
 "c0 + x1",
-"c0*(c1*(c2 + x1)**20 + c4)**c5 + c3",
+"c0*(c1 + (c2 + x1)**20)**c3 + c4",
 "c0*x1",
 "c0*x1 + c1",
-"c0*x1 + c1*x1*(c2*(c3 + x1)**20 + c4)**c5"
+"c0*x1 + c1*x1*(c2 + (c3 + x1)**20)**c4"
 ],
 "nlmixr2lib:therapeuticArea/oncology/tgi_no_sat_Koch": [
 "c0*x1",
@@ -389,13 +383,14 @@
 },
 "source": "nlmixr2lib model library (pharmacometric PK/PD, disease and endogenous models; statements of model() blocks, assignments substituted); one model per file; each state, time or covariate in turn is x1; literals generalised",
 "stats": {
-"distinct_keys": 41,
-"distinct_keys_expressible": 41,
+"distinct_keys": 38,
+"distinct_keys_expressible": 38,
 "equations": 334,
-"equations_reduced": 330,
+"equations_reduced": 329,
+"laws_timed_out": 1,
 "model_files": 59,
-"model_key_pairs": 225,
-"model_key_pairs_expressible": 225,
+"model_key_pairs": 222,
+"model_key_pairs_expressible": 222,
 "models": 56,
 "models_with_keys": 56,
 "statements": 835,

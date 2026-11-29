@@ -15,18 +15,16 @@
 "sbo:SBO_0000646": "unsupported MathML: indexed product"
 },
 "freq": {
-"(c0 + c1*x1)/(c2 + x1)": 64,
-"(c0 + c1*x1**c2)/(c3 + x1**c2)": 2,
+"(c0 + c1*x1)/(c2 + x1)": 71,
+"(c0 + c1*x1**c2)/(c3 + x1**c2)": 4,
 "(c0*x1 + c1)/(c2*x1**2 + c3 + x1)": 2,
 "(c2 + c3*x1)*(c0*x1 + c1)**c5/(c6 + (c0*x1 + c1)**c4)": 2,
 "(c2 + c3*x1)*(c0*x1 + c1)**c6/(c5 + (c0*x1 + c1)**c4)": 4,
 "c0*(c1 + x1)/(c2 + x1)": 11,
-"c0*(c1*c2*x1**c3 + c7)/(c1*x1**c3 + c4*(c1*c2*x1**c3 + c6) + c5)": 2,
 "c0*x1": 37,
 "c0*x1 + c1": 48,
 "c0*x1*(c1 + x1)*(c2 + x1)": 1,
 "c0*x1*(c2 + x1)**c4/(c1 + (c2 + x1)**c3)": 1,
-"c0*x1*(c2*x1 + c5)**c4/(c1 + (c2*x1 + c6)**c3)": 1,
 "c0*x1**2": 2,
 "c0*x1**2 + c1": 24,
 "c0*x1**2 - c0*x1": 2,
@@ -36,16 +34,12 @@
 "c0*x1**c1/(c2 + x1**c1)": 4,
 "c0*x1/(c1 + x1)": 58,
 "c0*x1/(c1*x1**2 + c2 + x1)": 2,
-"c0/(c1 + (c2*x1 + c3)**c4)": 3,
+"c0/(c1 + (c2 + x1)**c3)": 3,
 "c0/(c1 + x1)": 37,
 "c0/(c1 + x1**c2)": 2,
-"c2*(c1 + c10*x1)/(c1*(c0*x1 + c3) + c8*(c6*(c4*x1 + c5) + c7*x1) + c9)": 2,
-"c2*(c4*x1 + c5)/(c2*(c0*x1 + c1) + c3)": 4,
-"c3*(c5*x1 + c6)/(c3*(c1*(c0*x1 + c7) + c2) + c4)": 3,
-"c5*(c1 + c4*x1)/(c1*(c0*x1 + c6) + c3*(c2*x1 + c7))": 2,
+"c1*x1*(c3 + x1)**c5/(c0 + (c2 + x1)**c4)": 1,
 "c5*(c4 + x1)*(c0*x1 + c1)**c3/(c6 + (c0*x1 + c1)**c2)": 2,
-"c6*(c5 + x1)*(c0*x1 + c1)**c4/(c3 + (c0*x1 + c1)**c2)": 4,
-"c7*(c1 + c6*x1)/(c1*(c0*x1 + c8) + c4*(c2*x1 + c3) + c5)": 2
+"c6*(c5 + x1)*(c0*x1 + c1)**c4/(c3 + (c0*x1 + c1)**c2)": 4
 },
 "labels": {
 "copasi:Allosteric inhibition (MWC)": "Allosteric inhibition (MWC)",
@@ -259,8 +253,8 @@
 "not_expressible": {},
 "per_model": {
 "copasi:Allosteric inhibition (MWC)": [
-"c0*x1*(c2*x1 + c5)**c4/(c1 + (c2*x1 + c6)**c3)",
-"c0/(c1 + (c2*x1 + c3)**c4)"
+"c0/(c1 + (c2 + x1)**c3)",
+"c1*x1*(c3 + x1)**c5/(c0 + (c2 + x1)**c4)"
 ],
 "copasi:Allosteric inhibition (empirical)": [
 "(c0 + c1*x1)/(c2 + x1)",
@@ -318,8 +312,8 @@
 "c0*x1 + c1"
 ],
 "copasi:Bi Bi convenience, specific activation": [
-"c0*x1/(c1 + x1)",
-"c3*(c5*x1 + c6)/(c3*(c1*(c0*x1 + c7) + c2) + c4)"
+"(c0 + c1*x1)/(c2 + x1)",
+"c0*x1/(c1 + x1)"
 ],
 "copasi:Bi Uni convenience": [
 "(c0 + c1*x1)/(c2 + x1)"
@@ -364,9 +358,8 @@
 "c0*x1 + c1"
 ],
 "copasi:Bi Uni convenience, specific activation": [
-"c0*x1/(c1 + x1)",
-"c2*(c4*x1 + c5)/(c2*(c0*x1 + c1) + c3)",
-"c3*(c5*x1 + c6)/(c3*(c1*(c0*x1 + c7) + c2) + c4)"
+"(c0 + c1*x1)/(c2 + x1)",
+"c0*x1/(c1 + x1)"
 ],
 "copasi:Bi convenience (irreversible), catalytic activation": [
 "c0*x1/(c1 + x1)"
@@ -415,8 +408,8 @@
 "(c0 + c1*x1)/(c2 + x1)"
 ],
 "copasi:Iso Uni Uni": [
-"c0*(c1 + x1)/(c2 + x1)",
-"c5*(c1 + c4*x1)/(c1*(c0*x1 + c6) + c3*(c2*x1 + c7))"
+"(c0 + c1*x1)/(c2 + x1)",
+"c0*(c1 + x1)/(c2 + x1)"
 ],
 "copasi:Mass action (irreversible)": [
 "c0*x1"
@@ -448,16 +441,14 @@
 "c0/(c1 + x1)"
 ],
 "copasi:Ordered Bi Bi": [
-"(c0 + c1*x1)/(c2 + x1)",
-"c2*(c1 + c10*x1)/(c1*(c0*x1 + c3) + c8*(c6*(c4*x1 + c5) + c7*x1) + c9)"
+"(c0 + c1*x1)/(c2 + x1)"
 ],
 "copasi:Ordered Bi Uni": [
 "(c0 + c1*x1)/(c2 + x1)"
 ],
 "copasi:Ordered Uni Bi": [
 "(c0 + c1*x1)/(c2 + x1)",
-"c0*(c1 + x1)/(c2 + x1)",
-"c7*(c1 + c6*x1)/(c1*(c0*x1 + c8) + c4*(c2*x1 + c3) + c5)"
+"c0*(c1 + x1)/(c2 + x1)"
 ],
 "copasi:Ping Pong Bi Bi": [
 "(c0 + c1*x1)/(c2 + x1)"
@@ -467,8 +458,8 @@
 "c5*(c4 + x1)*(c0*x1 + c1)**c3/(c6 + (c0*x1 + c1)**c2)"
 ],
 "copasi:Reversible Hill 1 modifier": [
+"(c0 + c1*x1**c2)/(c3 + x1**c2)",
 "(c2 + c3*x1)*(c0*x1 + c1)**c6/(c5 + (c0*x1 + c1)**c4)",
-"c0*(c1*c2*x1**c3 + c7)/(c1*x1**c3 + c4*(c1*c2*x1**c3 + c6) + c5)",
 "c6*(c5 + x1)*(c0*x1 + c1)**c4/(c3 + (c0*x1 + c1)**c2)"
 ],
 "copasi:Reversible Hill 2 modifiers": [
@@ -483,8 +474,8 @@
 "c0*x1/(c1 + x1)"
 ],
 "copasi:Specific activation (rev)": [
-"c0*x1/(c1 + x1)",
-"c2*(c4*x1 + c5)/(c2*(c0*x1 + c1) + c3)"
+"(c0 + c1*x1)/(c2 + x1)",
+"c0*x1/(c1 + x1)"
 ],
 "copasi:Substrate activation (irr)": [
 "c0*x1**2/(c1*x1**2 + c2 + x1)"
@@ -548,9 +539,8 @@
 "c0*x1 + c1"
 ],
 "copasi:Uni Bi convenience, specific activation": [
-"c0*x1/(c1 + x1)",
-"c2*(c4*x1 + c5)/(c2*(c0*x1 + c1) + c3)",
-"c3*(c5*x1 + c6)/(c3*(c1*(c0*x1 + c7) + c2) + c4)"
+"(c0 + c1*x1)/(c2 + x1)",
+"c0*x1/(c1 + x1)"
 ],
 "copasi:Uni Uni": [
 "(c0 + c1*x1)/(c2 + x1)",
@@ -826,7 +816,7 @@
 "sbo:SBO_0000267": [
 "c0*x1",
 "c0*x1/(c1 + x1)",
-"c0/(c1 + (c2*x1 + c3)**c4)"
+"c0/(c1 + (c2 + x1)**c3)"
 ],
 "sbo:SBO_0000271": [
 "c0*x1",
@@ -872,8 +862,8 @@
 "c0/(c1 + x1)"
 ],
 "sbo:SBO_0000427": [
+"(c0 + c1*x1**c2)/(c3 + x1**c2)",
 "(c2 + c3*x1)*(c0*x1 + c1)**c6/(c5 + (c0*x1 + c1)**c4)",
-"c0*(c1*c2*x1**c3 + c7)/(c1*x1**c3 + c4*(c1*c2*x1**c3 + c6) + c5)",
 "c6*(c5 + x1)*(c0*x1 + c1)**c4/(c3 + (c0*x1 + c1)**c2)"
 ],
 "sbo:SBO_0000428": [
@@ -890,23 +880,21 @@
 "c0*x1/(c1 + x1)"
 ],
 "sbo:SBO_0000433": [
-"(c0 + c1*x1)/(c2 + x1)",
-"c2*(c1 + c10*x1)/(c1*(c0*x1 + c3) + c8*(c6*(c4*x1 + c5) + c7*x1) + c9)"
+"(c0 + c1*x1)/(c2 + x1)"
 ],
 "sbo:SBO_0000434": [
 "(c0 + c1*x1)/(c2 + x1)"
 ],
 "sbo:SBO_0000435": [
 "(c0 + c1*x1)/(c2 + x1)",
-"c0*(c1 + x1)/(c2 + x1)",
-"c7*(c1 + c6*x1)/(c1*(c0*x1 + c8) + c4*(c2*x1 + c3) + c5)"
+"c0*(c1 + x1)/(c2 + x1)"
 ],
 "sbo:SBO_0000436": [
 "(c0 + c1*x1)/(c2 + x1)"
 ],
 "sbo:SBO_0000437": [
-"c0*(c1 + x1)/(c2 + x1)",
-"c5*(c1 + c4*x1)/(c1*(c0*x1 + c6) + c3*(c2*x1 + c7))"
+"(c0 + c1*x1)/(c2 + x1)",
+"c0*(c1 + x1)/(c2 + x1)"
 ],
 "sbo:SBO_0000438": [
 "(c0 + c1*x1)/(c2 + x1)",
@@ -918,7 +906,7 @@
 ],
 "sbo:SBO_0000440": [
 "c0*x1*(c2 + x1)**c4/(c1 + (c2 + x1)**c3)",
-"c0/(c1 + (c2*x1 + c3)**c4)"
+"c0/(c1 + (c2 + x1)**c3)"
 ],
 "sbo:SBO_0000441": [
 "(c0 + c1*x1)/(c2 + x1)",
@@ -943,8 +931,8 @@
 "c0*x1/(c1 + x1)"
 ],
 "sbo:SBO_0000448": [
-"c0*x1/(c1 + x1)",
-"c2*(c4*x1 + c5)/(c2*(c0*x1 + c1) + c3)"
+"(c0 + c1*x1)/(c2 + x1)",
+"c0*x1/(c1 + x1)"
 ],
 "sbo:SBO_0000449": [
 "c0*x1/(c1 + x1)"
@@ -1013,11 +1001,12 @@
 "copasi_definitions": 80,
 "copasi_parsed": 78,
 "copasi_reduced": 78,
-"distinct_keys": 31,
-"distinct_keys_expressible": 31,
+"distinct_keys": 25,
+"distinct_keys_expressible": 25,
 "dropped": 13,
-"model_key_pairs": 344,
-"model_key_pairs_expressible": 344,
+"laws_timed_out": 0,
+"model_key_pairs": 338,
+"model_key_pairs_expressible": 338,
 "models": 194,
 "models_with_keys": 194,
 "sbo_definitions": 127,
