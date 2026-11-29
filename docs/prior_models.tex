@@ -24,8 +24,10 @@ Dirichlet distributions, and the idea of a Markov chain Monte Carlo (MCMC) sampl
 built up from there. Section~\ref{sec:setup} sets up the problem; Section~\ref{sec:trees} turns a model
 form into a tree and a tree probability into a product of simple choices;
 Sections~\ref{sec:smoothing}--\ref{sec:hpy} build the hierarchical Pitman--Yor model that underlies most
-of the priors; Sections~\ref{sec:variants}--\ref{sec:pcfg} describe each prior; and
-Section~\ref{sec:evaluation} says how they are compared.
+of the priors; Sections~\ref{sec:variants}--\ref{sec:pcfg} describe each prior;
+Section~\ref{sec:combine} describes ways of combining and adjusting them (mixtures, including
+conditioning on the user's subfield; tempering; tilting towards chosen properties; and scoring forms
+rather than trees); and Section~\ref{sec:evaluation} says how they are compared.
 
 %=========================================================================
 \section{The problem}\label{sec:setup}
@@ -952,6 +954,223 @@ pooling towards a coarser context, so it cannot share strength as flexibly. It a
 approximately comparable with the tree priors'.
 
 %=========================================================================
+\section{Combining and adjusting priors}\label{sec:combine}
+
+The priors above are each trained once on a corpus. This section describes four ways of building a new
+prior from them: mixing two priors, tempering a prior, tilting a prior towards forms with chosen
+properties, and scoring a form rather than one of its trees. All of them keep the prior proper. Each was
+tried as a way to improve the scores on novel forms; the results are in the companion write-up.
+
+\subsection{Mixtures}\label{sec:mixtures}
+
+Given two priors $P_A$ and $P_B$ over the same set of trees and a weight $w\in[0,1]$, the
+\emph{mixture} is
+\begin{equation}\label{eq:mixture}
+  P_w(T) = w\,P_A(T) + (1-w)\,P_B(T).
+\end{equation}
+To draw a tree from $P_w$, toss a coin that lands heads with probability $w$; on heads draw from $P_A$,
+on tails from $P_B$. The mixture is proper whenever $P_A$ and $P_B$ are:
+$\sum_T P_w(T) = w\sum_T P_A(T) + (1-w)\sum_T P_B(T) = w + (1-w) = 1$. This needs the two priors to be
+distributions over the same objects. All the tree priors are distributions over the same coded trees
+(Section~\ref{sec:trees}), so any of them can be mixed.
+
+\paragraph{Why a mixture can beat both of its components.} A mixture is never much worse than its better
+component on any one form, because
+\[
+  \log P_w(T) \;\ge\; \log w + \log P_A(T) \quad\text{and}\quad \log P_w(T) \;\ge\; \log(1-w) + \log P_B(T).
+\]
+At $w = 1/2$ the mixture loses at most $\log 2 \approx 0.7$ nats against whichever component is better
+\emph{on that form}. If $P_A$ is better on some test forms and $P_B$ on others, the mixture can
+therefore beat both on average.
+
+\begin{example}\label{ex:mixture}
+The numbers here are only for illustration. Suppose a prior trained only on biochemistry gives the
+Michaelis--Menten form probability $P_A = e^{-4}$, while the prior trained on everything gives it
+$P_B = e^{-6}$. At $w=0.45$,
+\[
+  P_w = 0.45\,e^{-4} + 0.55\,e^{-6} \approx 0.0096, \qquad \log P_w \approx -4.65,
+\]
+a gain of $1.35$ nats over $P_B$. Now take a form that never appears in biochemistry, so that
+$P_A \approx 0$. Then $P_w \approx 0.55\,P_B$, and the mixture loses only $-\log 0.55 \approx 0.6$
+nats. The mixture gains a lot where $P_A$ is right and loses a little where it is not.
+\end{example}
+
+\paragraph{Choosing $w$.} The weight is chosen by leaving one source out. For each training source
+$s$ in turn, both components are trained without $s$ and scored on $s$; $w$ maximises the average over
+sources of the mean $\log P_w$ per test pair. Each source counts equally. The objective is concave in
+$w$ (a sum of logs of functions linear in $w$), so a fine grid finds the maximum. To score a left-out
+source honestly, its $w$ is chosen on the other eleven sources only (\emph{nested} leave-one-source-out).
+The weight chosen on all twelve sources is then applied unchanged to the hold-out sources and the
+temporal split.
+
+We used mixtures in three ways.
+\begin{itemize}
+  \item \textbf{Blend.} $P_A$ is an adaptor prior (\texttt{tree\_ad3}), which is good at reusing
+  forms the literature already uses; $P_B$ is a context model (\texttt{hpy3\_depth}), which is better at
+  building genuinely new structure.
+  \item \textbf{Mechanism-derived component.} $P_B$ is a tree prior (\texttt{hpy2} or
+  \texttt{hpy3\_depth}) trained not on the literature but on forms derived from simulated mechanisms:
+  random enzyme mechanisms solved by the King--Altman method, linear compartment models, Arrhenius and
+  Eyring temperature dependence, and functional responses derived from a forager's time budget. Each
+  class contributes 20,000 random mechanisms, and the classes are weighted equally. Its weight is written
+  $\lambda$ rather than $w$.
+  \item \textbf{Subfield conditioning.} The user names the subfield $f$ of their problem
+  (biochemistry, systems biology and physiology, pharmacology, ecology, or thermal biology), and
+  \begin{equation}\label{eq:subfield}
+    P(T \mid f) = w\,P_f(T) + (1-w)\,P_{\text{pooled}}(T),
+  \end{equation}
+  where $P_f$ is the same kind of prior trained only on models labelled $f$, and $P_{\text{pooled}}$ is
+  trained on everything. Most sources are labelled as a whole (SABIO-RK is biochemistry, allodb is
+  ecology). Catalogues covering several subfields are labelled model by model from their own metadata,
+  and models that fit no single subfield are scored under $P_{\text{pooled}}$ alone. A subfield-specific
+  weight $w_f$ can also be chosen, but it did no better than a shared $w$.
+\end{itemize}
+
+\paragraph{Controls.} Two checks separate a real effect from an artefact of mixing.
+\begin{itemize}
+  \item A mixture of any two differently trained priors gains a little on its own, because their errors
+  differ. For the mechanism component, the control mixes in a prior refitted on the same literature but
+  without the mechanisms. For subfield conditioning, every test pair is also scored under each
+  \emph{wrong} subfield, with $w$ re-chosen under the wrong labels. Only the gain beyond these controls
+  can be credited to the mechanisms or to the label.
+  \item The HPY samplers' results depend slightly on the order of the training list (about 1 nat per
+  pair at 20 sweeps). Each comparison is therefore repeated with the training list shuffled and a
+  different sampler seed.
+\end{itemize}
+
+\paragraph{Why a mixture rather than a hierarchy.} A more Bayesian-looking way to condition on the
+subfield, or the source, is to give each one its own restaurants below the shared ones:
+$G_{s,u} \sim \PY(d,\theta,G_u)$, in the notation of Section~\ref{sec:hpy}. We tried this for sources
+(\texttt{hpy2\_src}), and it did not help. The shared level then sees only the subfield restaurants'
+tables (Section~\ref{sec:hpy}), not their customers, so it becomes flatter than a prior trained on the
+pooled data. The mixture~\eqref{eq:subfield} keeps the pooled prior intact and learns how much to trust
+the subfield.
+
+\subsection{Tempering}\label{sec:tempering}
+
+Raising a prior to a power $\tau \ge 0$ makes it flatter ($\tau<1$) or sharper ($\tau>1$). Over all
+trees $\sum_T P(T)^\tau$ need not be finite for $\tau<1$, so we temper only over a finite set of
+candidate forms $\mathcal{C}$, as in the look-alike test (Section~\ref{sec:evaluation}):
+\[
+  P_\tau(c) = \frac{P(c)^\tau}{Z_\tau}, \qquad Z_\tau = \sum_{c' \in \mathcal{C}} P(c')^\tau .
+\]
+This is proper on $\mathcal{C}$ for every $\tau$. $\tau = 0$ is the flat prior over $\mathcal{C}$,
+and $\tau = 1$ is the prior renormalised over $\mathcal{C}$. For example, two candidates with prior
+probabilities $0.09$ and $0.01$ have renormalised probabilities $0.9$ and $0.1$ at $\tau=1$, but $0.75$
+and $0.25$ at $\tau = 1/2$, since their square roots are $0.3$ and $0.1$. We chose $\tau$ by leaving one
+true form out at a time in the look-alike test.
+
+\subsection{Tilting towards forms with chosen properties}\label{sec:tilt}
+
+Biologists' forms share properties more than they share syntax. Most are positive, many are monotone,
+and many saturate. A \emph{tilted} prior raises the probability of trees with such properties:
+\begin{equation}\label{eq:tilt}
+  P_\beta(T) = \frac{P(T)\, e^{\beta \cdot \phi(T)}}{Z(\beta)}, \qquad
+  Z(\beta) = \sum_T P(T)\,e^{\beta\cdot\phi(T)} = \mathbb{E}_{P}\!\left[e^{\beta\cdot\phi(T)}\right].
+\end{equation}
+Here $\phi(T) = (\phi_1(T), \dots, \phi_d(T))$ and each $\phi_k(T) \in [0,1]$ is the fraction of 64
+random draws of the constants for which property $k$ holds. The properties are:
+\begin{itemize}
+  \item the function varies;
+  \item it is finite on a grid of $x$ values;
+  \item it is positive;
+  \item it is monotone;
+  \item it has exactly one interior extremum;
+  \item it saturates;
+  \item it has a finite limit as $x \to 0$, and that limit is zero;
+  \item it has a finite limit as $x \to \infty$;
+  \item it grows at most polynomially.
+\end{itemize}
+Constants are drawn log-uniformly on $[0.1, 10]$. A second set of the same properties uses constants
+of random sign, because a key such as $c_0 e^{c_1 x}$ is usually a decay in practice, while with
+positive constants it always grows.
+
+\paragraph{Properness.} Because $0 \le \phi_k \le 1$, $e^{-\|\beta\|_1} \le e^{\beta\cdot\phi(T)} \le
+e^{\|\beta\|_1}$ for every tree. Hence $Z(\beta)$ lies between $e^{-\|\beta\|_1}$ and $e^{\|\beta\|_1}$:
+it is finite and positive, and $P_\beta$ is proper for every $\beta$. At $\beta = 0$ it is the original
+prior. $Z$ is an expectation under $P$, so it is estimated by the average of $e^{\beta\cdot\phi}$ over
+forward samples from $P$. Two independent sets of 5,000 samples are drawn: one to fit $\beta$, the other
+to report scores, so that $\beta$ is not tuned to the noise in the reported $\log Z$.
+
+\paragraph{Fitting $\beta$.} $\beta$ maximises the leave-one-source-out average of
+$\log P_\beta = \log P + \beta\cdot\phi - \log Z(\beta)$, with a small ridge penalty. At the maximum,
+the derivative $\phi(T) - \mathbb{E}_{P_\beta}[\phi]$, averaged over training forms, is zero. So the
+tilted prior's expected properties match those of the training forms. This is the same idea as a
+maximum-entropy model, applied on top of a tree prior.
+
+\begin{example}
+For the Michaelis--Menten form $c_0x/(c_1+x)$ with positive constants, every draw gives a function that
+varies, is finite, positive, monotone and saturating, and tends to $0$ as $x\to 0$ and to $c_0$ as
+$x \to \infty$. So $\phi_k = 1$ for these properties and $\phi_k = 0$ for ``one interior extremum''. A
+positive $\beta_{\text{saturating}}$ raises its probability by the factor
+$e^{\beta_{\text{saturating}}}/Z(\beta)$.
+\end{example}
+
+\subsection{Forms and trees}\label{sec:forms-trees}
+
+A prior gives probabilities to \emph{trees}, but we want probabilities of \emph{forms}. Many trees
+denote the same form (Figure~\ref{fig:equiv}):
+\begin{itemize}
+  \item the arguments of $+$ and $\times$ can be swapped;
+  \item $a/x$ is also $a\cdot\mathrm{inv}(x)$;
+  \item a redundant constant, as in $a\cdot(a\cdot x)$, gives the same form as $a\cdot x$, because two
+  free constants multiplied together are one free constant.
+\end{itemize}
+So far each form has been scored by the probability of one tree, its \emph{code}: the tree of its key.
+Call a tree \emph{canonical} if it is the code of its own form, and write $R^*(T)$ for the code of the
+form that $T$ denotes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\ttfamily}, level distance=8mm,
+                    level 1/.style={sibling distance=14mm}, level/.style={sibling distance=11mm}]
+  \node at (0,0) {*} child {node {a}} child {node {/} child {node {x}} child {node {+} child {node {a}}
+    child {node {x}}}};
+  \node at (4.2,0) {*} child {node {a}} child {node {/} child {node {x}} child {node {+} child {node {x}}
+    child {node {a}}}};
+  \node at (8.4,0) {*} child {node {a}} child {node {*} child {node {a}} child {node {/} child {node {x}}
+    child {node {+} child {node {a}} child {node {x}}}}};
+  \node[font=\small\rmfamily] at (0,-3.6) {canonical};
+  \node[font=\small\rmfamily] at (4.2,-3.6) {arguments of $+$ swapped};
+  \node[font=\small\rmfamily] at (8.4,-3.6) {redundant constant};
+\end{tikzpicture}
+\caption{Three trees that all denote the Michaelis--Menten form $c_0x/(c_1+x)$. A tree prior gives each
+its own probability, but only the first is the form's code.}
+\label{fig:equiv}
+\end{figure}
+
+Probability given to the other trees of a form is in a sense \emph{leaked}: it belongs to that form but
+is not counted in its score. We measured how much leaks and tried three ways of recovering it.
+\begin{enumerate}
+  \item \textbf{Form-level probability:} score a form by the total probability of its whole class of
+  trees,
+  \[
+    P(\text{form}) = \sum_{T:\,R^*(T) = \text{code}} P(T).
+  \]
+  The sum is split into two parts. The first is the exact probability of the trees reachable from the
+  code by rearrangements that leave the expression unchanged (commutativity, associativity,
+  $A/B = A\cdot\mathrm{inv}(B)$, and so on). The second is an unbiased Monte Carlo estimate of the rest,
+  from forward samples. It is divided by (an upper bound on) the prior's probability of producing a
+  valid form, so that the probabilities of all forms sum to at most one.
+  \item \textbf{Conditioning on canonical trees:} restrict the prior to canonical trees and renormalise,
+  \[
+    P(\text{form}) = \frac{P(R^*(\text{code}))}{P(\text{canonical})}, \qquad
+    P(\text{canonical}) = \sum_{T\ \text{canonical}} P(T),
+  \]
+  where the denominator is estimated once per prior from forward samples. This is a proper distribution
+  over forms and costs one canonicalisation per test form.
+  \item \textbf{Local constraints:} forbid every local configuration (a symbol with its parent and left
+  sibling) that never occurs in a canonical tree, and renormalise $G_u$ at each node over the symbols
+  still allowed. The result is still of the form~\eqref{eq:product}, so it is proper if its branching
+  process terminates (Section~\ref{sec:proper}). It did not help: the forbidden configurations carry
+  almost none of the leaked probability, and some test forms got probability zero.
+\end{enumerate}
+The main lesson was about the codes, not the priors. A quarter or more of the test codes were not
+canonical trees at all, for two reasons. First, the coding gives every constant leaf its own free
+constant, so it cannot express a key in which one constant appears twice. Second, some keys were not
+fully simplified. Fixing this is a job for the canonicaliser.
+
+%=========================================================================
 \section{Training data and how the priors are compared}\label{sec:evaluation}
 
 \paragraph{Training data.} Each source is a list of (model, form) pairs, each model contributing each
@@ -972,10 +1191,43 @@ reproduces the corpus's habits; novel forms test how sensibly it extrapolates. N
 larger on average, and every proper prior must give larger forms less probability, so comparisons of
 novel forms are made relative to \texttt{sym0} or at fixed tree size.
 
-\paragraph{Test designs.} Leave one source out (train on all sources but one, test on that one),
-hold-out sources (train on all twelve training sources, test on three sources never used for training),
-and, in preparation, a temporal split (train on models published before a cutoff year, test on those
-published after).
+\paragraph{Test designs.}
+\begin{itemize}
+  \item \emph{Leave one source out:} train on all sources but one, and test on that one.
+  \item \emph{Hold-out sources:} train on all twelve training sources, and test on three curated
+  catalogues never used for training.
+  \item \emph{Temporal split:} train on models published before a cutoff year (2010, 2015 or 2020), and
+  test on those published after.
+  \item \emph{Mechanism-derived forms:} test on forms derived from random mechanisms (enzyme,
+  compartment and temperature models). This shows how much of what mechanisms produce the prior already
+  covers.
+\end{itemize}
+
+\paragraph{The look-alike test.} The scores above measure probability, but what matters in practice is
+whether the prior helps pick the right form when the data cannot. The look-alike test checks this
+directly.
+\begin{enumerate}
+  \item Take a true form $f^*$ from the hold-out sources, the mechanism classes or the temporal test set.
+  \item Simulate noisy data from $f^*$ with random constants.
+  \item Compute the marginal likelihood (evidence) $p(y \mid c)$ of every candidate form $c$ in a list
+  of several thousand, using a Laplace approximation.
+\end{enumerate}
+The posterior over candidates is $p(c \mid y) \propto p(y\mid c)\,P(c)$, with the prior renormalised
+over the list. A good prior should give the true form a high posterior probability, especially when
+many candidates fit the data about equally well. We report this posterior probability of the true form
+and how often the truth is the posterior mode. Both are compared with a flat prior and split into seen
+and novel true forms.
+
+\paragraph{Learning curves.} To ask whether more data would help, each prior is retrained on nested
+subsamples of its training data.
+\begin{itemize}
+  \item \emph{Fraction axis:} 10\%, 25\%, 50\%, 75\% and 100\% of the models of every source,
+  subsampled within each source.
+  \item \emph{Sources axis:} all but $k$ of the twelve sources, with the remaining sources whole.
+\end{itemize}
+Each subsample is scored on the fixed test sets above. The novel set is held fixed (forms novel with
+respect to the full training set), so that a curve shows the prior improving rather than the novel set
+changing. Each curve is summarised by its slope over the last doubling of the data.
 
 %=========================================================================
 \section*{References}
