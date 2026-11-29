@@ -264,20 +264,23 @@ def _group_ok(free, occ, allow_numbers=False) -> bool:
     return any(occ[c] == n for c, n in group_occ.items())
 
 
-def _normalise_denominator(expr, fresh):
+def _normalise_denominator(expr, fresh, occ=None):
     """x/(a*x + b) -> d*x/(x + e): divide through by the constant multiplying
     the first variable term of a denominator when that constant is a single
     unshared symbol. The map (a, b) -> (1/a, b/a) is a bijection, so the
     family is unchanged. Applied to each term of a sum separately (fractions
-    are never combined)."""
+    are never combined); "unshared" refers to the whole expression, since
+    a = 1/d is substituted in one term only (with per-term counts a constant
+    shared by two terms was decoupled, which enlarged the family)."""
+    if occ is None:
+        occ = _occurrences(expr)
     if isinstance(expr, sp.Add):
-        return sp.Add(*[_normalise_denominator(t, fresh) for t in expr.args])
+        return sp.Add(*[_normalise_denominator(t, fresh, occ) for t in expr.args])
     if not isinstance(expr, (sp.Mul, sp.Pow)):
         return expr
     num, den = sp.fraction(expr)
     if den == 1 or not isinstance(den, sp.Add):
         return expr
-    occ = _occurrences(expr)
     terms = sorted(den.args, key=sp.default_sort_key)
     var_terms = [t for t in terms if has_var(t)]
     if not var_terms:

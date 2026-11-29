@@ -199,3 +199,15 @@ def test_shared_constant_base_becomes_exponential():
     # c**x1 = exp(log(c)*x1) also when c occurs more than once
     assert canonicalise("c0**x1/(c0**x1 + c1)", 1, max_consts=None).key == \
         canonicalise("exp(c0*x1)/(exp(c0*x1) + c1)", 1, max_consts=None).key
+
+
+def test_shared_denominator_constant_is_not_decoupled():
+    """_normalise_denominator works term by term on a sum; a constant shared by
+    two terms must not be replaced by 1/d in one of them only (that turned a
+    5-dimensional family into a 6-dimensional sum of two fractions with
+    different denominators)."""
+    key = ("(c6 + c7*exp(c0*(c8 + x1)))*exp(c0*(c9 + x1))/"
+           "(c1 + (c2 + c3*exp(c0*(c4 + x1)))*exp(c0*(c5 + x1)))")
+    new = reduce_key(key)
+    assert new == "(c0*exp(c1*x1) + c2)*exp(c1*x1)/(c3*exp(c1*x1) + c4 + exp(2*c1*x1))"
+    assert not is_redundant(skeleton_from_key(new).expr)
