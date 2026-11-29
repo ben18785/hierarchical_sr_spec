@@ -27,7 +27,7 @@
 "c0*exp(c1*x1) + c2*exp(c3*x1) + c4": 1,
 "c0*exp(c1*x1**c2) + c3": 2,
 "c0*exp(c1/(c2 + x1))": 1,
-"c0*exp(c3*c4/x1 + c4)/(c1 + exp(c2*c3/x1 + c2))": 1,
+"c0*exp(c3/x1)/(c1 + exp(c2*c3/x1 + c2))": 1,
 "c0*exp(c3/x1)/(c1 + exp(c2/x1))": 1,
 "c0*log(c1*exp(c2*x1) + c3)": 1,
 "c0*log(x1) + c1": 2,
@@ -205,7 +205,7 @@
 ],
 "cran:photosynthesis": [
 "(c0 + c1*exp(c2*x1))/(c3 + exp(c4*x1))",
-"c0*exp(c3*c4/x1 + c4)/(c1 + exp(c2*c3/x1 + c2))",
+"c0*exp(c3/x1)/(c1 + exp(c2*c3/x1 + c2))",
 "c0*exp(c3/x1)/(c1 + exp(c2/x1))",
 "c0*x1 + c1",
 "c0*x1**c1 + c2",

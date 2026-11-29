@@ -18,21 +18,20 @@
 "(c0*x1**2 + c1)/(c2*x1**2 + c3 + x1)": 1,
 "(c0*x1**2 + c1*x1 + c2)/(c3*x1 + c4 + x1**2)": 2,
 "(c0*x1**2 + c1*x1 + c2)/(c3*x1**2 + c4 + x1)": 3,
+"(c1 + c2*x1*(c0 + x1)**c6)/(c4*x1 + c5 + (c0 + x1)**c3)": 1,
 "(c1*(c0 + x1) + c2*x1)/(c0 + x1)": 1,
 "(c1*(c0 + x1) + c2*x1**2 + c3*x1*(c0 + x1))/(x1*(c0 + x1))": 1,
-"(c1*exp(c0*c7 + c15*c8 + c7*x1 + c8*x1) + c11*exp(c0*c3 + c3*x1) + c12 + c13*exp(c0*c10 + c10*x1 + c15*c9 + c9*x1) + c14*exp(c15*c6 + c6*x1) + c4*exp(c0*c7 + c7*x1) + c5*exp(c15*c9 + c9*x1))/(c16*c18 + c16*exp(c15*c2 + c2*x1) + c18*exp(c0*c17 + c17*x1) + exp(c0*c17 + c15*c2 + c17*x1 + c2*x1))": 1,
-"(c1*exp(c5*(c0 + x1)) + c2)/(c3 + exp(c4*(c0 + x1)))": 1,
+"(c1*exp(c0*c17 + c17*x1 + c18*c8 + c18*x1) + c14*exp(c0*c17 + c17*x1) + c15*exp(c2*c8 + c2*x1) + c4*exp(c0*c13 + c13*x1) + c5 + c6*exp(c0*c3 + c2*c8 + c2*x1 + c3*x1) + c7*exp(c16*c8 + c16*x1))/(c11*c9 + c11*exp(c0*c10 + c10*x1) + c9*exp(c12*c8 + c12*x1) + exp(c0*c10 + c10*x1 + c12*c8 + c12*x1))": 1,
+"(c1*x1 + c2*(c0 + x1)**c5)/(c4 + (c0 + x1)**c3)": 1,
 "(c1*x1**2 + c2*x1 + c3)/(c0 + x1)": 3,
 "(c1*x1**2*(c0 + x1) + c2*x1 + c3*x1*(c0 + x1) + c4)/(c0 + x1)": 1,
-"(c2 + c3*x1*(c0*x1 + c1)**c7)/(c5*x1 + c6 + (c0*x1 + c1)**c4)": 1,
-"(c2*x1 + c3*(c0*x1 + c1)**c6)/(c5 + (c0*x1 + c1)**c4)": 1,
 "(c5 + sqrt(c4 + (c0 + x1)**2))**2*(c1 + c2*x1**2 + c3*x1)/(c0 + x1)**4": 1,
 "-c0*exp(c1*x1) + c0": 3,
 "-c0*x1 + c0*sqrt(c1 + (c2 + x1)**2) + c3": 2,
 "-c0*x1 + c0*sqrt(c1*x1 + (c2 + x1)**2) + c3": 1,
 "-c0*x1 + c0*sqrt(c1*x1 + (c2 - x1)**2) + c3": 1,
 "c0 + sqrt(c1*x1 + (c2 + x1)**2)": 1,
-"c0*((c1 + c2*x1)/(c3 + x1))**c4": 1,
+"c0*((c1 + x1)/(c2 + x1))**c3": 1,
 "c0*(c1 + (c2 + x1)**8)/(c3 + (c4 + x1)**8)": 1,
 "c0*(c1 + c2*x1)/(c1 + x1)": 1,
 "c0*(c1 + c2/x1)*(c3 + x1)/(c0 + x1)": 1,
@@ -56,6 +55,7 @@
 "c0*(c1*x1 + c2)**c3 - 1/(c4 + (c1*x1 + c2)**c3)": 1,
 "c0*(c1*x1**2 + x1)/(c2*x1**2 + c3 + x1)": 1,
 "c0*(c2 + c3*x1 + x1 + sqrt(c4*x1*(c2 + x1) + (c2 + c3*x1 + x1)**2))/(c1*x1**2 + c2 + x1)": 1,
+"c0*(c2 + x1)**c4/(c1 + (c2 + x1)**c3)": 1,
 "c0*exp(c1*x1)": 2,
 "c0*exp(c1*x1/(c2 + x1))": 1,
 "c0*exp(c3*x1)/(c1 + exp(c2*x1))": 2,
@@ -80,6 +80,7 @@
 "c0*x1*(c1 + x1)/(c2 + x1)": 1,
 "c0*x1*(c1 + x1)/(c2*(c1 + x1) + x1*(c1 + c3*x1))": 1,
 "c0*x1*(c1*x1 + c2)**c3 - 1/(c4 + (c1*x1 + c2)**c3)": 1,
+"c0*x1*(c2 + x1)**c4/(c1 + (c2 + x1)**c3)": 1,
 "c0*x1*(c4 + x1)**c3/(c1*(c2 + x1)**c3 + (c5 + x1)**c3)": 1,
 "c0*x1**2 + c1": 4,
 "c0*x1**2 + c1*x1": 1,
@@ -144,9 +145,7 @@
 "c2*x1**c0/(c1 + x1**c0) + c5*x1**c3/(c4 + x1**c3)": 3,
 "c3*x1*(c0 + x1)**c5*(c2*(c1 + x1)**c4 + (c6 + x1)**c4)": 1,
 "c4/(c1 + c2*exp(c0*x1) + c3*exp(c6*x1) + exp(c5*x1))": 1,
-"c5*(c0*x1 + c1)**c4/(c3 + (c0*x1 + c1)**c2)": 1,
 "c5*(c3*(c0 + x1) + c4*x1 + sqrt(c2*x1*(c0 + x1) + (c0 + c1*x1)**2))/x1": 1,
-"c5*x1*(c0*x1 + c1)**c4/(c3 + (c0*x1 + c1)**c2)": 1,
 "c5/(c1 + c2*exp(c7*x1) + c3*exp(c6*x1) + c4*exp(c8*x1) + exp(c0*x1))": 1,
 "c6*x1/(c2 + c4*c5*x1*(c0*x1 + c1)**c3 + c4*c5*x1 + c4*(c0*x1 + c1)**c3 + c5*x1)": 1,
 "x1*(c0 + c1*(c2 + x1))/(c2 + x1)": 1,
@@ -158,9 +157,9 @@
 "x1*(c0*x1 + c1)/(c2*x1 + c3 + x1**2)": 5,
 "x1*(c0*x1 + c1)/(c2*x1**2 + c3 + x1)": 11,
 "x1*(c1 + c2*x1*(c0*x1**2 + c3*x1 + c6) + c4*x1**2 + x1)/((c1 + c4*x1**2 + x1)*(c0*x1**2 + c3*x1 + c5))": 1,
+"x1*(c1 + c2*x1**c3)/(c0*c4*(c6 + x1)**c3 + c0*(c5 + x1)**c3 + c4*x1*(c6 + x1)**c3 + x1*(c5 + x1)**c3)": 1,
 "x1*(c1*(c5 + x1)**8 + 1)/(c0*c2*(c4 + x1)**8 + c0*c3 + c2*x1*(c4 + x1)**8 + c3*x1)": 1,
 "x1*(c1*x1 + c1*sqrt(c2*x1 + c3 + x1**2) + c4)/(c0 + x1)": 2,
-"x1*(c2 + c3*x1**c4)/(c0*c6*(c5*x1 + c8)**c4 + c0*(c1*x1 + c7)**c4 + c6*x1*(c5*x1 + c8)**c4 + x1*(c1*x1 + c7)**c4)": 1,
 "x1*(c2*(c0 + x1) + c3*x1)/((c0 + x1)*(c1 + x1))": 1,
 "x1*(c3*sqrt(c1 + c2*x1**2 + x1) + c4*x1 + c5)/(c0 + x1)": 1,
 "x1**c0*(c1 + c2*x1)/(c3 + x1**c4)": 1,
@@ -1027,7 +1026,7 @@
 "c0*x1/(c1 + x1)"
 ],
 "SABIORK_PUB1368": [
-"c0*((c1 + c2*x1)/(c3 + x1))**c4",
+"c0*((c1 + x1)/(c2 + x1))**c3",
 "c0*x1*((c1 + x1)/(c2 + x1))**c3/(c4 + x1)",
 "c0*x1/(c1 + x1)"
 ],
@@ -3540,8 +3539,8 @@
 "SABIORK_PUB2185": [
 "c0*(c1 + x1 + sqrt(c2*x1 + (c1 + x1)**2))/x1",
 "c0*(c1 - x1 + sqrt(c2 + (c1 - x1)**2))",
-"c5*(c0*x1 + c1)**c4/(c3 + (c0*x1 + c1)**c2)",
-"c5*x1*(c0*x1 + c1)**c4/(c3 + (c0*x1 + c1)**c2)"
+"c0*(c2 + x1)**c4/(c1 + (c2 + x1)**c3)",
+"c0*x1*(c2 + x1)**c4/(c1 + (c2 + x1)**c3)"
 ],
 "SABIORK_PUB2188": [
 "c0*x1/(c1 + x1)"
@@ -9823,8 +9822,8 @@
 "SABIORK_PUB4984": [
 "(c0 + c1*x1)/((c2 + x1)*(c3 + x1))",
 "(c0 + c1*x1)/(c2 + x1)",
-"(c2 + c3*x1*(c0*x1 + c1)**c7)/(c5*x1 + c6 + (c0*x1 + c1)**c4)",
-"(c2*x1 + c3*(c0*x1 + c1)**c6)/(c5 + (c0*x1 + c1)**c4)",
+"(c1 + c2*x1*(c0 + x1)**c6)/(c4*x1 + c5 + (c0 + x1)**c3)",
+"(c1*x1 + c2*(c0 + x1)**c5)/(c4 + (c0 + x1)**c3)",
 "c0*x1/(c1 + x1)",
 "c0/(c1 + x1)"
 ],
@@ -12685,7 +12684,7 @@
 "SABIORK_PUB6249": [
 "c0*x1**c1/(c2 + x1**c1)",
 "c0*x1**c1/(c2 + x1**c1) + c3",
-"x1*(c2 + c3*x1**c4)/(c0*c6*(c5*x1 + c8)**c4 + c0*(c1*x1 + c7)**c4 + c6*x1*(c5*x1 + c8)**c4 + x1*(c1*x1 + c7)**c4)"
+"x1*(c1 + c2*x1**c3)/(c0*c4*(c6 + x1)**c3 + c0*(c5 + x1)**c3 + c4*x1*(c6 + x1)**c3 + x1*(c5 + x1)**c3)"
 ],
 "SABIORK_PUB6250": [
 "c0*x1",
@@ -18192,8 +18191,7 @@
 ],
 "SABIORK_PUB962": [
 "(c0 + c1*exp(c2*x1))/(c3 + exp(c4*x1))",
-"(c1*exp(c0*c7 + c15*c8 + c7*x1 + c8*x1) + c11*exp(c0*c3 + c3*x1) + c12 + c13*exp(c0*c10 + c10*x1 + c15*c9 + c9*x1) + c14*exp(c15*c6 + c6*x1) + c4*exp(c0*c7 + c7*x1) + c5*exp(c15*c9 + c9*x1))/(c16*c18 + c16*exp(c15*c2 + c2*x1) + c18*exp(c0*c17 + c17*x1) + exp(c0*c17 + c15*c2 + c17*x1 + c2*x1))",
-"(c1*exp(c5*(c0 + x1)) + c2)/(c3 + exp(c4*(c0 + x1)))",
+"(c1*exp(c0*c17 + c17*x1 + c18*c8 + c18*x1) + c14*exp(c0*c17 + c17*x1) + c15*exp(c2*c8 + c2*x1) + c4*exp(c0*c13 + c13*x1) + c5 + c6*exp(c0*c3 + c2*c8 + c2*x1 + c3*x1) + c7*exp(c16*c8 + c16*x1))/(c11*c9 + c11*exp(c0*c10 + c10*x1) + c9*exp(c12*c8 + c12*x1) + exp(c0*c10 + c10*x1 + c12*c8 + c12*x1))",
 "c0*x1",
 "c0*x1 + c1",
 "c0*x1/(c1 + x1)",
@@ -18263,16 +18261,16 @@
 },
 "source": "SABIO-RK kinetic rate laws (export API, JSON); one model per publication; each variable (concentration) in turn is x1; literals generalised",
 "stats": {
-"distinct_keys": 165,
-"distinct_keys_expressible": 165,
+"distinct_keys": 164,
+"distinct_keys_expressible": 164,
 "distinct_laws": 2481,
 "distinct_laws_reduced": 2452,
 "entries": 77047,
 "entries_reduced": 39019,
 "entries_with_formula": 39111,
 "laws_timed_out": 0,
-"model_key_pairs": 7972,
-"model_key_pairs_expressible": 7972,
+"model_key_pairs": 7971,
+"model_key_pairs_expressible": 7971,
 "models": 5057,
 "models_with_keys": 5057,
 "publications_with_formula": 5065

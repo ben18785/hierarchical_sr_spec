@@ -11,9 +11,9 @@
 "-c0*exp(c1*x1) + c0": 2,
 "-c0*exp(c1*x1**c2) + c0": 1,
 "-c0/(c0 + exp(c1*x1)) + c2": 1,
+"c0 + (c1 + c2*x1)/(c3 + exp(c4*x1))": 1,
 "c0 + (c1 + x1**c2)*exp(c3*(c4 + x1))": 1,
-"c0 + (c1*x1 + c2)*exp(c3*(c4 + x1))": 1,
-"c0 + (c1*x1 + c2)/(c5 + exp(c3*(c4 + x1)))": 1,
+"c0 + (c1*x1 + c2)*exp(c3*x1)": 1,
 "c0*(c1 + exp(c2*x1))**c3": 2,
 "c0*(c1 + exp(c2*x1))**c3 + c4": 2,
 "c0*(c1 + exp(c2*x1))**c3*exp(c4*x1) + c5": 1,
@@ -194,7 +194,7 @@
 "(c0 + c1*x1)/(c2 + exp(c3*x1))"
 ],
 "bayesnec:ecxhormebc5": [
-"c0 + (c1*x1 + c2)/(c5 + exp(c3*(c4 + x1)))"
+"c0 + (c1 + c2*x1)/(c3 + exp(c4*x1))"
 ],
 "bayesnec:ecxlin": [
 "c0*x1 + c1"
@@ -233,7 +233,7 @@
 "(c0*x1 + c1)*exp(c2*x1)"
 ],
 "bayesnec:nechorme4": [
-"c0 + (c1*x1 + c2)*exp(c3*(c4 + x1))"
+"c0 + (c1*x1 + c2)*exp(c3*x1)"
 ],
 "bayesnec:nechorme4pwr": [
 "c0 + (c1 + x1**c2)*exp(c3*(c4 + x1))"
@@ -396,7 +396,7 @@
 "formula": "b_bot + (b_top - b_bot + exp(b_slope)*x)/(1 + exp(exp(b_beta)*(x - b_ec50)))",
 "function": "pred_ecxhormebc5",
 "in_corpus": true,
-"key": "c0 + (c1*x1 + c2)/(c5 + exp(c3*(c4 + x1)))",
+"key": "c0 + (c1 + c2*x1)/(c3 + exp(c4*x1))",
 "max_rel_err": 8.80559117829939e-15,
 "model": "bayesnec:ecxhormebc5",
 "n_points": 75,
@@ -552,7 +552,7 @@
 "formula": "b_bot + ((b_top + exp(b_slope)*x) - b_bot)*exp(-exp(b_beta)*(x - b_nec))",
 "function": "pred_nechorme4",
 "in_corpus": true,
-"key": "c0 + (c1*x1 + c2)*exp(c3*(c4 + x1))",
+"key": "c0 + (c1*x1 + c2)*exp(c3*x1)",
 "max_rel_err": 4.221559847457747e-15,
 "model": "bayesnec:nechorme4",
 "n_points": 75,

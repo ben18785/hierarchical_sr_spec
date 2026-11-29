@@ -16,7 +16,8 @@ keeps literals; its generalised map (corpus_generalised.json) is rebuilt as
 rule corpus_generalised does, generalise(new literal key), in the shards.
 
 A key whose reduction does not finish within the limit keeps its old key (a
-rebuild has no limit there); such keys are counted and listed in the map.
+rebuild has no limit there); a literal key whose generalisation does not
+finish keeps the old generalised form, mapped. Both are listed in the map.
 """
 import json
 import os
@@ -204,21 +205,29 @@ def apply(src, out_dir, map_out, *shards):
     for k, r in R.items():
         if "gen" in r:
             by_new.setdefault(r["new"], r)
-    gm, gen_missing = {}, []
+    # a literal key whose generalisation did not finish keeps the old generalised form of its old
+    # literal key(s), mapped (listed as generalised_fallback)
+    old_gen = g["map"]
+    gm, gen_missing, fallback = {}, [], {}
     for k in lits:
         r = by_new.get(k)
-        if r is None or r.get("gen_status") != "ok":
+        if r is not None and r.get("gen_status") == "ok":
+            gm[k] = r["gen"]
+            continue
+        olds = sorted({old_gen[o] for o, rr in R.items() if rr["new"] == k and old_gen.get(o)})
+        if len(olds) == 1:
+            gm[k] = M.get(olds[0], olds[0])
+            fallback[k] = gm[k]
+        else:
             gen_missing.append(k)
             gm[k] = None
-        else:
-            gm[k] = r["gen"]
     g["map"] = gm
     _write(os.path.join(out_dir, GEN), g, gfmt)
     status = Counter(r["status"] for r in R.values())
     gstatus = Counter(r["gen_status"] for r in R.values() if "gen_status" in r)
     with open(map_out, "w") as fh:
         json.dump({"limits": meta, "status": dict(status), "gen_status": dict(gstatus), "files": summary,
-                   "generalised_missing": gen_missing,
+                   "generalised_missing": gen_missing, "generalised_fallback": fallback,
                    "not_reduced": sorted(k for k, r in R.items() if r["status"] != "ok"),
                    "map": {k: M[k] for k in sorted(M)}}, fh, indent=0, sort_keys=True)
     print(json.dumps({"status": status, "gen_status": gstatus, "files": summary}, indent=1, default=dict))

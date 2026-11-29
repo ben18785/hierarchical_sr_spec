@@ -13,29 +13,29 @@
 "c0*(c1 + x1)*sqrt(c2 - x1)": 1,
 "c0*(c1 + x1*(c2 - x1))/(c1 + x1*(c2 - x1) + (c3 + x1)**2)": 1,
 "c0*(c1 - (c2 + x1)**2)*(c2 + x1)**2": 1,
-"c0*(c1 - exp(c2*(c3 + x1)))*(c4 + x1)": 1,
+"c0*(c1 - exp(c2*x1))*(c3 + x1)": 1,
+"c0*(c1 - exp(c2*x1))*(c3 - exp(c4*x1))": 2,
 "c0*(c1 - x1)*(c2 + x1)**2": 1,
 "c0*(c1 - x1)*(c2 + x1)**c3": 1,
 "c0*(c1 - x1)**c2*(c3 + x1)**c4": 3,
 "c0*(c1 - x1)**c2*exp(c3*x1)": 1,
 "c0*(c1*x1 + c2)**(c3*x1)": 1,
+"c0*(c1*x1 + c2)**c3*exp(-(c1*x1 + c2)**c4)": 1,
 "c0*(c2 + x1)**2/(c1 + (c2 + x1)**2) + c3*exp(c4*x1)": 1,
-"c0*(c5 - exp(c1*(c2 + x1)))*(c6 - exp(c3*(c4 + x1)))": 1,
-"c0*(c5 - exp(c1*(c2 - x1)))*(c6 - exp(c3*(c4 + x1)))": 1,
-"c0*exp(1/(c5 + c6*x1))/(c3 + exp((c1 + c2*x1)/(c4 + x1)))": 1,
+"c0*exp(1/(c4 + c5*x1))/(c2 + exp(c1/(c3 + x1)))": 1,
 "c0*exp(c1*(c2 + log(x1))**2)": 1,
 "c0*exp(c1*(c2 + x1)**2)": 4,
 "c0*exp(c1*x1)": 1,
 "c0*exp(c1*x1) + c2 + exp(c3*x1)": 1,
 "c0*exp(c1*x1) + c2*exp(c3*x1)": 2,
-"c0*exp(c1*x1) + c2*exp(c3*x1) + c4": 1,
+"c0*exp(c1*x1) + c2*exp(c3*x1) + c4": 2,
 "c0*exp(c1*x1) + c2*exp(x1)": 1,
 "c0*exp(c1*x1) + exp(c2*x1)": 1,
 "c0*exp(c1/x1)": 1,
+"c0*exp(c10*log(c4 + x1)/(c9 + x1) + c3*x1*log(c1 + x1)/(c2 + x1) + c6/(c5 + x1) + c8*x1/(c7 + x1))": 1,
 "c0*exp(c2/(c1 + x1)) + c5*exp(c4/(c3 + x1))": 1,
-"c0*exp(c2/(c10 + x1) + c4*x1/(c3 + x1) + c6*log(c9 + x1)/(c5 + x1) + c8*x1*log(c1 + x1)/(c7 + x1))": 1,
-"c0*exp(c3*c4/x1 + c4)/(c1 + exp(c2*c3/x1 + c2))": 1,
 "c0*exp(c3/(c5 + x1))/(c1 + exp(c2/(c4 + x1)))": 2,
+"c0*exp(c3/x1)/(c1 + exp(c2*c3/x1 + c2))": 1,
 "c0*exp(c3/x1)/(c1 + exp(c2/x1))": 1,
 "c0*log(c6 + x1)/x1 + c1*log(c4 + x1)**2 + c2*log(c5 + x1) + c3": 1,
 "c0*sin(c1*(c2 + x1)**c3)**c4": 1,
@@ -60,11 +60,9 @@
 "c0/(c1*exp(c2*x1) + exp(c3*x1))": 1,
 "c0/(c1*x1**2 + c2 + x1)": 2,
 "c0/(exp(c1*c2 + c1*x1) + exp(c2*c3 + c3*x1))": 1,
-"c2*(c0*c1 + c1*x1 + c3)**c4*exp(-(c0*c1 + c1*x1 + c3)**c5)": 1,
+"c2*(c4*c5 - c4*exp(c3*x1) - c5*exp(-c3*x1) + 1)/(c1 + exp(c0*x1))": 1,
 "c2*(c5 + x1)*exp(c3/(c6 + x1))/(c1 + exp(c0/(c4 + x1)))": 2,
-"c2*(c6*c7 - c6*exp(c4*c5 + c4*x1) - c7*exp(c3*c4 - c4*x1) + exp(c3*c4 + c4*c5))/(c1 + exp(c0*x1))": 1,
 "c2*(c8 + x1)*exp(c5/(c9 + x1))/(c1*exp(c4/(c6 + x1)) + c3 + exp(c0/(c7 + x1)))": 1,
-"c2*exp(c0*c1 + c0*x1) + c3*exp(c1*c5 + c5*x1) + c4": 1,
 "c3*exp(c4/(c8 + x1))/(c2*exp(c1/(c6 + x1)) + c5 + exp(c0/(c7 + x1)))": 1,
 "c4*(c9 + x1)*exp(c8/(c1 + x1))/(c2 + c3*exp(c7/(c0 + x1)) + exp(c6/(c5 + x1)))": 1,
 "c7*(c2*(c1 + x1)*exp(c5*(c0 - x1)) + c4*(c0 - x1)*exp(c3*(c1 + x1)) + exp(c6*(c1 + x1)))": 1
@@ -121,7 +119,7 @@
 "c0/(c1 + exp(c2*x1))"
 ],
 "DeLong2017": [
-"c0*exp(c2/(c10 + x1) + c4*x1/(c3 + x1) + c6*log(c9 + x1)/(c5 + x1) + c8*x1*log(c1 + x1)/(c7 + x1))"
+"c0*exp(c10*log(c4 + x1)/(c9 + x1) + c3*x1*log(c1 + x1)/(c2 + x1) + c6/(c5 + x1) + c8*x1/(c7 + x1))"
 ],
 "Deutsch2008": [
 "c0*(c1 + x1)**2 + c2",
@@ -156,13 +154,13 @@
 "c0/(exp(c1*c2 + c1*x1) + exp(c2*c3 + c3*x1))"
 ],
 "Joehnk2008": [
-"c2*exp(c0*c1 + c0*x1) + c3*exp(c1*c5 + c5*x1) + c4"
+"c0*exp(c1*x1) + c2*exp(c3*x1) + c4"
 ],
 "JohnsonLewin1946": [
-"c0*exp(1/(c5 + c6*x1))/(c3 + exp((c1 + c2*x1)/(c4 + x1)))"
+"c0*exp(1/(c4 + c5*x1))/(c2 + exp(c1/(c3 + x1)))"
 ],
 "Kamykowski1985": [
-"c0*(c5 - exp(c1*(c2 - x1)))*(c6 - exp(c3*(c4 + x1)))"
+"c0*(c1 - exp(c2*x1))*(c3 - exp(c4*x1))"
 ],
 "Kontodimas2004": [
 "c0*(c1 - x1)*(c2 + x1)**2"
@@ -191,7 +189,7 @@
 "c0*exp(c1*(c2 + x1)**2)"
 ],
 "Medlyn2002": [
-"c0*exp(c3*c4/x1 + c4)/(c1 + exp(c2*c3/x1 + c2))",
+"c0*exp(c3/x1)/(c1 + exp(c2*c3/x1 + c2))",
 "c0*exp(c3/x1)/(c1 + exp(c2/x1))"
 ],
 "Niehaus2012": [
@@ -227,8 +225,8 @@
 "c2*(c8 + x1)*exp(c5/(c9 + x1))/(c1*exp(c4/(c6 + x1)) + c3 + exp(c0/(c7 + x1)))"
 ],
 "Shi2011": [
-"c0*(c1 - exp(c2*(c3 + x1)))*(c4 + x1)",
-"c0*(c5 - exp(c1*(c2 + x1)))*(c6 - exp(c3*(c4 + x1)))"
+"c0*(c1 - exp(c2*x1))*(c3 + x1)",
+"c0*(c1 - exp(c2*x1))*(c3 - exp(c4*x1))"
 ],
 "Shi2016": [
 "c0*(c1 - x1)*(c2 + x1)**c3"
@@ -258,7 +256,7 @@
 "c2*(c5 + x1)*exp(c3/(c6 + x1))/(c1 + exp(c0/(c4 + x1)))"
 ],
 "Wang1982": [
-"c2*(c6*c7 - c6*exp(c4*c5 + c4*x1) - c7*exp(c3*c4 - c4*x1) + exp(c3*c4 + c4*c5))/(c1 + exp(c0*x1))"
+"c2*(c4*c5 - c4*exp(c3*x1) - c5*exp(-c3*x1) + 1)/(c1 + exp(c0*x1))"
 ],
 "WangEngel1998": [
 "c0*(c1 + x1)**c2 + c3*(c1 + x1)**c4"
@@ -268,7 +266,7 @@
 ],
 "Yin1995": [
 "c0*(c1 - x1)**c2*(c3 + x1)**c4",
-"c2*(c0*c1 + c1*x1 + c3)**c4*exp(-(c0*c1 + c1*x1 + c3)**c5)"
+"c0*(c1*x1 + c2)**c3*exp(-(c1*x1 + c2)**c4)"
 ],
 "quadratic": [
 "c0*x1**2 + c1*x1 + c2"
@@ -279,7 +277,7 @@
 },
 "source": "R curve catalogue thermal_curves.csv; formulas transcribed and verified numerically against the packages; one model per original publication",
 "stats": {
-"distinct_keys": 68,
+"distinct_keys": 66,
 "expressible": 95,
 "models": 62,
 "packages": [
@@ -548,7 +546,7 @@
 "formula": "cc*(x - T1)*(1 - exp(k*(x - T2)))",
 "function": "perf2_11",
 "in_corpus": true,
-"key": "c0*(c1 - exp(c2*(c3 + x1)))*(c4 + x1)",
+"key": "c0*(c1 - exp(c2*x1))*(c3 + x1)",
 "max_rel_err": 9.182556573332527e-14,
 "model": "Shi2011",
 "n_points": 75,
@@ -680,7 +678,7 @@
 "formula": "cc*(1 - exp(-k1*(x - T1)))*(1 - exp(k2*(x - T2)))",
 "function": "shi_11",
 "in_corpus": true,
-"key": "c0*(c5 - exp(c1*(c2 + x1)))*(c6 - exp(c3*(c4 + x1)))",
+"key": "c0*(c1 - exp(c2*x1))*(c3 - exp(c4*x1))",
 "max_rel_err": 6.673226117464965e-14,
 "model": "Shi2011",
 "n_points": 75,
@@ -740,7 +738,7 @@
 "formula": "K/(1 + exp(-r*(x - T0)))*(1 - exp(-(x - TL)/aa))*(1 - exp(-(TH - x)/aa))",
 "function": "wang_82",
 "in_corpus": true,
-"key": "c2*(c6*c7 - c6*exp(c4*c5 + c4*x1) - c7*exp(c3*c4 - c4*x1) + exp(c3*c4 + c4*c5))/(c1 + exp(c0*x1))",
+"key": "c2*(c4*c5 - c4*exp(c3*x1) - c5*exp(-c3*x1) + 1)/(c1 + exp(c0*x1))",
 "max_rel_err": 6.199660573236697e-15,
 "model": "Wang1982",
 "n_points": 75,
@@ -788,7 +786,7 @@
 "formula": "Hd*exp(Ea*(x - Topt)/(x*Topt*8.314))/(Hd - Ea*(1 - exp(Hd*(x - Topt)/(x*Topt*8.314))))",
 "function": "t_response_arrhenius_topt",
 "in_corpus": true,
-"key": "c0*exp(c3*c4/x1 + c4)/(c1 + exp(c2*c3/x1 + c2))",
+"key": "c0*exp(c3/x1)/(c1 + exp(c2*c3/x1 + c2))",
 "max_rel_err": 4.440892103045258e-16,
 "model": "Medlyn2002",
 "n_points": 75,
@@ -1028,7 +1026,7 @@
 "formula": "c*exp(-(eb - (ef*(1 - (x + 273.15)/(tm + 273.15)) + ehc*((x + 273.15) - (tm + 273.15) - (x + 273.15)*log((x + 273.15)/(tm + 273.15)))))/(8.62e-5*(x + 273.15)))",
 "function": "delong_2017",
 "in_corpus": true,
-"key": "c0*exp(c2/(c10 + x1) + c4*x1/(c3 + x1) + c6*log(c9 + x1)/(c5 + x1) + c8*x1*log(c1 + x1)/(c7 + x1))",
+"key": "c0*exp(c10*log(c4 + x1)/(c9 + x1) + c3*x1*log(c1 + x1)/(c2 + x1) + c6/(c5 + x1) + c8*x1/(c7 + x1))",
 "max_rel_err": 4.497527384764683e-12,
 "model": "DeLong2017",
 "n_points": 75,
@@ -1160,7 +1158,7 @@
 "formula": "rmax*(1 + a*((b**(x - topt) - 1) - (log(b)/log(c))*(c**(x - topt) - 1)))",
 "function": "joehnk_2008",
 "in_corpus": true,
-"key": "c2*exp(c0*c1 + c0*x1) + c3*exp(c1*c5 + c5*x1) + c4",
+"key": "c0*exp(c1*x1) + c2*exp(c3*x1) + c4",
 "max_rel_err": 1.0437150904653486e-13,
 "model": "Joehnk2008",
 "n_points": 75,
@@ -1172,7 +1170,7 @@
 "formula": "r0*exp(-e/(8.62e-5*(x + 273.15)))/(1 + exp((-1/(8.62e-5*(x + 273.15)))*(eh - ((eh/(topt + 273.15)) + 8.62e-5*log(e/(eh - e)))*(x + 273.15))))",
 "function": "johnsonlewin_1946",
 "in_corpus": true,
-"key": "c0*exp(1/(c5 + c6*x1))/(c3 + exp((c1 + c2*x1)/(c4 + x1)))",
+"key": "c0*exp(1/(c4 + c5*x1))/(c2 + exp(c1/(c3 + x1)))",
 "max_rel_err": 2.8146996283425893e-15,
 "model": "JohnsonLewin1946",
 "n_points": 75,
@@ -1184,7 +1182,7 @@
 "formula": "a*(1 - exp(-b*(x - tmin)))*(1 - exp(-c*(tmax - x)))",
 "function": "kamykowski_1985",
 "in_corpus": true,
-"key": "c0*(c5 - exp(c1*(c2 - x1)))*(c6 - exp(c3*(c4 + x1)))",
+"key": "c0*(c1 - exp(c2*x1))*(c3 - exp(c4*x1))",
 "max_rel_err": 3.099480517145266e-15,
 "model": "Kamykowski1985",
 "n_points": 75,
@@ -1448,7 +1446,7 @@
 "formula": "a*g**((1 - c)/c)*u**(c - 1)*exp(-u**c + g)",
 "function": "weibull_1995",
 "in_corpus": true,
-"key": "c2*(c0*c1 + c1*x1 + c3)**c4*exp(-(c0*c1 + c1*x1 + c3)**c5)",
+"key": "c0*(c1*x1 + c2)**c3*exp(-(c1*x1 + c2)**c4)",
 "max_rel_err": 5.632318722387658e-14,
 "model": "Yin1995",
 "n_points": 75,
