@@ -299,3 +299,92 @@ mechprior:
       shards: 1
       seed: 0
       gen: {enzyme: {}, compartment: {}, temperature: {}, foraging: {}}
+
+# subfield-conditioned prior (workflow/rules/subfield.smk; hsr.subfield):
+# P_cond(T | f) = w_f P_f(T) + (1 - w_f) P_pooled(T), P_f the same prior class
+# trained only on the models of subfield f, P_pooled the existing prior trained
+# on every training source. w is chosen by leave one source out (LOSO), with
+# both components trained without the left-out source. The fits run on GitHub
+# Actions (.github/workflows/subfield.yml, started by a push that changes
+# .github/subfield-trigger) from the committed design results/subfield/design.json.xz.
+#
+# labels: the subfield of every training and hold-out source. Either one label
+# for the whole source (`label`), or per model from the source's own metadata
+# (`by`):
+#   domain     the `domain` column of hsr/data/sources/bio_catalogue.csv;
+#   id_prefix  the model id (package::function), longest matching prefix in `map`;
+#   task_view  the CRAN task view of the package (hsr/data/sources/rnls_packages.tsv);
+#   package    the R package(s) of the model (hsr/data/sources/ecocurves_curves.csv);
+#              a model takes a mapped label only if all its packages map to it.
+# Models that match no rule take `label` (or `default`). `mixed`: no subfield;
+# such models train P_pooled only and are scored under the unconditioned prior.
+subfield:
+  subfields: [biochemistry, systems, pharmacology, ecology, thermal]
+  names:
+    biochemistry: biochemistry (enzyme and microbial kinetics)
+    systems: physiology and systems biology
+    pharmacology: pharmacology (PK/PD, dose-response)
+    ecology: ecology (incl. agronomy, allometry, demography, fisheries)
+    thermal: thermal biology
+  labels:
+    biomodels: {label: systems, why: "curated SBML kinetic laws of pathway, signalling and physiology models"}
+    sabiork: {label: biochemistry, why: "kinetic rate laws of enzyme-catalysed reactions, one model per publication"}
+    cellml: {label: systems, why: "Physiome repository: cell and organ physiology (electrophysiology, metabolism, signalling)"}
+    curvelib:
+      by: id_prefix
+      default: mixed
+      map: {"drc::": pharmacology, "nlraa::": ecology, "nlraa::SStemp3": thermal, "stats::SSmicmen": biochemistry,
+            "stats::SSfol": pharmacology, "stats::SSbiexp": pharmacology}
+      why: >-
+        R curve libraries, labelled per function: drc is dose-response analysis (pharmacology/toxicology);
+        nlraa is agronomy (crop growth, light response), with SStemp3 a temperature response; the generic
+        stats self-start curves (logistic, Gompertz, Weibull, asymptotic, four-parameter logistic) are mixed,
+        except SSmicmen (enzyme kinetics) and SSfol/SSbiexp (pharmacokinetics)
+    biocat:
+      by: domain
+      map: {enzyme kinetics: biochemistry, microbial growth: biochemistry, pharmacokinetics: pharmacology,
+            pharmacodynamics: pharmacology, functional response: ecology, growth: ecology, stock-recruitment: ecology,
+            allometry: ecology, temperature: thermal}
+      why: "mixed curated catalogue with a per-model domain column (bio_catalogue.csv)"
+    biomodels_nc: {label: systems, why: "non-curated BioModels SBML kinetic laws (systems biology)"}
+    thermal: {label: thermal, why: "thermal performance and development-rate curves (rTPC, devRate, photosynthesis T responses)"}
+    ecocurves:
+      label: ecology
+      by: package
+      map: {DoseFinding: pharmacology}
+      why: >-
+        ecological curve catalogue (species-area, stock-recruitment, growth, ecotoxicology concentration-response,
+        predictive microbiology); its DoseFinding models (Emax, sigmoid Emax, ...) are clinical dose-finding
+        models (pharmacology)
+    modeldb: {label: systems, why: "NEURON models: ion-channel gating and membrane physiology (neurophysiology)"}
+    nlmixr2lib: {label: pharmacology, why: "pharmacometric PK/PD model library"}
+    allodb: {label: ecology, why: "tree allometries (biomass and height against DBH): forest ecology"}
+    jws: {label: systems, why: "JWS Online SBML kinetic models (systems biology)"}
+    rnls:
+      by: task_view
+      map: {Agriculture: ecology, Environmetrics: ecology, Epidemiology: ecology, Pharmacokinetics: pharmacology}
+      why: >-
+        nls formulas of CRAN packages, labelled by the CRAN task view of the package: Agriculture and Environmetrics
+        (agronomy, plant ecophysiology, community ecology) and Epidemiology (cercospoRa, plant-disease
+        epidemiology) are ecology; Pharmacokinetics is pharmacology
+    ratelaws: {label: biochemistry, why: "canonical enzyme and mass-action rate-law libraries (SBO rate-law branch, COPASI)"}
+    ecocat2: {label: ecology, why: "ecology and demography catalogue (mortality laws, species abundance, photosynthesis, transmission)"}
+  # committed extracts (results/propprior/inputs/<run>.json.xz) of the runs P_pooled reproduces
+  pooled_runs:
+    loso: "loso_{source}_{weighting}"
+    holdout: "mechholdout_{weighting}"
+    temporal: "temporal_{cutoff}_{weighting}"
+  temporal_cutoff: 2015
+  priors: [hpy3_depth, fnprior_kn, tree_ad3, hpy2]
+  weightings: [equal, pooled]
+  # r0: the committed training order and sampler seed 0 (P_pooled reproduces the
+  # committed scores); r1: every training list shuffled and sampler seed 1 (order check)
+  replicates:
+    r0: {seed: 0, shuffle: false, weightings: [equal, pooled], tests: [loso, holdout, temporal]}
+    r1: {seed: 1, shuffle: true, weightings: [equal], tests: [loso, holdout]}
+  min_sources: 2       # a per-subfield w_f needs this many LOSO sources of f (after leaving one out); else the shared w
+  sweeps: 20
+  keep: 10
+  jobs: 24
+  cost: {overhead: 30, fnprior_kn: 0.002, hpy2: 0.0016, hpy3_depth: 0.0037, tree_ad3: 0.0042}
+  mem_mb: {fnprior_kn: 3500, hpy2: 3000, hpy3_depth: 4000, tree_ad3: 7000}

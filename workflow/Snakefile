@@ -1429,3 +1429,6 @@ include: "rules/learncurve.smk"
 
 # mechanism-derived prior component (config mechprior)
 include: "rules/mechprior.smk"
+
+# subfield-conditioned prior (config subfield)
+include: "rules/subfield.smk"
