@@ -106,8 +106,7 @@ def folds(out, fit, bundle_path, trees_path, cfg_path, *corpus_paths):
     if fit.startswith("A_"):
         setting = fit[2:]
         train_c = mp.class_equal_counts([d for d in corpora if d["setting"] == setting])
-        train = mp.expand(train_c)
-        labels = ["mechanisms"] * len(train)
+        train, labels = mp.shuffled(mp.expand(train_c), ["mechanisms"] * sum(train_c.values()))
         support = coded(sorted(set(B["keys"]) | {k for d in corpora for k in d["freq"]}))
         F = {"support": support, "folds": [{"train": train, "train_labels": labels, "test": [],
                                             "test_source": "test"}],
@@ -130,6 +129,7 @@ def folds(out, fit, bundle_path, trees_path, cfg_path, *corpus_paths):
             info = {"mechanism_pairs": len(mk), "largest_source_pairs": total}
         elif kind not in ("Bref", "lit"):
             raise ValueError(fit)
+        train, labels = mp.shuffled(train, labels)
         F = {"support": support, "folds": [{"train": train, "train_labels": labels, "test": [],
                                             "test_source": "test"}], "fit": fit, "run": run, **info}
     with open(out, "w") as fh:

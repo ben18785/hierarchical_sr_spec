@@ -194,7 +194,7 @@ def main(out_md, out_json, cfg_path, bundle_path, trees_mech_path, notes_path, r
     train_set = cfg["train"]
     a_main = [f"A:{v}@{train_set}" for v in cfg["mech_variants"]]
     a_sens = [f"A:{v}@{s}" for s in cfg["sensitivity"] for v in cfg["mech_variants"]]
-    p_mechs = a_main + ["B"] + a_sens
+    p_mechs = a_main + ["B", "Bref"] + a_sens
     sets = build_sets(cfg, B, fits, corpora)
 
     res = {"config": cfg, "lambdas": lambdas, "curves": {}, "variant_b": {}, "properness": {}}
@@ -261,7 +261,8 @@ def write_md(out_md, res, cfg, sets, corpora, trees, lit_train, notes_path):
          "one more source, the class-pooled mechanism forms of setting "
          f"`{tr}` scaled to the size of the run's largest training source (after weighting). Refit for every "
          f"run, with a reference refit `Bref` ({cfg['src_variant']} without the mechanism source, the same "
-         "training list).",
+         "training list). `Bref` is also mixed with P_lit as a control: a mixture of two literature priors "
+         "gains on novel forms by itself (blend.md), so the effect of the mechanism source is B against Bref.",
          "* **Mechanism classes**: enzyme (King-Altman), compartment (linear compartments), temperature "
          "(Arrhenius/Eyring) and foraging (functional responses from a forager's time budget; new here). "
          "See hsr/mechanisms.py for the generators and config mechprior.settings for every setting.",
@@ -284,7 +285,7 @@ def write_md(out_md, res, cfg, sets, corpora, trees, lit_train, notes_path):
           "|---|---|---|---|---|---|---|---|"]
     for w in ("equal", "pooled"):
         for lit in lit_priors:
-            for pm in [f"A:{v}@{tr}" for v in cfg["mech_variants"]] + ["B"]:
+            for pm in [f"A:{v}@{tr}" for v in cfg["mech_variants"]] + ["B", "Bref"]:
                 r = C[f"{w}|{lit}|{pm}"]
                 g = int(np.argmax(r["loso_curve"]))
                 L.append(f"| {w} | {lit} | {pm} | {r['loso_lambda']:.4f} ({r['loso_jackknife_lambda'][0]:.4f} - "
@@ -337,7 +338,7 @@ def write_md(out_md, res, cfg, sets, corpora, trees, lit_train, notes_path):
           "", "| P_lit | P_mech | LOSO | LOSO novel | hold-out seen | hold-out novel | ecocat2 novel | temporal 2015 "
           "seen | temporal 2015 novel | mechanisms heldout |", "|---|---|---|---|---|---|---|---|---|---|"]
     for lit in lit_priors:
-        for pm in [f"A:{v}@{tr}" for v in cfg["mech_variants"]] + ["B"] + \
+        for pm in [f"A:{v}@{tr}" for v in cfg["mech_variants"]] + ["B", "Bref"] + \
                   [f"A:{v}@{s}" for s in cfg["sensitivity"] for v in cfg["mech_variants"]]:
             r = C[f"equal|{lit}|{pm}"]
             mt = _mech_pool(r, "heldout", i01)

@@ -192,14 +192,24 @@ def expand(counts):
 
 
 def run_train(bundle, run):
-    """(keys, labels) of a literature run's training list (sorted by source,
-    then key; order only affects Monte Carlo noise)."""
+    """(keys, labels) of a literature run's training list, grouped by source
+    and key (use ``shuffled`` before fitting)."""
     keys, labels = [], []
     for s in sorted(bundle["runs"][run]["train"]):
         for i, c in bundle["runs"][run]["train"][s]:
             keys += [bundle["keys"][i]] * c
             labels += [s] * c
     return keys, labels
+
+
+def shuffled(keys, labels, seed=0):
+    """The training list in a fixed random order. The Gibbs samplers seat
+    customers in data order before their sweeps, and a list grouped by key
+    gave systematically worse fits (hpy2_src refits on sorted lists scored
+    0.5-2 nats per pair below the original fits, most on large trees; first
+    mechprior run), so every training list is permuted with a fixed seed."""
+    perm = np.random.default_rng(seed).permutation(len(keys))
+    return [keys[i] for i in perm], [labels[i] for i in perm]
 
 
 def largest_source(bundle, run):

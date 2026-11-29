@@ -4,11 +4,14 @@
   canonicaliser on `themes`. The fix on `canon` removes redundant constants in rank-deficient forms, re-canonicalises
   keys to a fixed point and replaces the wall-clock limit by a CPU-time limit. Where it would change these results:
   (i) literature keys with redundant constants would merge with their identifiable family, so some mechanism forms
-  now counted novel could become seen, and the seen / novel split of every test set shifts; (ii) ecocat2's redundant
-  novel form `c0*(c1 + c2*x1)*(c3 + x1)/(c4 + x1)` is the rational family (quadratic)/(linear), which a mechanism
-  could generate; (iii) the mechanism forms themselves are free-coefficient families with no redundant constants by
-  construction (one coefficient fixed in each denominator), so their keys should not change, except through the
-  fixed-point re-canonicalisation. P_lit and P_mech would both need refitting after a corpus rebuild.
+  now counted novel could become seen, and the seen / novel split of every test set shifts; (ii) the mechanism forms
+  themselves are free-coefficient families with no redundant constants by construction (one coefficient fixed in
+  each denominator). A one-off check outside the workflow (the `canon` canonicaliser at 0370eaf applied to the keys)
+  changed none of the mechanism forms of the `base` setting and 13 of the 32 novel ecocat2 forms. Two of those
+  matter here: `c0*(c1 - exp(c2*x1))*exp(c3*x1)` becomes the biexponential `c0*exp(c1*x1) + c2*exp(c3*x1)`, which
+  is both a literature (seen) form and a compartment-class form; `c0*(c1 + c2*x1)*(c3 + x1)/(c4 + x1)` becomes
+  `(c0 + c1*x1)*(c2 + x1)/(c3 + x1)`, still factored, so it would still not match the expanded rational families
+  that the enzyme and foraging classes produce. P_lit and P_mech would both need refitting after a corpus rebuild.
 * **Circularity.** The mechanism-class tests score P_mech on forms of the same generator family it was trained on.
   The `heldout` setting changes sizes and probabilities, but every form is still a free-coefficient family of the same
   kind (rationals, exponential sums, ratios of exp(c/x1) sums). Gains there show that P_mech transfers within its own
