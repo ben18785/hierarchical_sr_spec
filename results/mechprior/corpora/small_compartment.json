@@ -1,0 +1,57 @@
+{
+ "class": "compartment",
+ "x1": "time",
+ "n_mechanisms": 20000,
+ "seeds": [
+  2000,
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009
+ ],
+ "max_consts": 8,
+ "max_terms": 6,
+ "generator": {
+  "max_comp": 3
+ },
+ "dropped": {
+  "oscillatory": 287
+ },
+ "freq": {
+  "c0*exp(c1*x1)": 8627,
+  "c0*exp(c1*x1) + c2": 5160,
+  "c0*exp(c1*x1) + c2*exp(c3*x1)": 2457,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4": 1226,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4*exp(c5*x1)": 622,
+  "c0*x1 + c1*exp(c2*x1) + c3": 566,
+  "c0*x1*exp(c1*x1)": 254,
+  "c0 + c1*exp(c2*x1) + c3*exp(c4*x1) + c5*exp(c6*x1)": 251,
+  "c0 + (c1*x1 + c2)*exp(c3*x1)": 217,
+  "c0*exp(c1*x1) + (c2*x1 + c3)*exp(c4*x1)": 133,
+  "c0 + c1*x1 + c2*exp(c3*x1) + c4*exp(c5*x1)": 85,
+  "c0*x1 + c1 + (c2*x1 + c3)*exp(c4*x1)": 58,
+  "c0 + c1*exp(c2*x1) + (c3 + c4*x1)*exp(c5*x1)": 30,
+  "c0 + c4*exp(c5*x1) + (c1 + c2*x1)*exp(c3*x1)": 27
+ },
+ "n_consts": {
+  "c0*exp(c1*x1) + c2*exp(c3*x1)": 4,
+  "c0*exp(c1*x1) + (c2*x1 + c3)*exp(c4*x1)": 5,
+  "c0*exp(c1*x1)": 2,
+  "c0*exp(c1*x1) + c2": 3,
+  "c0 + (c1*x1 + c2)*exp(c3*x1)": 4,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4": 5,
+  "c0*x1*exp(c1*x1)": 2,
+  "c0*exp(c1*x1) + c2*exp(c3*x1) + c4*exp(c5*x1)": 6,
+  "c0 + c1*exp(c2*x1) + c3*exp(c4*x1) + c5*exp(c6*x1)": 7,
+  "c0*x1 + c1*exp(c2*x1) + c3": 4,
+  "c0 + c4*exp(c5*x1) + (c1 + c2*x1)*exp(c3*x1)": 6,
+  "c0*x1 + c1 + (c2*x1 + c3)*exp(c4*x1)": 5,
+  "c0 + c1*x1 + c2*exp(c3*x1) + c4*exp(c5*x1)": 6,
+  "c0 + c1*exp(c2*x1) + (c3 + c4*x1)*exp(c5*x1)": 6
+ }
+}

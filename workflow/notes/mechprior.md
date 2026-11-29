@@ -26,3 +26,13 @@
   or the total intake. The closed forms are checked exactly in tests/test_foraging.py. Like the enzyme class, every
   form is a rational function of x1, so it cannot produce the transcendental novel forms of ecocat2 (tanh, sin,
   mortality laws, log-normal humps).
+* **The tree-prior samplers depend on the order of the training list.** The Gibbs samplers (hsr.pyp, hsr.adaptor)
+  seat customers in data order before their 20 sweeps. A first run (46201140861) refit hpy2_src on lists grouped by
+  key and scored 0.5-2 nats per test pair below the original fits on the same data; this run permutes every training
+  list with a fixed seed, and the refits Bref now score about 0.4-1.1 nats per pair *above* the original fits, whose
+  lists are in corpus order (column "original fit" of the variant-B tables). The sampler is not mixed at 20 sweeps,
+  so absolute scores of the HPY variants carry an order effect of the order of 1 nat. This is why Bref, not the
+  original fit, is the control for variant B, and why the variant-B mixtures gain so much: most of that gain is a
+  second, better-mixed literature prior, not the mechanisms. The literature priors of the mechanism-class tests
+  (lit_mechtest) are shuffled refits too. Worth a separate check (more sweeps, several chains) before paper 1 relies
+  on small differences between HPY variants.

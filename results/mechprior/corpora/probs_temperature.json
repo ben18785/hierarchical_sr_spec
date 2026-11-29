@@ -1,0 +1,49 @@
+{
+ "class": "temperature",
+ "x1": "absolute temperature",
+ "n_mechanisms": 20000,
+ "seeds": [
+  3000,
+  3001,
+  3002,
+  3003,
+  3004,
+  3005,
+  3006,
+  3007,
+  3008,
+  3009
+ ],
+ "max_consts": 8,
+ "max_terms": 6,
+ "generator": {
+  "p_inact": 0.6,
+  "p_eyring": 0.6,
+  "p_saturating": 0.3
+ },
+ "dropped": {
+  "too_many_terms": 11250,
+  "zero_at_saturation": 3135,
+  "too_many_consts": 1812
+ },
+ "freq": {
+  "c3*x1*exp(c0/x1)/(c1*exp(c6/x1) + c2*exp(c7/x1) + c4 + exp(c5/x1))": 863,
+  "c2*x1*exp(c0/x1)/(c1*exp(c5/x1) + c3 + exp(c4/x1))": 713,
+  "c3*exp(c0/x1)/(c1*exp(c6/x1) + c2*exp(c7/x1) + c4 + exp(c5/x1))": 591,
+  "c2*exp(c0/x1)/(c1*exp(c5/x1) + c3 + exp(c4/x1))": 446,
+  "c0*x1*exp(c3/x1)/(c1 + exp(c2/x1))": 422,
+  "c0*x1*exp(c1/x1)": 313,
+  "c0*exp(c3/x1)/(c1 + exp(c2/x1))": 264,
+  "c0*exp(c1/x1)": 191
+ },
+ "n_consts": {
+  "c3*x1*exp(c0/x1)/(c1*exp(c6/x1) + c2*exp(c7/x1) + c4 + exp(c5/x1))": 8,
+  "c0*exp(c1/x1)": 2,
+  "c2*x1*exp(c0/x1)/(c1*exp(c5/x1) + c3 + exp(c4/x1))": 6,
+  "c0*exp(c3/x1)/(c1 + exp(c2/x1))": 4,
+  "c0*x1*exp(c1/x1)": 2,
+  "c2*exp(c0/x1)/(c1*exp(c5/x1) + c3 + exp(c4/x1))": 6,
+  "c3*exp(c0/x1)/(c1*exp(c6/x1) + c2*exp(c7/x1) + c4 + exp(c5/x1))": 8,
+  "c0*x1*exp(c3/x1)/(c1 + exp(c2/x1))": 4
+ }
+}

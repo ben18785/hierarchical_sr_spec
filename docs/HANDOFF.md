@@ -50,6 +50,7 @@ it is on hold until the paper-1 prior is chosen.
 |---|---|---|
 | `themes` (= `paper1`) | 224dd8f | integrated: hold-outs, temporal, decomposition and mechanisms, blend, look-alike, CI fix, paper-1 outline |
 | `canon` | 0370eaf (on bea2b95, **not** rebased onto `themes`) | canonicaliser fix; code done, corpora **not rebuilt**; awaiting user review |
+| `mechprior` | (see `git log`) | on `themes`: mechanism-derived prior component P_mech, foraging mechanism class, `mechprior.md`; not merged |
 | `prototype` | — | default branch; do not commit |
 
 The worktrees under `.claude/worktrees/` (`holdouts`, `temporal`, `blend`, `lookalike`, `canon`, …) are
@@ -106,6 +107,21 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
     `gh workflow run` doesn't work because the workflow isn't on `prototype`, and merging it there needs
     the user's OK.
 
+- **Mechanism-derived prior component** (branch `mechprior`, `mechprior.md/json`; Actions run 46212658788):
+  P_λ = (1−λ) P_lit + λ P_mech, P_mech trained on 20,000 random mechanisms per class (enzyme, compartment,
+  temperature and the new foraging class: functional responses from a forager's time budget).
+  - **Variant A** (hpy2 / hpy3_depth on the mechanism forms only): LOSO picks λ ≈ 0.02–0.17. Gains are small
+    (LOSO +0.02 to +0.17 nats) and come from seen forms and LOSO-novel forms; hold-out and temporal novel forms lose
+    about log(1−λ), because their novel forms are not mechanism-like. The mechanism-class tests gain a lot (+0.7 to
+    +16 nats at λ = 0.1; temperature most), but they are circular.
+  - **Variant B** (hpy2_src with the mechanisms as a 13th source): the mixture gains (LOSO +0.4, hold-out novel
+    +2.5) are the same with the reference refit Bref (no mechanism source), so they come from mixing in a second
+    literature prior. B − Bref is small on the literature tests and +0.2 to +9 nats on the mechanism tests.
+  - **Foraging class**: 28 forms in the base setting, 10 of them seen; covers none of ecocat2's 32 novel forms.
+  - **Sensitivity** (settings `small`, `probs`): λ and the curves barely move.
+  - **Sampler order effect:** the HPY Gibbs samplers depend on the order of the training list by about 1 nat per pair
+    at 20 sweeps (see `workflow/notes/mechprior.md`). Worth checking before relying on small differences.
+
 ## Open work, in rough priority order
 
 1. **Finish `canon` (needs the user's go-ahead to run).** The code is done and its tests pass. Still to do:
@@ -143,6 +159,6 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
 
 ## Main Snakemake targets
 
-`paper1` (every paper-1 table and figure, in `results/paper1`; see its README), `holdout`, `temporal`, `blend`, `mechanisms`, `lookalike` (report only; the fits come from Actions
+`paper1` (every paper-1 table and figure, in `results/paper1`; see its README), `holdout`, `temporal`, `blend`, `mechanisms`, `mechprior` (report only; fits from Actions, `.github/workflows/mechprior.yml`), `lookalike` (report only; the fits come from Actions
 artifacts) and `canon_changes` (on `canon` only). Config sections with matching names are in
 `config/config.yaml`.
