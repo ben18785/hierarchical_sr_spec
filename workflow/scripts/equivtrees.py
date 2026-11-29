@@ -370,6 +370,20 @@ def run_tables(run, models, samples, canon_path, constrained_path, enum_parts):
                 by_size[nm][f"{grp} {_bin(a)}"] = {"n": int(sel.sum()), "delta": _mean(dv[sel]),
                                                    "delta_rearr": _mean(de[sel])}
             by_size[nm][f"{grp} all"] = {"n": int(msk.sum()), "delta": _mean(dv[msk]), "delta_rearr": _mean(de[msk])}
+    # canonical vs non-canonical codes: how much of the gap is the code not
+    # being its own form's canonical tree (log P(R*(code)) - log P(code))
+    canon_code = np.array([bool(r[2]["code_canonical"]) for r in rows], bool)
+    by_code = {}
+    for nm in names:
+        dv, de = np.array(delta[nm]), np.array(delta_e[nm])
+        rep_gain = np.array([(r[2]["lp_rep"][nm] - r[2]["lp_code"][nm]) if r[2]["lp_rep"][nm] is not None else 0.0
+                             for r in rows])
+        by_code[nm] = {}
+        for grp, msk in (("seen", ~novel), ("novel", novel)):
+            for cn, cm in (("canonical code", canon_code), ("non-canonical code", ~canon_code)):
+                sel = msk & cm
+                by_code[nm][f"{grp}, {cn}"] = {"n": int(sel.sum()), "delta": _mean(dv[sel]),
+                                               "delta_rearr": _mean(de[sel]), "rep_minus_code": _mean(rep_gain[sel])}
     os_ = [r[2] for r in rows]
     checks = [x for o in os_ for x in (o["full_check"] or [])]
     diag = {"pairs": len(pairs), "pairs_uncoded": sum(1 for k in T["keys"] if T["codes"].get(k) is None),
@@ -386,11 +400,13 @@ def run_tables(run, models, samples, canon_path, constrained_path, enum_parts):
                                 for a, b in BINS}}
     return {"run": run, "n_samples": N, "mass": mass, "z_valid": z_valid, "z_canonical": z_canon,
             "constrained": {nm: cons["priors"][nm] for nm in names}, "n_forbidden": len(cons["forbidden"]),
-            "summary": summary, "delta_by_size": by_size, "diag": diag, "priors": names}
+            "summary": summary, "delta_by_size": by_size, "delta_by_code": by_code, "diag": diag, "priors": names,
+            "pairs_code_noncanonical": int((~canon_code).sum())}
 
 
-def report(md, js, *args):
-    """args: groups of 'run models samples canon constrained enum1,enum2,...'."""
+def report(md, js, notes, *args):
+    """notes: hand-written findings (markdown) put after the summary table;
+    args: groups of 'run models samples canon constrained enum1,enum2,...'."""
     runs = []
     for j in range(0, len(args), 6):
         run, models, samples, canon_path, cons, enums = args[j:j + 6]
@@ -407,6 +423,25 @@ def report(md, js, *args):
          "A/B = A*inv(B), inv(inv(A)) = A, inv(A/B) = B/A; each checked to be the same sympy expression), and "
          "the remainder is the fraction of forward samples in the class but not among those trees "
          "(unbiased).", ""]
+    L += ["## Summary", "",
+          "Non-canonical share: forward-sample mass on trees that have a form but are not its canonical tree. "
+          "Delta: mean log P(class) - log P(code) over seen / novel test pairs. Gap: mean seen minus mean novel "
+          "log P under the current scores, (i) and (ii).", "",
+          "| run | prior | non-canonical share | delta seen | delta novel | all: current / (i) / (ii) | gap: current / (i) / (ii) |",
+          "|---|---|---|---|---|---|---|"]
+    for R in runs:
+        for p in R["priors"]:
+            m = R["mass"][p]
+            c, nc = m.get("canonical", 0), m.get("noncanonical", 0)
+            ds = R["delta_by_size"][p]
+            sm = R["summary"]
+            L.append(f"| {R['run']} | {p} | {_fmt(nc / (c + nc), 3)} | {_fmt(ds['seen all']['delta'])} | "
+                     f"{_fmt(ds['novel all']['delta'])} | "
+                     + " / ".join(_fmt(sm[f][p]["all"]) for f in ("current", "i_form", "ii_canonical")) + " | "
+                     + " / ".join(_fmt(sm[f][p]["gap"]) for f in ("current", "i_form", "ii_canonical")) + " |")
+    L.append("")
+    with open(notes) as fh:
+        L += [fh.read().rstrip(), ""]
     for R in runs:
         nm = R["priors"]
         L += [f"## {R['run']}", "", f"{R['n_samples']} forward samples per prior.", "",
@@ -431,6 +466,15 @@ def report(md, js, *args):
             L.append(f"| {p} | " + " | ".join(f"{_fmt(v['delta'])} ({_fmt(v['delta_rearr'])})"
                                              for v in R["delta_by_size"][p].values()) + " |")
         L.append("| pairs | " + " | ".join(str(v["n"]) for v in R["delta_by_size"][nm[0]].values()) + " |")
+        L += ["", f"The enumerated part of a class is capped, so for large forms E and the difference are lower "
+              f"bounds. By whether the code is canonical ({R['pairs_code_noncanonical']} of {R['diag']['pairs']} "
+              "pairs are not): total (rearrangements only) [log P(R*(code)) - log P(code)].", "",
+              "| prior | " + " | ".join(k for k in R["delta_by_code"][nm[0]]) + " |",
+              "|---|" + "---|" * len(R["delta_by_code"][nm[0]])]
+        for p in nm:
+            L.append(f"| {p} | " + " | ".join(f"{_fmt(v['delta'])} ({_fmt(v['delta_rearr'])}) [{_fmt(v['rep_minus_code'])}]"
+                                             for v in R["delta_by_code"][p].values()) + " |")
+        L.append("| pairs | " + " | ".join(str(v["n"]) for v in R["delta_by_code"][nm[0]].values()) + " |")
         d = R["diag"]
         L += ["", f"Distinct test codes {d['distinct_codes']} ({d['pairs']} pairs; {d['pairs_uncoded']} pairs not "
               f"codable, left out as in the headline scores). Codes that are not canonical (R(C(K)) differs from "

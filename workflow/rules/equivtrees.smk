@@ -139,6 +139,7 @@ rule equivtrees_report:
         canon=expand(EQT_DIR + "/canon.json", run=EQT_RUNS),
         cons=expand(EQT_DIR + "/constrained.json", run=EQT_RUNS),
         enum=expand(EQT_DIR + "/enum/{shard}.json", run=EQT_RUNS, shard=_eqt_shards(EQT["enum_shards"])),
+        notes="workflow/notes/equivtrees.md",
         code="workflow/scripts/equivtrees.py",
     output:
         md="results/grammar/equivtrees.md",
@@ -148,4 +149,4 @@ rule equivtrees_report:
     conda:
         "../envs/fnprior.yaml"
     shell:
-        "python workflow/scripts/equivtrees.py report {output.md} {output.json} {params.args}"
+        "python workflow/scripts/equivtrees.py report {output.md} {output.json} {input.notes} {params.args}"
