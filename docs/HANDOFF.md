@@ -44,6 +44,10 @@ it is on hold until the paper-1 prior is chosen.
   - The holdouts worktree (`.claude/worktrees/agent-a44c7f87e610b2445`) holds the rnls, ratelaws and ecocat2
     raw caches. Don't delete it until those caches are copied somewhere durable.
 
+- **Merging an experiment branch into `themes` re-fires its Actions workflow**, because the merge changes the
+  `.github/<name>-trigger` file. Cancel the duplicate run straight after pushing (`gh run list --branch themes`,
+  then `gh run cancel <id>`); `learncurve` alone is about 137 CPU hours.
+
 ## Branch state
 
 | branch | head | status |
