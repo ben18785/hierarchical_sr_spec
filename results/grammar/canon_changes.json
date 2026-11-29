@@ -1,0 +1,1160 @@
+{
+ "checks": [
+  {
+   "consts_new": 8,
+   "consts_old": 9,
+   "fits_status": "ok",
+   "models": 154,
+   "new": "(c5 + c6*x1)*exp(c7*x1)/(c0 + (c2 + c3*x1)*exp(c4*x1) + exp(c1*x1))",
+   "new_fits_old": 7.239001165665446e-08,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "(c6 + c7*x1)*exp(c8*x1)/(c0 + c1*exp(c2*x1) + (c3 + c4*x1)*exp(c5*x1))",
+   "old_fits_new": 1.0088898122676799e-07,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 7,
+   "fits_status": "ok",
+   "models": 123,
+   "new": "(c3 + c4*x1)/(c0 + c1*exp(c6*x1) + c5*exp(c2*x1) + x1)",
+   "new_fits_old": 3.30725261960996e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "(c2 + c3*x1)/(c0 + c1*exp(c6*x1) + c4*exp(c5*x1)*exp(c6*x1) + x1)",
+   "old_fits_new": 2.8932858661835986e-08,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 7,
+   "fits_status": "ok",
+   "models": 121,
+   "new": "(c3 + c4*exp(c6*x1))/(c0 + c1*exp(c2*x1) + exp(c5*x1))",
+   "new_fits_old": 7.331682170501534e-10,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "(c2 + c3*exp(c6*x1))/(c0 + c1*exp(c4*x1)*exp(c5*x1) + exp(c5*x1))",
+   "old_fits_new": 2.9730728519844478e-08,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 6,
+   "consts_old": 7,
+   "fits_status": "ok",
+   "models": 114,
+   "new": "exp((c0 + x1)*(c3/(c5 + exp(c2*(c1 + x1))) + c4))",
+   "new_fits_old": 8.221129520094462e-16,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "exp(c5*(c0 + x1)*(c3/(c6 + exp(c2*(c1 + x1))) + c4))",
+   "old_fits_new": 7.325748297016758e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 6,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 113,
+   "new": "exp((c2/(c5 + exp(c1*(c0 + x1))) + c3)*(c4*x1 + 1))",
+   "new_fits_old": 6.502539007852624e-16,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "exp(c5*(c0 + c6*x1)*(c3/(c7 + exp(c2*(c1 + x1))) + c4))",
+   "old_fits_new": 5.965346530223831e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 9,
+   "fits_status": "ok",
+   "models": 112,
+   "new": "1/(c4 + exp((c2/(c6 + exp(c1*(c0 + x1))) + c3)*(c5*x1 + 1)))",
+   "new_fits_old": 4.084064320643806e-06,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "1/(c6 + exp(c5*(c0 + c7*x1)*(c3/(c8 + exp(c2*(c1 + x1))) + c4)))",
+   "old_fits_new": 3.9186685886409475e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 11,
+   "consts_old": 13,
+   "fits_status": "ok",
+   "models": 112,
+   "new": "c2*exp(c10*(c1 + c8/(c6 + exp(c7*(c0 + x1))))*(c9 + x1))/(c3 + exp((c1 + c8/(c5 + exp(c7*(c0 + x1))))*(c4*x1 + 1)))",
+   "new_fits_old": 1.0145704432571016e-05,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "c11*exp(c10*(c9 + x1)*(c6/(c4 + exp(c5*(c1 + x1))) + c7))/(c12 + exp(c8*(c0 + c2*x1)*(c6/(c3 + exp(c5*(c1 + x1))) + c7)))",
+   "old_fits_new": 0.00016555792843347662,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 3,
+   "consts_old": 4,
+   "fits_status": "ok",
+   "models": 109,
+   "new": "(c0 + c1*x1)/(c2 + x1)",
+   "new_fits_old": 1.656446379572302e-14,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*(c1*x1 + c2)/(c1*x1 + c3)",
+   "old_fits_new": 1.5222709395181934e-15,
+   "sources": [
+    "biomodels",
+    "biomodels_nc",
+    "cellml",
+    "jws",
+    "modeldb",
+    "sabiork"
+   ]
+  },
+  {
+   "consts_new": 9,
+   "consts_old": 10,
+   "fits_status": "ok",
+   "models": 109,
+   "new": "(c6 - exp(c7*x1))*exp(c8*x1)/(c0 + c1*exp(c2*x1) + (c3 + c4*x1)*exp(c5*x1))",
+   "new_fits_old": 4.896187207387138e-07,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*(c7 - exp(c8*x1))*exp(c9*x1)/(c1 + c2*exp(c3*x1) + (c4 + c5*x1)*exp(c6*x1))",
+   "old_fits_new": 4.892636274577076e-08,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 3,
+   "consts_old": 5,
+   "fits_status": "ok",
+   "models": 86,
+   "new": "x1*(c0 + x1)/(c1*x1 + c2 + x1**2)",
+   "new_fits_old": 4.190835128866003e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*c1*x1*(c2*x1 + c3)/(c0*c1*c2*x1**2 + c0*c1*x1 + c4 + x1)",
+   "old_fits_new": 9.861971243798333e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 8,
+   "consts_old": 11,
+   "fits_status": "ok",
+   "models": 78,
+   "new": "(c1 + c2*exp(c3*x1))*exp(c4*x1)/(c5 + (c6 + exp(c7*x1))*exp(c0*x1))",
+   "new_fits_old": 1.0320753279278885e-07,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "(c10*exp(c0 + c2*x1) + c9)*exp(c1 + c3*x1)/(c4 + (c5 + c6*exp(c0 + c7*x1))*exp(c1 + c8*x1))",
+   "old_fits_new": 4.068123299866518e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 5,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 76,
+   "new": "(c0 + exp(c1*c2 + c1*x1))/(c3*exp(-c1*x1) + c4 + exp(c1*c2 + c1*x1))",
+   "new_fits_old": 2.959106818355806e-15,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "c0*(c7 - exp(c1*(c2 + x1)))/(c0*(c5 - exp(c1*(c2 + x1))) + c3*(c6 - exp(c1*(c4 - x1))))",
+   "old_fits_new": 2.2196763090695173e-15,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 62,
+   "new": "(c0 - x1)*(c6 + exp(c1*(c2 + x1)))/(c3*(c2 + x1)*(c5 + exp(c1*(c0 - x1))) + (c0 - x1)*(c4 + exp(c1*(c2 + x1))))",
+   "new_fits_old": 0.011018773471410623,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*(c1 - x1)*(c7 + exp(c2*(c3 + x1)))/(c0*(c1 - x1)*(c5 + exp(c2*(c3 + x1))) + c4*(c3 + x1)*(c6 + exp(c2*(c1 - x1))))",
+   "old_fits_new": 9.205553571735427e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 62,
+   "new": "c2*(c1*exp(c0*x1) + c6)*(c4*exp(c3*x1) + c5)/(c1*c2*exp(c0*x1) + c2 + c4*exp(c3*x1) + c5)",
+   "new_fits_old": 3.0716483041387703e-07,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c2*(c1*exp(c0*x1) + c7)*(c4*exp(c3*x1) + c5)/(c1*c2*c6*exp(c0*x1) + c2*c6 + c4*exp(c3*x1) + c5)",
+   "old_fits_new": 1.1295961800081193e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 62,
+   "new": "c2*(c5 - exp(c1*(c0 - x1)))*(c6 - exp(c1*(c4 + x1)))*exp(c1*x1)/(c3*c4*exp(c0*c1) + c3*x1*exp(c0*c1) + (c0*exp(c1*(c4 + x1)) - c0 - c3*c4 - c3*x1 - x1*exp(c1*(c4 + x1)) + x1)*exp(c1*x1))",
+   "new_fits_old": 8.368385221877249e-13,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c2*(c6 - exp(c1*(c0 - x1)))*(c7 - exp(c1*(c5 + x1)))*exp(c1*x1)/(c3*c4*c5*exp(c0*c1) + c3*c4*x1*exp(c0*c1) + (c0*exp(c1*(c5 + x1)) - c0 - c3*c4*c5 - c3*c4*x1 - x1*exp(c1*(c5 + x1)) + x1)*exp(c1*x1))",
+   "old_fits_new": 0.02764459445826961,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 5,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 61,
+   "new": "(c0*exp(c1*x1) + c2)/(c0*exp(c1*x1) + c3 + exp(c4*x1))",
+   "new_fits_old": 2.378827986655973e-15,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c2*c3*c6*(c5*exp(c4*x1) + c7)/(c1 + c2*c3*c5*c6*exp(c4*x1) + exp(c0*x1))",
+   "old_fits_new": 4.341858758915741e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 3,
+   "consts_old": 4,
+   "fits_status": "ok",
+   "models": 59,
+   "new": "c0*log(c1 + x1) + c2",
+   "new_fits_old": 4.722593907332912e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*log(c1*x1 + c2) + c3",
+   "old_fits_new": 3.575890321688748e-16,
+   "sources": [
+    "cellml",
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 2,
+   "consts_old": 3,
+   "fits_status": "ok",
+   "models": 59,
+   "new": "x1**c0/(c1 + x1**c0)",
+   "new_fits_old": 6.505719278899757e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*x1**c1/(c0*x1**c1 + c2)",
+   "old_fits_new": 3.889049641656474e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 10,
+   "consts_old": 13,
+   "fits_status": "ok",
+   "models": 55,
+   "new": "(c0 + c7*x1)*(c5 + exp(c6*x1))/((c0 + x1)*(c3 + exp(c4*x1)) + (c2*x1 + c8)*(c9*exp(c1*x1) + 1))",
+   "new_fits_old": 6.078296560345199e-07,
+   "new_redundant": false,
+   "new_redundant_eq": true,
+   "old": "(c0 + c4*x1)*(c2 + exp(c1 + c3*x1))/((c0 + c12*x1)*(c10 + exp(c1 + c11*x1)) + (c5 + c9*x1)*(c6*exp(c8*x1) + c7))",
+   "old_fits_new": 1.9186990715800927e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 13,
+   "consts_old": 16,
+   "fits_status": "ok",
+   "models": 53,
+   "new": "(c11 + c12*exp(c2*x1))*(c3 - exp(c4*x1))/((c0 - exp(c5*x1))*(c6 + x1) + (c10*x1 + c9)*(c7*exp(c8*x1) + 1)*exp(c1*x1))",
+   "new_fits_old": 0.0018109256939818725,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "c0*(c11 + c12*exp(c13*x1))*(c14 - exp(c15*x1))/((c1 - exp(c2*x1))*(c3 + c4*x1) + (c5 + c6*exp(c7*x1))*(c8 + c9*x1)*exp(c10*x1))",
+   "old_fits_new": 1.227673977052336e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 12,
+   "consts_old": 15,
+   "fits_status": "ok",
+   "models": 52,
+   "new": "(c10 + exp(c11*x1))*(c8 + exp(c2 + c9*x1))/((c0 + c6*x1)*(c4 + exp(c2 + c5*x1)) + (c3 + x1)*(c7 + exp(c1*x1)))",
+   "new_fits_old": 8.372122244594955e-07,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "c0*(c5 + exp(c6*x1 + c9))*(c7 + exp(c11 + c8*x1))/((c1 + c14*x1)*(c12 + exp(c13*x1 + c9)) + (c10 + c4*x1)*(c2 + exp(c11 + c3*x1)))",
+   "old_fits_new": 2.8144697756669733e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 52,
+   "new": "c2*(c5 - exp(c1*(c0 + x1)))*(c6 - exp(c1*(c4 - x1)))*exp(c1*x1)/(c0*exp(c1*c4) + x1*exp(c1*c4) - (c0 - c3*c4*exp(c1*(c0 + x1)) + c3*c4 + c3*x1*exp(c1*(c0 + x1)) - c3*x1 + x1)*exp(c1*x1))",
+   "new_fits_old": 1.9206767807097415e-14,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c2*(c6 - exp(c1*(c0 + x1)))*(c7 - exp(c1*(c5 - x1)))*exp(c1*x1)/(c0*exp(c1*c5) + x1*exp(c1*c5) - (c0 - c3*c4*c5*exp(c1*(c0 + x1)) + c3*c4*c5 + c3*c4*x1*exp(c1*(c0 + x1)) - c3*c4*x1 + x1)*exp(c1*x1))",
+   "old_fits_new": 7.497061987863126e-05,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 51,
+   "new": "(c0 + x1)*(c6 + exp(c1*(c2 - x1)))/(c3*(c2 - x1)*(c5 + exp(c1*(c0 + x1))) + (c0 + x1)*(c4 + exp(c1*(c2 - x1))))",
+   "new_fits_old": 0.00064418157359995,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*(c1 + x1)*(c7 + exp(c2*(c3 - x1)))/(c0*(c1 + x1)*(c5 + exp(c2*(c3 - x1))) + c4*(c3 - x1)*(c6 + exp(c2*(c1 + x1))))",
+   "old_fits_new": 0.0005455857101866346,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 6,
+   "consts_old": 7,
+   "fits_status": "ok",
+   "models": 51,
+   "new": "c2 - exp(c0/(c3 + exp(c4*x1)) + c1*exp(c5*x1))",
+   "new_fits_old": 6.840836359645356e-07,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c3 - exp(c0/(c1*exp(c5*x1) + c4) + c2*exp(c6*x1))",
+   "old_fits_new": 7.50583767874949e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 4,
+   "consts_old": 5,
+   "fits_status": "ok",
+   "models": 50,
+   "new": "c0/(c1 + (c2 + x1)**c3)",
+   "new_fits_old": 3.1996895058496974e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0/(c1 + (c2*x1 + c3)**c4)",
+   "old_fits_new": 6.859941421794061e-16,
+   "sources": [
+    "biomodels",
+    "biomodels_nc",
+    "jws",
+    "modeldb",
+    "ratelaws",
+    "sabiork"
+   ]
+  },
+  {
+   "consts_new": 9,
+   "consts_old": 11,
+   "fits_status": "ok",
+   "models": 50,
+   "new": "c0 - exp(((c1 + c3*x1)*(c4 + exp(c5*x1)) + (c6 + exp(c7*x1))*(c2*x1 + c8))/((c4 + exp(c5*x1))*(c6 + exp(c7*x1))))",
+   "new_fits_old": 1.0494275831433823e-07,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c1 - exp(c10*x1/(c0*exp(c5*x1) + c4) + c7/(c2 + c6*exp(c3*x1)) + c8/(c0*exp(c5*x1) + c4) + c9*x1/(c2 + c6*exp(c3*x1)))",
+   "old_fits_new": 9.520987246984114e-08,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 8,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 49,
+   "new": "(c1 + c3*exp(c0*x1))/(c4 + c5*exp(c7*x1) + c6*exp(c2*x1) + x1)",
+   "new_fits_old": 9.938183673521894e-09,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "(c1 + c2*exp(c0*x1))/(c3 + c4*exp(c7*x1) + c5*exp(c6*x1)*exp(c7*x1) + x1)",
+   "old_fits_new": 2.4011808278826155e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 7,
+   "consts_old": 8,
+   "fits_status": "ok",
+   "models": 49,
+   "new": "c3 - exp((c0*(c5 + exp(c6*x1))*exp(c4*x1) + c1 + c2*x1)/(c5 + exp(c6*x1)))",
+   "new_fits_old": 1.4822785095395795e-15,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c4 - exp(c0*exp(c5*x1) + c1/(c3*exp(c7*x1) + c6) + c2*x1/(c3*exp(c7*x1) + c6))",
+   "old_fits_new": 8.82733301663069e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 1,
+   "consts_old": 2,
+   "fits_status": "ok",
+   "models": 45,
+   "new": "x1**2/(c0 + x1**2)",
+   "new_fits_old": 2.7487182722721016e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*x1**2/(c0*x1**2 + c1)",
+   "old_fits_new": 1.5561012078908307e-16,
+   "sources": [
+    "cellml",
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 4,
+   "consts_old": 6,
+   "fits_status": "ok",
+   "models": 37,
+   "new": "(c0 + c1*x1)*(c2 + exp(c3*x1))",
+   "new_fits_old": 2.900945752095055e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*(c1*x1 + c5)*(c2*exp(c3*x1) + c4)",
+   "old_fits_new": 2.0433553241551857e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 8,
+   "consts_old": 10,
+   "fits_status": "ok",
+   "models": 37,
+   "new": "c4*(c6 - exp(c1*(c0 - x1)))*(c7 - exp(c1*(c5 + x1)))/((c5 + x1)*(c2*exp(c1*(c0 - x1)) + c3 - exp(c1*(c5 + x1))))",
+   "new_fits_old": 1.0803917206742202e-15,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "c5*(c8 - exp(c1*(c0 - x1)))*(c9 - exp(c1*(c2 + x1)))/((c2 + x1)*(c3*(c6 - exp(c1*(c2 + x1))) + c4*(c7 - exp(c1*(c0 - x1)))))",
+   "old_fits_new": 1.5826807403576874e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 13,
+   "consts_old": 15,
+   "fits_status": "ok",
+   "models": 36,
+   "new": "(c12 + c2*exp(c3*x1))*(c4 + exp(c5*x1))/((c0 + exp(c1*x1))*(c6 + x1) + (c10*x1 + c9)*(c7*exp(c8*x1) + 1)*exp(c11*x1))",
+   "new_fits_old": 2.2007836790893727e-07,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "(c4 + c5*exp(c6*x1))*(c7 + exp(c8*x1))/((c0 + exp(c1*x1))*(c10*x1 + c9) + (c11 + c12*exp(c13*x1))*(c14 + c2*x1)*exp(c3*x1))",
+   "old_fits_new": 7.368357156365343e-06,
+   "sources": [
+    "cellml",
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 6,
+   "consts_old": 7,
+   "fits_status": "ok",
+   "models": 33,
+   "new": "exp((c4 + x1)*(c2/(c5 + exp(c1*(c0 + x1))) + c3))",
+   "new_fits_old": 0.0001836211265377927,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "exp(c5*(c4 + x1)*(c2/(c6 + exp(c1*(c0 + x1))) + c3))",
+   "old_fits_new": 4.541063528315127e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 4,
+   "consts_old": 5,
+   "fits_status": "ok",
+   "models": 32,
+   "new": "exp(c2*c3 + c2*x1)/(c0*exp(c1*x1) + exp(c2*c3 + c2*x1))",
+   "new_fits_old": 5.1027841629855645e-15,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "c0*c1*exp(c2*c3 + c2*x1)/(c0*c1*exp(c2*c3)*exp(c2*x1) + exp(c4*x1))",
+   "old_fits_new": 8.931574352831899e-15,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 8,
+   "consts_old": 9,
+   "fits_status": "ok",
+   "models": 30,
+   "new": "c2*(c1 + exp(c7*x1))**2/(c3 + c4*exp(c0*x1) + c5*x1*exp(c6*x1) + x1)",
+   "new_fits_old": 1.5064009383983142e-06,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c5*(c0 + c7*exp(c8*x1))**2/(c2 + c3*exp(c1*x1) + c4*x1*exp(c6*x1) + x1)",
+   "old_fits_new": 1.8066809909801205e-06,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 3,
+   "consts_old": 5,
+   "fits_status": "ok",
+   "models": 28,
+   "new": "x1*(c0 + c1*x1)/(c2 + (c0 + c1*x1)**2)",
+   "new_fits_old": 5.150527274402477e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*x1*(c2*x1 + c3*x1 + c4)/(c1 + (c2*x1 + c3*x1 + c4)**2)",
+   "old_fits_new": 5.533121121174721e-16,
+   "sources": [
+    "biomodels",
+    "biomodels_nc",
+    "jws",
+    "sabiork"
+   ]
+  },
+  {
+   "consts_new": 4,
+   "consts_old": 5,
+   "fits_status": "ok",
+   "models": 28,
+   "new": "c0/(c1 + (1/(c2 + x1))**c3)",
+   "new_fits_old": 5.194667024894387e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0/(c1 + (1/(c2*x1 + c3))**c4)",
+   "old_fits_new": 9.111492464968067e-16,
+   "sources": [
+    "biomodels",
+    "biomodels_nc",
+    "jws"
+   ]
+  },
+  {
+   "consts_new": 2,
+   "consts_old": 5,
+   "fits_status": "ok",
+   "models": 27,
+   "new": "exp(c0)/(exp(c0) + exp(c1*x1))",
+   "new_fits_old": 1.8271004370718537e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c0*c1*exp(c2*c3 - c2*x1)/(c0*c1*exp(c2*c3)*exp(-c2*x1) + exp(c4*x1))",
+   "old_fits_new": 6.019710745390238e-16,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 11,
+   "consts_old": 15,
+   "fits_status": "ok",
+   "models": 25,
+   "new": "(c0 + exp(c9*x1))*(c10 + c2*x1)/((c4 + c5*x1)*(c1*exp(c3*x1) + 1) + (c6 + exp(c7*x1))*(c8 + x1))",
+   "new_fits_old": 1.0917135655336907e-06,
+   "new_redundant": true,
+   "new_redundant_eq": true,
+   "old": "(c1 + c6*exp(c7*x1))*(c8 + c9*x1)/((c0 + c4*exp(c10*x1))*(c11 + c12*x1) + (c13 + c5*exp(c14*x1))*(c2 + c3*x1))",
+   "old_fits_new": 5.429861121169898e-07,
+   "sources": [
+    "modeldb"
+   ]
+  },
+  {
+   "consts_new": 5,
+   "consts_old": 9,
+   "fits_status": "ok",
+   "models": 25,
+   "new": "(c0*exp(c1*x1) + c2)/(c0*exp(c1*x1) + c3 + exp(c4*x1))",
+   "new_fits_old": 7.9224799942620365e-16,
+   "new_redundant": false,
+   "new_redundant_eq": false,
+   "old": "c2*(c4*exp(c3*x1) + c8)/(c2*(c4*exp(c3*x1) + c6) + c5*(c1*exp(c0*x1) + c7))",
+   "old_fits_new": 4.536979572736011e-16,
+   "sources": [
+    "modeldb"
+   ]
+  }
+ ],
+ "limits": {
+  "cpu_limit": 60.0,
+  "fit_cpu_limit": 120.0,
+  "fit_top": 400,
+  "wall_factor": 4.0
+ },
+ "missing": [],
+ "n_keys": 3056,
+ "per_source": {
+  "allodb": {
+   "appeared": 0,
+   "changed_by_reduce": 1,
+   "gone": 1,
+   "mapped_forms": 22,
+   "mapped_in_new": 22,
+   "merged_groups": 1,
+   "merged_old_keys": 2,
+   "models": 54,
+   "models_changed": 8,
+   "new_forms": 22,
+   "old_forms": 23,
+   "pairs_new": 80,
+   "pairs_old": 80,
+   "red_eq_new": 0,
+   "red_eq_old": 1,
+   "red_report_new": 0,
+   "red_report_old": 1
+  },
+  "biocat": {
+   "appeared": 3,
+   "changed_by_reduce": 3,
+   "gone": 3,
+   "mapped_forms": 30,
+   "mapped_in_new": 30,
+   "merged_groups": 0,
+   "merged_old_keys": 0,
+   "models": 54,
+   "models_changed": 3,
+   "new_forms": 30,
+   "old_forms": 30,
+   "pairs_new": 54,
+   "pairs_old": 54,
+   "red_eq_new": 0,
+   "red_eq_old": 3,
+   "red_report_new": 0,
+   "red_report_old": 3
+  },
+  "biomodels": {
+   "appeared": 95,
+   "changed_by_reduce": 111,
+   "gone": 127,
+   "mapped_forms": 311,
+   "mapped_in_new": 283,
+   "merged_groups": 17,
+   "merged_old_keys": 47,
+   "models": 1075,
+   "models_changed": 93,
+   "new_forms": 309,
+   "old_forms": 341,
+   "pairs_new": 3492,
+   "pairs_old": 3526,
+   "red_eq_new": 36,
+   "red_eq_old": 129,
+   "red_report_new": 36,
+   "red_report_old": 129
+  },
+  "biomodels_nc": {
+   "appeared": 62,
+   "changed_by_reduce": 61,
+   "gone": 67,
+   "mapped_forms": 217,
+   "mapped_in_new": 200,
+   "merged_groups": 6,
+   "merged_old_keys": 12,
+   "models": 531,
+   "models_changed": 72,
+   "new_forms": 218,
+   "old_forms": 223,
+   "pairs_new": 2423,
+   "pairs_old": 2480,
+   "red_eq_new": 22,
+   "red_eq_old": 69,
+   "red_report_new": 22,
+   "red_report_old": 69
+  },
+  "cellml": {
+   "appeared": 82,
+   "changed_by_reduce": 108,
+   "gone": 117,
+   "mapped_forms": 458,
+   "mapped_in_new": 443,
+   "merged_groups": 24,
+   "merged_old_keys": 59,
+   "models": 347,
+   "models_changed": 124,
+   "new_forms": 458,
+   "old_forms": 493,
+   "pairs_new": 4493,
+   "pairs_old": 4571,
+   "red_eq_new": 32,
+   "red_eq_old": 116,
+   "red_report_new": 35,
+   "red_report_old": 118
+  },
+  "curvelib": {
+   "appeared": 3,
+   "changed_by_reduce": 2,
+   "gone": 3,
+   "mapped_forms": 30,
+   "mapped_in_new": 29,
+   "merged_groups": 0,
+   "merged_old_keys": 0,
+   "models": 38,
+   "models_changed": 4,
+   "new_forms": 30,
+   "old_forms": 30,
+   "pairs_new": 38,
+   "pairs_old": 38,
+   "red_eq_new": 0,
+   "red_eq_old": 2,
+   "red_report_new": 0,
+   "red_report_old": 2
+  },
+  "ecocat2": {
+   "appeared": 16,
+   "changed_by_reduce": 17,
+   "gone": 17,
+   "mapped_forms": 68,
+   "mapped_in_new": 64,
+   "merged_groups": 1,
+   "merged_old_keys": 2,
+   "models": 75,
+   "models_changed": 13,
+   "new_forms": 68,
+   "old_forms": 69,
+   "pairs_new": 89,
+   "pairs_old": 89,
+   "red_eq_new": 0,
+   "red_eq_old": 11,
+   "red_report_new": 0,
+   "red_report_old": 11
+  },
+  "ecocurves": {
+   "appeared": 14,
+   "changed_by_reduce": 14,
+   "gone": 14,
+   "mapped_forms": 66,
+   "mapped_in_new": 65,
+   "merged_groups": 1,
+   "merged_old_keys": 2,
+   "models": 83,
+   "models_changed": 12,
+   "new_forms": 67,
+   "old_forms": 67,
+   "pairs_new": 99,
+   "pairs_old": 99,
+   "red_eq_new": 2,
+   "red_eq_old": 15,
+   "red_report_new": 2,
+   "red_report_old": 15
+  },
+  "jws": {
+   "appeared": 83,
+   "changed_by_reduce": 87,
+   "gone": 110,
+   "mapped_forms": 232,
+   "mapped_in_new": 194,
+   "merged_groups": 15,
+   "merged_old_keys": 38,
+   "models": 673,
+   "models_changed": 138,
+   "new_forms": 228,
+   "old_forms": 255,
+   "pairs_new": 2930,
+   "pairs_old": 3004,
+   "red_eq_new": 42,
+   "red_eq_old": 120,
+   "red_report_new": 43,
+   "red_report_old": 120
+  },
+  "modeldb": {
+   "appeared": 571,
+   "changed_by_reduce": 609,
+   "gone": 655,
+   "mapped_forms": 1169,
+   "mapped_in_new": 1052,
+   "merged_groups": 60,
+   "merged_old_keys": 147,
+   "models": 778,
+   "models_changed": 616,
+   "new_forms": 1172,
+   "old_forms": 1256,
+   "pairs_new": 19732,
+   "pairs_old": 19848,
+   "red_eq_new": 309,
+   "red_eq_old": 656,
+   "red_report_new": 321,
+   "red_report_old": 668
+  },
+  "nlmixr2lib": {
+   "appeared": 8,
+   "changed_by_reduce": 8,
+   "gone": 11,
+   "mapped_forms": 39,
+   "mapped_in_new": 36,
+   "merged_groups": 2,
+   "merged_old_keys": 4,
+   "models": 56,
+   "models_changed": 4,
+   "new_forms": 38,
+   "old_forms": 41,
+   "pairs_new": 222,
+   "pairs_old": 225,
+   "red_eq_new": 2,
+   "red_eq_old": 9,
+   "red_report_new": 1,
+   "red_report_old": 9
+  },
+  "ratelaws": {
+   "appeared": 2,
+   "changed_by_reduce": 8,
+   "gone": 8,
+   "mapped_forms": 25,
+   "mapped_in_new": 25,
+   "merged_groups": 2,
+   "merged_old_keys": 8,
+   "models": 194,
+   "models_changed": 16,
+   "new_forms": 25,
+   "old_forms": 31,
+   "pairs_new": 338,
+   "pairs_old": 344,
+   "red_eq_new": 4,
+   "red_eq_old": 12,
+   "red_report_new": 4,
+   "red_report_old": 12
+  },
+  "rnls": {
+   "appeared": 4,
+   "changed_by_reduce": 4,
+   "gone": 5,
+   "mapped_forms": 69,
+   "mapped_in_new": 68,
+   "merged_groups": 1,
+   "merged_old_keys": 2,
+   "models": 21,
+   "models_changed": 3,
+   "new_forms": 69,
+   "old_forms": 70,
+   "pairs_new": 110,
+   "pairs_old": 110,
+   "red_eq_new": 3,
+   "red_eq_old": 5,
+   "red_report_new": 4,
+   "red_report_old": 6
+  },
+  "sabiork": {
+   "appeared": 44,
+   "changed_by_reduce": 44,
+   "gone": 54,
+   "mapped_forms": 165,
+   "mapped_in_new": 153,
+   "merged_groups": 7,
+   "merged_old_keys": 17,
+   "models": 5057,
+   "models_changed": 44,
+   "new_forms": 165,
+   "old_forms": 175,
+   "pairs_new": 7972,
+   "pairs_old": 7976,
+   "red_eq_new": 16,
+   "red_eq_old": 55,
+   "red_report_new": 14,
+   "red_report_old": 55
+  },
+  "thermal": {
+   "appeared": 12,
+   "changed_by_reduce": 11,
+   "gone": 13,
+   "mapped_forms": 68,
+   "mapped_in_new": 62,
+   "merged_groups": 1,
+   "merged_old_keys": 2,
+   "models": 62,
+   "models_changed": 15,
+   "new_forms": 68,
+   "old_forms": 69,
+   "pairs_new": 82,
+   "pairs_old": 82,
+   "red_eq_new": 12,
+   "red_eq_old": 18,
+   "red_report_new": 12,
+   "red_report_old": 18
+  }
+ },
+ "status": {
+  "final_red": {
+   "ok": 944
+  },
+  "fits": {
+   "ok": 143
+  },
+  "red": {
+   "ok": 3056
+  },
+  "reduce": {
+   "ok": 2197,
+   "timeout": 33
+  }
+ },
+ "timeouts": {
+  "reduce": [
+   {
+    "key": "(c0 - 1/(c1 + c4*exp(c5*x1)))*(c6*exp(c7*x1) + (c10 + c2*x1)*exp(c3*x1)/(c8 + exp(c9*x1)))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c4 + c5*exp(c6*x1))*(c0*(c7 + exp(c8*x1)) + exp(c9*x1))/((c1 + exp(c10*x1))*(c11 + c12*exp(c13*x1) + c2*exp(c3*x1)))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c4*(c0*c6*x1*(c0*x1 + c1*x1**2 + c14 + c7*x1**3) + c0*x1**2 + c1*c6*x1**2*(c0*x1 + c1*x1**2 + c15 + c7*x1**3) + c1*x1**3 + c6*c7*x1**3*(c0*x1 + c1*x1**2 + c16 + c7*x1**3) + c6*(c0*x1 + c1*x1**2 + c13 + c7*x1**3) + c7*x1**4 + x1) + c5*x1*(c6*(c0*x1 + c1*x1**2 + c2 + c7*x1**3) + x1))*(c0*x1 + c1*x1**2 + c3 + c7*x1**3)/((c6*(c0*x1 + c1*x1**2 + c7*x1**3 + c8) + x1)*(c0*c6*x1*(c0*x1 + c1*x1**2 + c10 + c7*x1**3) + c0*x1**2 + c1*c6*x1**2*(c0*x1 + c1*x1**2 + c11 + c7*x1**3) + c1*x1**3 + c6*c7*x1**3*(c0*x1 + c1*x1**2 + c12 + c7*x1**3) + c6*(c0*x1 + c1*x1**2 + c7*x1**3 + c9) + c7*x1**4 + x1))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c5*x1 + c6*x1**2 + c8)/(c0**2*c9*x1**2 + c0*c1*c10*x1**2 + c0*c1*c7*c9*x1**2 + c0*c10*c2*x1 + c0*c11*c9*x1 + c0*c3*c9*x1 + c0*c4*c7*c9*x1 + c1**2*c10*c7*x1**2 + c1*c10*c2*c7*x1 + c1*c10*c3*x1 + c1*c10*c4*c7*x1 + c1*c11*c7*c9*x1 + c10*c2*c3 + c10*c2*c4*c7 + c11*c3*c9 + c11*c4*c7*c9)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c9*x1*(c7*(c0*x1 + c1*x1 + c2) + c8*x1*(c3*x1 + c4*x1 + c5))/(c6*(c3*x1 + c4*x1 + c5)**2 + (c0*x1 + c1*x1 + c2)**2)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c9*(c10 + c5*x1)**2*(c0*x1 + c1*x1 + c4)/(c8*(c2 + c6*x1)**2*(c3 + c7*x1)**2 + (c11 + c5*x1)**2*(c0*x1 + c1*x1 + c4)**2)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c6*(c4*(c10 + c9*x1 + (c8*x1**2 + (c0*x1 + c7)**2)**c15) + x1)/((c2*(c11*(c10 + c9*x1 + (c8*x1**2 + (c0*x1 + c7)**2)**c13) + c12)**c1 + c3)*(c4*(c10 + c9*x1 + (c8*x1**2 + (c0*x1 + c7)**2)**c14) + c5 + x1))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c10*(c11*(c0*x1 + c3 + x1 + (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c8) + c9*(c2 - (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c7))/(c0*c12*c4*x1 + c12*c3*c4 + c12*c4*x1 + c12*c4*(c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c6 + c12 + c2 - (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c5)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c10*(c11*(c2 - (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c8) + c9*(c0*x1 + c3 + x1 + (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c7))/(c0*c12*c4*x1 + c12*c3*c4 + c12*c4*x1 + c12*c4*(c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c6 + c12 + c2 - (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c5)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c5 + c6*exp(c7*x1))*(c8 + c9*x1)*exp(c10*x1)/((c0 + c1*exp(c11*x1))*(c12 + c13*exp(c14*x1) + (c2 + c3*x1)*exp(c4*x1)))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c3 + c5*(c4 + exp(c9*(c8 + x1))))*(exp(c1*(c0 + x1)) + exp(c7*(c6 - x1)))/((c10 + exp(c9*(c8 + x1)))*(c11 + c12*exp(c1*(c0 + x1)) + c2*exp(c7*(c6 - x1))))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c2 + c4*x1 + c5*x1**2)/(c0**2*c1*c6*c7*x1**2 + c0*c1*c6*c7*c9*x1 + c0*c1*c6*c7*x1 + c0*c1*c6*x1 + c0*c1*x1**2 + c0*c3*c6*c7*x1**2 + c0*c6*c7*c8*x1 + c1*c6*c7*c9 + c1*c6*c9 + c1*c9*x1 + c3*c6*c7*x1 + c3*c6*x1 + c3*x1**2 + c6*c7*c8 + c6*c8 + c8*x1)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c10*x1**c1*(c0*c13*x1**c1 + c7)*(c12*c13*x1**c1 + c8)/(c0*c11*x1**c1*(c0*c13*x1**c1 + c5)*(c12*c13*x1**c1 + c6) + (c3 + c9*x1**c1)*(c0*x1**c1 + c11)*(c12*c13*x1**c1 + c4) + (c12*x1**c1 + c14)*(c0*c13*x1**c1 + c2))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c11 + c12*exp(c0 + c13*x1))*(c14 + c15*x1)/((c3 + c4*exp(c5*x1))*(c1*(c7 + c8*exp(c0 + c9*x1))*exp(c10*x1) + c2 + c6*x1))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c10*x1*(c11 + c6*x1)**2*(c0*x1 + c1*x1 + c5)/(c9*(c3 + c7*x1)**2*(c4*x1 + c8)**2 + (c2 + c6*x1)**2*(c0*x1 + c1*x1 + c5)**2)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c6*(c1*x1 + c10)*(c3*(c0*x1 + c15)*(c13 + c2*x1 + c3*(c0*x1 + c14))**3 + c5*(c4 + (c11 + c2*x1 + c3*(c0*x1 + c12))**4))/((c4 + (c2*x1 + c3*(c0*x1 + c9) + c8)**4)*(c0*x1 + c7))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c0*(c1**2 + c7*x1 + x1**2)*(c8*x1 + c9**2 + x1**2)/(c1**2 + c10*(c1**2 + c5*x1 + x1**2)*(c6*x1 + c9**2 + x1**2) + c2*(c3*x1 + c9**2 + x1**2) + c4*x1 + x1**2)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c9*(c1/(c0*x1 + c11) + c4)**c5/((c0*x1 + c10)*(c7*(c1/(c0*x1 + c2) + c4)**c6 + c8*(c7 + (c1/(c0*x1 + c3) + c4)**c6)))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c9*x1*(c10 + c5*x1)**2*(c0*x1 + c1*x1 + c4)/(c8*(c2 + c6*x1)**2*(c3 + c7*x1)**2 + (c11 + c5*x1)**2*(c0*x1 + c1*x1 + c4)**2)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c11*(c10 + x1)*(c12 + c6*x1)**2*(c0*x1 + c1*x1 + c5)/(c9*(c3 + c7*x1)**2*(c4 + c8*x1)**2 + (c2 + c6*x1)**2*(c0*x1 + c1*x1 + c5)**2)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c10*(c4/(c1*exp(c0*x1) + c11) + c5)*(c7*x1/(c2 + exp(c6*x1)) + c9*x1/(c3 + exp(c8*x1)))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c14*(c7 + exp(c1*(c0 + x1)))*(c8 + exp(c11*(c10 + x1))) + c9*(c5 + exp(c13*(c12 + x1)))*(c6 + exp(c1*(c0 + x1)) + exp(c11*(c10 + x1))))/((c2 + exp(c1*(c0 + x1)))*(c3 + exp(c11*(c10 + x1)))*(c4 + exp(c13*(c12 + x1))))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c9*x1*(c10 + c5*x1)**2*(c0*x1 + c1*x1 + c4)/(c8*(c2 + c6*x1)**2*(c3 + c7*x1)**2 + (c11 + c5*x1)**2*(c0*x1 + c1*x1 + c12)**2)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c0*exp(c5*x1)/(c14 + c2*exp(c6*x1))**2 + c1*exp(c7*x1)/(c3 + c4*exp(c8*x1))**2 + c13*exp(c9*x1)/(c10 + c12*exp(c11*x1))**2",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c4 + c5*x1**c0)*(c3 + c6*c7*x1*x1**c0 + c6*x1 + c7*x1**c0)/(c1*c10*x1**c0*(c2 + c6*c7*x1*x1**c0 + c6*x1 + c7*x1**c0) + c1*c8*c9*x1*x1**c0 + c1*c9*x1**c0 + c10*(c11 + c6*c7*x1*x1**c0 + c6*x1 + c7*x1**c0) + c8*c9*x1 + c9)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c11*x1**2 + c6*x1 + c8)/(c0**2*c5*c7*x1**2 + c0*c1*c4*c7*x1**2 + c0*c1*c5*x1**2 + c0*c10*c5*c7*x1 + c0*c2*c4*c7*x1**2 + c0*c2*c5*x1**2 + c0*c3*c4*c7*x1 + c0*c3*c5*x1 + c0*c5*c7*c9*x1 + c1**2*c4*x1**2 + c1*c10*c4*c7*x1 + 2*c1*c2*c4*x1**2 + 2*c1*c3*c4*x1 + c1*c5*c9*x1 + c10*c2*c4*c7*x1 + c10*c3*c4*c7 + c10*c5*c7*c9 + c2**2*c4*x1**2 + 2*c2*c3*c4*x1 + c2*c5*c9*x1 + c3**2*c4 + c3*c5*c9)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c1*c2*(c14 - x1)*(c10*exp(c13*x1) + c12)/(c1*c2*x1 + c5*exp(c3*x1) + c6*x1*exp(c4*x1) + c7*exp(c0*x1) + c8*x1*exp(c11*x1) + c9 - x1)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c0*(c1*x1 + c6)**2 + c12*(c13*x1 + c7)**2)*(c1**2*x1**2 + c10*x1 + c11)/((c1*x1 + c3)**2*(c13**2*x1**2 + c2*(c1**2*x1**2 + c5 + c8*x1) + c4 + c9*x1))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "(c8 + exp(c13*(c12 + x1)))*(c10*(c0 + x1) + c11*(c9 + exp(c1*(c0 + x1))))/((c4 + exp(c1*(c0 + x1)))*(c2*(c12 + x1) + c3*(c5 + exp(c13*(c12 + x1)))) + (c6 + exp(c13*(c12 + x1)))*(c10*(c0 + x1) + c11*(c7 + exp(c1*(c0 + x1)))))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c10*(c11*(c0*x1 + c2 + x1 + (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c8) + c9*(c3 - (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c7))/(c0*x1 + c12*c3*c4 - c12*c4*(c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c6 + c12 + c2 + x1 + (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c5)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c36*(-x1 + (c7*x1**2 + c8*x1)**c9)*(c11*(-x1 + (c21*x1**2 + c22*x1)**c23)*(c18*(-x1 + (c29*x1**2 + c3*x1)**c30) + c32*(-x1 + (c24*x1**2 + c27*x1)**c28) + c33) + c35*(c0*(c13*(c14*x1 + c2*x1**2)**c15 + c16*x1) + c1*(-x1 + (c17*x1**2 + c20*x1)**c10) + c31))/(c34*(c18*(-x1 + (c12*x1**2 + c6*x1)**c26) + c32*(-x1 + (c42*x1**2 + c43*x1)**c5) + c33)**2 + (c0*(c37*(c25*x1 + c38*x1**2)**c39 + c4*x1) + c1*(-x1 + (c19*x1 + c40*x1**2)**c41) + c31)**2)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c9*(c6*(c4*x1 + c5)/(c0*x1 + c1*x1 + c2*x1 + c3) + c8*(c4*x1 + c5)/(c0*x1 + c1*x1 + c2*x1 + c7))",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   },
+   {
+    "key": "c10*(c11*(c3 - (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c8) + c9*(c0*x1 + c2 + x1 + (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c7))/(c0*x1 + c12*c3*c4 - c12*c4*(c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c6 + c12 + c2 + x1 + (c0*x1**2 + c1*x1 + c13*x1 + c14 + x1**2)**c5)",
+    "new": false,
+    "old": true,
+    "status": "timeout"
+   }
+  ]
+ },
+ "totals": {
+  "all sources": {
+   "forms_new": 2020,
+   "forms_old": 2230,
+   "red_eq_new": 433,
+   "red_eq_old": 1045,
+   "red_report_new": 447,
+   "red_report_old": 1060
+  },
+  "all training sources": {
+   "forms_new": 1982,
+   "forms_old": 2185,
+   "red_eq_new": 432,
+   "red_eq_old": 1035,
+   "red_report_new": 445,
+   "red_report_old": 1049
+  },
+  "hold-out sources": {
+   "forms_new": 129,
+   "forms_old": 138,
+   "red_eq_new": 7,
+   "red_eq_old": 27,
+   "red_report_new": 8,
+   "red_report_old": 28
+  }
+ }
+}
