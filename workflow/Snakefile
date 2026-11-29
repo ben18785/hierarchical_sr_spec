@@ -1431,3 +1431,6 @@ include: "rules/learncurve.smk"
 include: "rules/mechprior.smk"
 
 include: "rules/equivtrees.smk"
+
+# subfield-conditioned prior (config subfield)
+include: "rules/subfield.smk"

@@ -1,0 +1,126 @@
+# Subfield-conditioned prior (hsr.subfield; workflow/rules/subfield.smk; config
+# subfield). Each of the <jobs> matrix jobs (config subfield.jobs) runs its
+# share of the score targets results/subfield/scores/<fit>/<prior>.npz
+# (assigned by estimated cost: hsr.subfield.plan_jobs) through Snakemake (rule
+# subfield_score; pinned conda env workflow/envs/fnprior.yaml) on the committed
+# design results/subfield/design.json.xz and the committed extracts
+# results/propprior/inputs, and uploads them as the artifact
+# subfield-scores-<job>. A final job builds the report (rule subfield_report)
+# from all shards and uploads it as subfield-report. Nothing here fetches data.
+#
+# workflow_dispatch needs the file on the default branch; until it is merged
+# there, a run is started by pushing a change to .github/subfield-trigger on a
+# branch (free text, e.g. the reason for the run; a last line containing
+# [only=3 7 12] runs only those job indices).
+name: subfield
+on:
+  push:
+    paths:
+      - ".github/subfield-trigger"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "optional space-separated job indices to run (default: all)"
+        default: ""
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.mk.outputs.jobs }}
+      njobs: ${{ steps.mk.outputs.njobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - id: mk
+        env:
+          ONLY_IN: ${{ inputs.only }}
+        run: |
+          ONLY="$ONLY_IN"
+          if [ -z "$ONLY" ]; then
+            ONLY=$(tail -n 1 .github/subfield-trigger | sed -n 's/.*\[only=\([0-9 ]*\)\].*/\1/p')
+          fi
+          NJOBS=$(python3 -c "import yaml; print(yaml.safe_load(open('config/config.yaml'))['subfield']['jobs'])")
+          echo "njobs=$NJOBS" >> "$GITHUB_OUTPUT"
+          if [ -n "$ONLY" ]; then
+            echo "jobs=[$(echo $ONLY | tr ' ' ',')]" >> "$GITHUB_OUTPUT"
+          else
+            echo "jobs=[$(seq -s, 0 $((NJOBS - 1)))]" >> "$GITHUB_OUTPUT"
+          fi
+          echo "$NJOBS jobs; only: ${ONLY:-all}"
+
+  score:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "numpy==2.5.5" "pyyaml"
+      - name: score shards
+        run: |
+          TARGETS=$(python workflow/scripts/subfield_steps.py targets results/subfield/design.json.xz \
+            config/config.yaml ${{ matrix.job }} ${{ needs.plan.outputs.njobs }})
+          echo "job ${{ matrix.job }}: $(echo $TARGETS | wc -w) targets"
+          # 4 cores; memory-hungry adaptor fits are limited by the mem_mb resource (config subfield.mem_mb)
+          snakemake --use-conda --cores 4 --resources mem_mb=14000 --keep-going --rerun-triggers=mtime \
+            $TARGETS --allowed-rules subfield_score
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: subfield-scores-${{ matrix.job }}
+          path: results/subfield/scores/
+          if-no-files-found: warn
+
+  report:
+    needs: score
+    if: always()
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "numpy==2.5.5"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: subfield-scores-*
+          path: results/subfield/scores
+          merge-multiple: true
+      - name: report
+        run: |
+          echo "${{ github.run_id }}" > results/subfield/RUN_ID
+          ls results/subfield/scores | wc -l
+          snakemake --use-conda --cores 2 --rerun-triggers=mtime subfield \
+            --allowed-rules subfield_report subfield
+          cat results/grammar/subfield.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: subfield-report
+          path: |
+            results/subfield/RUN_ID
+            results/grammar/subfield.md
+            results/grammar/subfield.json

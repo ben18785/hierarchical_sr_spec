@@ -44,7 +44,7 @@ it is on hold until the paper-1 prior is chosen.
   - The holdouts worktree (`.claude/worktrees/agent-a44c7f87e610b2445`) holds the rnls, ratelaws and ecocat2
     raw caches. Don't delete it until those caches are copied somewhere durable.
 
-- **Merging an experiment branch into `themes` re-fires its Actions workflow**, because the merge changes the
+- **Merging an experiment branch re-fires its Actions workflow on both `paper1` and `themes` pushes**, because the merge changes the
   `.github/<name>-trigger` file. Cancel the duplicate run straight after pushing (`gh run list --branch themes`,
   then `gh run cancel <id>`); `learncurve` alone is about 137 CPU hours.
 
@@ -164,6 +164,29 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
     - Conditioning on canonical trees (ii) gets most of that on the hold-outs, cheaply.
     - Local constraints (iii) do not help.
     - Rankings are unchanged.
+
+- **Subfield-conditioned prior** (`subfield.md/json`, branch `subfield`, merged; Actions run 46246486791):
+  P(T | f) = w P_f + (1−w) P_pooled, where f is one of five subfields: biochemistry, systems, pharmacology,
+  ecology, thermal. Labels and justifications are in config `subfield.labels`. w is chosen by LOSO and is about
+  0.42–0.49.
+  - **It helps.** Gains in nats per pair:
+
+    | test | all | novel |
+    |---|---|---|
+    | honest LOSO | +0.28 to +0.41 | +0.44 to +0.94 |
+    | hold-out sources | +0.23 to +0.39 | up to +1.5 for `tree_ad3` |
+    | temporal 2015 (pairs pooled) | +0.48 to +0.77 | |
+
+  - **The gain comes from the label.** With wrong labels and w re-chosen, the LOSO gain falls to +0.02 to +0.10.
+    The shuffled-order replicate (seed 1) changes the LOSO gains by 0.02 or less. The P_pooled refits reproduce
+    the committed scores exactly.
+  - **The subfield-only prior (w = 1) is worse** by 1–2 nats, and per-subfield w_f is no better than a shared w.
+  - **Caveat on properness.** Some subfield-only `fnprior_kn` fits on tiny training sets have P(finite) of 0.994,
+    and their next-node probabilities miss summing to 1 by up to 0.04. `tree_ad3` P_f reaches P(finite) 0.998.
+    `hpy3_depth` and `hpy2` are proper to 1e-15 and show the same gain. fnprior's small-data properness needs a fix.
+  - **Small-data subfields:** in LOSO, leaving out sabiork, thermal or nlmixr2lib leaves P_f almost untrained.
+    The hold-out sources cover only biochemistry, ecology and pharmacology, and temporal is about 95% systems
+    (modeldb).
 
 ## Open work, in rough priority order
 

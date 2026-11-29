@@ -41,3 +41,5 @@ results/mechprior/corpora/shards/
 results/mechprior/fits/*/folds.json
 results/mechprior/fits/group_*.done
 results/equivtrees/
+# subfield (workflow/rules/subfield.smk): Actions score files
+results/subfield/scores/
