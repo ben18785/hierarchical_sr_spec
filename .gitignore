@@ -32,3 +32,5 @@ results/grammar/hpyv/calib_*.json
 results/propprior/samples/
 results/propprior/variants/
 results/propprior/phi_config.json
+results/learncurve/scores/
+results/learncurve/trees.json

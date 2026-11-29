@@ -1423,3 +1423,6 @@ rule paper1:
 
 
 include: "rules/propprior.smk"
+
+# learning curves of the tree priors (rules learncurve_*)
+include: "rules/learncurve.smk"
