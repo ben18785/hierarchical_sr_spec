@@ -5,7 +5,7 @@ Forms of random mechanisms (hsr.mechanisms; generators in its module docstring),
 | class | x1 | mechanisms | kept | dropped (by reason) | distinct forms | seen distinct | mechanisms with a seen form |
 |---|---|---|---|---|---|---|---|
 | enzyme | ligand concentration | 1000 | 1000 | none | 17 | 8 | 932 (93%) |
-| compartment | time | 1000 | 947 | oscillatory 45, too_many_consts 8 | 22 | 6 | 818 (86%) |
+| compartment | time | 1000 | 947 | oscillatory 45, too_many_consts 8 | 22 | 7 | 830 (88%) |
 | temperature | absolute temperature | 1000 | 283 | too_many_terms 413, zero_at_saturation 235, too_many_consts 69 | 8 | 2 | 82 (29%) |
 
 ## enzyme
@@ -46,7 +46,7 @@ seed 0, at most 8 constants.
 | `c0 + c1*exp(c2*x1) + c3*exp(c4*x1) + c5*exp(c6*x1)` | 33 | 3.5% | 7 | no |
 | `c0*x1 + c1*exp(c2*x1) + c3` | 28 | 3.0% | 4 | yes |
 | `c0*exp(c1*x1) + c2*exp(c3*x1) + c4*exp(c5*x1) + c6*exp(c7*x1)` | 13 | 1.4% | 8 | no |
-| `c0 + (c1*x1 + c2)*exp(c3*x1)` | 12 | 1.3% | 4 | no |
+| `c0 + (c1*x1 + c2)*exp(c3*x1)` | 12 | 1.3% | 4 | yes |
 | `c0*x1*exp(c1*x1)` | 11 | 1.2% | 2 | yes |
 | `c0*x1**2*exp(c1*x1)` | 10 | 1.1% | 2 | no |
 | `c0 + c1*x1 + c2*exp(c3*x1) + c4*exp(c5*x1)` | 6 | 0.6% | 6 | no |
