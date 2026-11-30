@@ -5,12 +5,11 @@
   "-c0*exp(c1*x1) + c0": 1,
   "-c0*exp(c1*x1) + c0*exp(c2*x1)": 1,
   "c0*(c1 + x1)/(c2 + x1)": 1,
+  "c0*(c1 + x1**c2)**c3 + c4": 2,
   "c0*(c1 - exp(c2*x1))**c3 + c4": 1,
   "c0*(c1 - x1)*(c2 - x1)**c3": 1,
-  "c0*(c1*x1**c2 + c5)**c3 + c4": 2,
   "c0*(c2*exp(-1/x1) + c3)/(c0 + x1**c1)": 1,
   "c0*(c2*x1 + c3)/(c0 + x1**c1) + c4": 1,
-  "c0*c1*x1 - c0*sqrt(c2*x1 + (c1*x1 + c3)**2) + c4": 1,
   "c0*exp((c1 + c2*(c3 - x1))*(c3 - x1)**2)": 1,
   "c0*exp(c1*exp(c2*x1))": 1,
   "c0*exp(c1*exp(c2*x1)) + c3": 1,
@@ -19,6 +18,7 @@
   "c0*exp(c1*x1) + c2*exp(c3*x1)": 1,
   "c0*exp(c1*x1**c2) + c3": 3,
   "c0*log(c1*exp(c2*x1) + c3)": 1,
+  "c0*x1 - c0*sqrt(c1*x1 + (c2 + x1)**2) + c3": 1,
   "c0*x1**c1*(c2 - x1)": 1,
   "c0*x1**c1/(c2 + x1**c3)": 1,
   "c0*x1*exp(c1*x1)": 1,
@@ -28,7 +28,7 @@
   "c0/(c1 + exp(c2*x1)) + c3": 3,
   "c0/(c1 + x1**c2)": 1,
   "c0/(c1 + x1**c2) + c3": 1,
-  "c1*exp(c0*x1)/(c2 + c3*exp(c5*x1) + exp(c4*x1))": 1,
+  "c1*exp(c2*x1)/(c0 + c3*exp(c5*x1) + exp(c4*x1))": 1,
   "x1/(c0 + x1)": 1
  },
  "per_model": {
@@ -54,7 +54,7 @@
    "c0/(c1 + x1**c2) + c3"
   ],
   "drc::LL.5": [
-   "c0*(c1*x1**c2 + c5)**c3 + c4"
+   "c0*(c1 + x1**c2)**c3 + c4"
   ],
   "drc::MM.3": [
    "(c0 + c1*x1)/(c2 + x1)"
@@ -96,13 +96,13 @@
    "c0/(c1 + x1**c2)"
   ],
   "nlraa::SSlogis5": [
-   "c0*(c1*x1**c2 + c5)**c3 + c4"
+   "c0*(c1 + x1**c2)**c3 + c4"
   ],
   "nlraa::SSmoh": [
    "c0*(c1 + x1)/(c2 + x1)"
   ],
   "nlraa::SSnrh": [
-   "c0*c1*x1 - c0*sqrt(c2*x1 + (c1*x1 + c3)**2) + c4"
+   "c0*x1 - c0*sqrt(c1*x1 + (c2 + x1)**2) + c3"
   ],
   "nlraa::SSprofd": [
    "c0*(c1 - exp(c2*x1))**c3 + c4"
@@ -114,7 +114,7 @@
    "c0*x1*exp(c1*x1)"
   ],
   "nlraa::SStemp3": [
-   "c1*exp(c0*x1)/(c2 + c3*exp(c5*x1) + exp(c4*x1))"
+   "c1*exp(c2*x1)/(c0 + c3*exp(c5*x1) + exp(c4*x1))"
   ],
   "stats::SSasymp": [
    "c0*exp(c1*x1) + c2"
@@ -212,7 +212,7 @@
   },
   "drc::LL.5": {
    "formula": "c + (d - c)/(1 + exp(b*(log(x) - log(e))))**f",
-   "key": "c0*(c1*x1**c2 + c5)**c3 + c4",
+   "key": "c0*(c1 + x1**c2)**c3 + c4",
    "max_rel_err": 3.614548658743672e-15,
    "n_points": 75,
    "note": "",
@@ -340,7 +340,7 @@
   },
   "nlraa::SSlogis5": {
    "formula": "asym2 + (asym1 - asym2)/(1 + exp(iscal*(log(x) - log(xmid))))**theta",
-   "key": "c0*(c1*x1**c2 + c5)**c3 + c4",
+   "key": "c0*(c1 + x1**c2)**c3 + c4",
    "max_rel_err": 4.574133156228836e-15,
    "n_points": 75,
    "note": "",
@@ -356,7 +356,7 @@
   },
   "nlraa::SSnrh": {
    "formula": "(1/(2*theta))*(phi*x + asym - sqrt((phi*x + asym)**2 - 4*theta*phi*asym*x)) - rd",
-   "key": "c0*c1*x1 - c0*sqrt(c2*x1 + (c1*x1 + c3)**2) + c4",
+   "key": "c0*x1 - c0*sqrt(c1*x1 + (c2 + x1)**2) + c3",
    "max_rel_err": 4.759956387654594e-15,
    "n_points": 33,
    "note": "",
@@ -388,7 +388,7 @@
   },
   "nlraa::SStemp3": {
    "formula": "2**((x - tm)/10)/((1 + exp(0.3*(tl - x)))*(1 + exp(0.3*(x - th))))",
-   "key": "c1*exp(c0*x1)/(c2 + c3*exp(c5*x1) + exp(c4*x1))",
+   "key": "c1*exp(c2*x1)/(c0 + c3*exp(c5*x1) + exp(c4*x1))",
    "max_rel_err": 5.273559366969494e-16,
    "n_points": 75,
    "note": "",

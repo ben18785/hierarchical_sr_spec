@@ -413,3 +413,24 @@ subfield:
   jobs: 24
   cost: {overhead: 30, fnprior_kn: 0.002, hpy2: 0.0016, hpy3_depth: 0.0037, tree_ad3: 0.0042}
   mem_mb: {fnprior_kn: 3500, hpy2: 3000, hpy3_depth: 4000, tree_ad3: 7000}
+
+# canonicalisation change report (rules canon_*; workflow/scripts/canon_changes.py). The per-key sympy
+# work runs in `shards` jobs on GitHub Actions (.github/workflows/canon_changes.yml); every step has a
+# CPU-time limit of cpu_limit s (fit_cpu_limit s for the numerical fit check, run for the fit_top most
+# used old forms) and is killed after wall_factor times its limit of wall-clock time.
+canon_changes:
+  baseline: "bea2b95"
+  shards: 24
+  cpu_limit: 60
+  fit_cpu_limit: 600
+  wall_factor: 4
+  fit_top: 100000
+
+# the canonicaliser change applied to the committed corpora as a key map (rules canon_map_*;
+# workflow/scripts/canon_map.py; .github/workflows/canon_map.yml): the corpora at source_rev are mapped
+# key by key (reduce_key under a CPU-time limit of cpu_limit s, killed after wall_factor times that limit)
+canon_map:
+  source_rev: "5717940"
+  shards: 24
+  cpu_limit: 600
+  wall_factor: 4

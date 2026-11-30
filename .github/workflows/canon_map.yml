@@ -1,0 +1,136 @@
+# Canonicaliser change applied to the committed corpora as a key map
+# (workflow/scripts/canon_map.py; rules canon_premap, canon_map_keys,
+# canon_map_shard, canon_map_apply; config canon_map). Each of the <shards>
+# matrix jobs (config canon_map.shards) maps one shard of the distinct corpus
+# keys, results/canon/map/shards/<i>of<n>.json, through Snakemake (pinned conda
+# env workflow/envs/hsr.yaml) on the corpora at config canon_map.source_rev
+# (git show, so the checkout has the full history), and uploads it as the
+# artifact canon-map-shard-<i>. A final job rewrites the corpora from the merged
+# map and uploads them with the map as canon-map-report. Nothing here fetches
+# data.
+#
+# workflow_dispatch needs the file on the default branch; until it is merged
+# there, a run is started by pushing a change to .github/canon-map-trigger on
+# a branch (its contents are free text; a last line containing [only=3 7 12]
+# runs only those shard indices).
+name: canon_map
+on:
+  push:
+    paths:
+      - ".github/canon-map-trigger"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "optional space-separated shard indices to run (default: all)"
+        default: ""
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.mk.outputs.shards }}
+      nshards: ${{ steps.mk.outputs.nshards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - id: mk
+        env:
+          ONLY_IN: ${{ inputs.only }}
+        run: |
+          ONLY="$ONLY_IN"
+          if [ -z "$ONLY" ]; then
+            ONLY=$(tail -n 1 .github/canon-map-trigger | sed -n 's/.*\[only=\([0-9 ]*\)\].*/\1/p')
+          fi
+          N=$(python3 -c "import yaml; print(yaml.safe_load(open('config/config.yaml'))['canon_map']['shards'])")
+          echo "nshards=$N" >> "$GITHUB_OUTPUT"
+          if [ -n "$ONLY" ]; then
+            echo "shards=[$(echo $ONLY | tr ' ' ',')]" >> "$GITHUB_OUTPUT"
+          else
+            echo "shards=[$(seq -s, 0 $((N - 1)))]" >> "$GITHUB_OUTPUT"
+          fi
+          echo "$N shards; only: ${ONLY:-all}"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: shard
+        run: |
+          T=results/canon/map/shards/${{ matrix.shard }}of${{ needs.plan.outputs.nshards }}.json
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime $T \
+            --allowed-rules canon_premap canon_map_keys canon_map_shard
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canon-map-shard-${{ matrix.shard }}
+          path: |
+            results/canon/map/shards/
+            results/canon/map/keys.json
+          if-no-files-found: warn
+
+  apply:
+    needs: [plan, shard]
+    if: always()
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: keys
+        run: |
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime results/canon/map/keys.json \
+            --allowed-rules canon_premap canon_map_keys
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: canon-map-shard-*
+          path: results/canon/map/downloaded
+          merge-multiple: true
+      - name: apply
+        run: |
+          echo "${{ github.run_id }}" > results/canon/map/RUN_ID
+          mkdir -p results/canon/map/shards
+          cp results/canon/map/downloaded/shards/* results/canon/map/shards/
+          cmp results/canon/map/keys.json results/canon/map/downloaded/keys.json
+          ls results/canon/map/shards/*.json | wc -l
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime canon_map_apply --allowed-rules canon_map_apply
+          git diff --stat hsr/data >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canon-map-report
+          path: |
+            results/canon/map/RUN_ID
+            results/grammar/canon_map.json
+            results/canon/map/out/

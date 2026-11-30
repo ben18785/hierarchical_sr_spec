@@ -43,3 +43,5 @@ results/mechprior/fits/group_*.done
 results/equivtrees/
 # subfield (workflow/rules/subfield.smk): Actions score files
 results/subfield/scores/
+
+results/canon/

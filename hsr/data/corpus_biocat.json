@@ -1,12 +1,12 @@
 {
 "freq": {
 "-c0*exp(c1*x1) + c0": 3,
+"-c0*exp(c1*x1) + c0 - c2*exp(c3*x1) + c2": 1,
 "-c0*exp(c1*x1) + c0*exp(c2*x1)": 1,
 "-c0*exp(c1*x1**c2) + c0": 1,
-"c0*(-c1*exp(c2*x1) + c1 - c3*exp(c4*x1) + c3)": 1,
+"c0*(c1 + exp(c2*x1))**3": 1,
+"c0*(c1 + exp(c2*x1))**c3": 1,
 "c0*(c1 - exp(c2*x1))**c3": 1,
-"c0*(c1*exp(c2*x1) + c3)**3": 1,
-"c0*(c1*exp(c2*x1) + c3)**c4": 1,
 "c0*exp(-c1*exp(c2*x1) + c1)": 1,
 "c0*exp(c1*exp(c2*x1))": 2,
 "c0*exp(c1*x1)": 3,
@@ -156,7 +156,7 @@
 "c0*exp(c1*x1) + c2*exp(c3*x1)"
 ],
 "pk2_iv_infusion": [
-"c0*(-c1*exp(c2*x1) + c1 - c3*exp(c4*x1) + c3)"
+"-c0*exp(c1*x1) + c0 - c2*exp(c3*x1) + c2"
 ],
 "pk2_oral": [
 "c1*exp(c0*x1) + c2*exp(c4*x1) + c3*exp(c5*x1)"
@@ -171,7 +171,7 @@
 "c0*x1**c1/(c2 + x1**c1)"
 ],
 "richards": [
-"c0*(c1*exp(c2*x1) + c3)**c4"
+"c0*(c1 + exp(c2*x1))**c3"
 ],
 "ricker_sr": [
 "c0*x1*exp(c1*x1)"
@@ -189,7 +189,7 @@
 "c0*exp(c1*x1) + c2"
 ],
 "von_bertalanffy_weight": [
-"c0*(c1*exp(c2*x1) + c3)**3"
+"c0*(c1 + exp(c2*x1))**3"
 ],
 "weibull_growth": [
 "-c0*exp(c1*x1**c2) + c0"
@@ -701,7 +701,7 @@
 "domain": "pharmacokinetics",
 "formula": "R0/V*((k21 - al)/(al*(be - al))*(1 - exp(-al*x)) + (k21 - be)/(be*(al - be))*(1 - exp(-be*x)))",
 "in_corpus": true,
-"key": "c0*(-c1*exp(c2*x1) + c1 - c3*exp(c4*x1) + c3)",
+"key": "-c0*exp(c1*x1) + c0 - c2*exp(c3*x1) + c2",
 "max_rel_err": 5.422125338416829e-15,
 "n_points": 75,
 "note": "",
@@ -761,7 +761,7 @@
 "domain": "growth",
 "formula": "Linf/(1 + b1*exp(-k*(x - ti)))**(1/b1)",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**c4",
+"key": "c0*(c1 + exp(c2*x1))**c3",
 "max_rel_err": 4.809245382527769e-15,
 "n_points": 75,
 "note": "",
@@ -845,7 +845,7 @@
 "domain": "growth",
 "formula": "Winf*(1 - exp(-K*(x - t0)))**3",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**3",
+"key": "c0*(c1 + exp(c2*x1))**3",
 "max_rel_err": 7.285727576800127e-12,
 "n_points": 52,
 "note": "",

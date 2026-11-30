@@ -1,29 +1,29 @@
 {
 "freq": {
-"(c0 + c1*x1)/(c2 + exp(c3*(c4 + x1)))": 1,
+"(c0 + c1*x1)/(c2 + exp(c3*x1))": 1,
 "(c0 + c1*x1**c2)/(c3 + x1**c2)": 1,
 "(c0 + x1**c1)*exp(c2*(c3 + x1))": 1,
 "(c0*exp(c1*x1) + c2)**c3": 2,
 "(c0*x1 + c1)**c2": 1,
-"(c0*x1 + c1)*exp(c2*(c3 + x1))": 1,
+"(c0*x1 + c1)*exp(c2*x1)": 1,
 "-c0*(c1*x1**c2 + c3)**c4 + c0": 1,
 "-c0*exp(c1*exp(c2*x1)) + c0": 1,
 "-c0*exp(c1*x1) + c0": 2,
 "-c0*exp(c1*x1**c2) + c0": 1,
 "-c0/(c0 + exp(c1*x1)) + c2": 1,
+"c0 + (c1 + c2*x1)/(c3 + exp(c4*x1))": 1,
 "c0 + (c1 + x1**c2)*exp(c3*(c4 + x1))": 1,
-"c0 + (c1*x1 + c2)*exp(c3*(c4 + x1))": 1,
-"c0 + (c1*x1 + c2)/(c5 + exp(c3*(c4 + x1)))": 1,
-"c0 + c4*log(c1/(c2 + exp(c3*x1)) + c5)": 1,
+"c0 + (c1*x1 + c2)*exp(c3*x1)": 1,
+"c0*(c1 + exp(c2*x1))**c3": 2,
+"c0*(c1 + exp(c2*x1))**c3 + c4": 2,
+"c0*(c1 + exp(c2*x1))**c3*exp(c4*x1) + c5": 1,
+"c0*(c1 + exp(c2*x1**c3))**c4": 1,
+"c0*(c1 + x1 - sqrt(c2*x1 + (c1 + x1)**2))": 1,
 "c0*(c1 + x1)*(c2 + x1)/((c1 + x1)*(c2 + x1) - (c3 + x1)**2)": 1,
 "c0*(c1 + x1)*(c3 + x1)**2/(c2 + x1)": 2,
 "c0*(c1 + x1)**2": 1,
 "c0*(c1 - exp(c2*x1))**c3": 1,
 "c0*(c1 - exp(c2*x1**c3))**c4": 1,
-"c0*(c1*exp(c2*x1) + c3)**c4": 2,
-"c0*(c1*exp(c2*x1) + c5)**c3 + c4": 2,
-"c0*(c1*exp(c2*x1**c3) + c5)**c4": 1,
-"c0*(c1*x1 + c2 - sqrt(c3*x1 + (c1*x1 + c2)**2))": 1,
 "c0*(c1*x1 + c2)/(c0 + x1)": 1,
 "c0*(c2 + x1)**c3/(c1 + (c2 + x1)**c3)": 1,
 "c0*exp(-c1*exp(c2*x1) + c1)": 1,
@@ -38,21 +38,22 @@
 "c0*exp(c1*x1**c2) + c3": 2,
 "c0*exp(c3*x1)/(c1 + exp(c2*x1))": 1,
 "c0*log((c1 + exp(c2*x1))/(c3 + exp(c2*x1))) + c4": 1,
+"c0*log(c1 + 1/(c2 + exp(c3*x1))) + c4": 1,
+"c0*log(c1 + exp(c2*x1)) + c3": 1,
 "c0*log(c1 + x1) + c2": 1,
 "c0*log(c1*exp(c2*x1) + c3)": 1,
-"c0*log(c1*exp(c2*x1) + c3) + c4": 1,
 "c0*log(c1*exp(c2*x1**c3) + c4)": 1,
 "c0*log(c1*x1 + c2)": 1,
 "c0*log(x1) + c1": 1,
 "c0*x1 + c1": 4,
-"c0*x1 + c1 + c2*log(c3*exp(c4*x1) + c5)": 1,
-"c0*x1 + c1 + c5*log(c2*exp(c3*x1) + c4)": 1,
+"c0*x1 + c1*log(c2 + exp(c3*x1)) + c4": 1,
+"c0*x1 + c1*log(c2*exp(c3*x1) + c4)": 1,
 "c0*x1**(c1*x1**c2)": 1,
 "c0*x1**(c1/x1 + c2)": 1,
 "c0*x1**2 + c1*x1 + c2": 1,
 "c0*x1**c1": 1,
 "c0*x1**c1 + c2": 2,
-"c0*x1**c1*(c2*x1 + c5)**c3 + c4": 1,
+"c0*x1**c1*(c2 + x1)**c3 + c4": 1,
 "c0*x1**c1*exp(c2*x1)": 2,
 "c0*x1**c1*exp(c2/x1)": 1,
 "c0*x1*exp(c1*x1)": 1,
@@ -63,9 +64,8 @@
 "c0/(c1 + exp(c2*x1)) + c3": 4,
 "c0/(c1 + x1**c2)": 3,
 "c0/(c1 + x1**c2) + c3": 1,
-"c1*(c0*exp(c2*x1) + c6)**c3*exp(c4*x1) + c5": 1,
-"c2/(c1 + exp(c3*log(c0*exp(c4*x1) + c6) + c5*x1))": 1,
-"c3*exp(c5*c6*log(c4 + exp(c0*x1) - exp(c0*x1 + c1)) + c6*x1)/(c2 + exp(c6*x1)*exp(c5*c6*log(c4 - exp(c1)*exp(c0*x1) + exp(c0*x1))))": 1,
+"c1/(c0 + (c2 + exp(c4*x1))**c3*exp(c5*x1))": 1,
+"c3*exp(c6*(c5*log(c4 + exp(c0*x1) - exp(c0*x1 + c1)) + x1))/(c2 + (c4 + exp(c0*x1) - exp(c0*x1 + c1))**(c5*c6)*exp(c6*x1))": 1,
 "exp(c0*x1**c1)": 1
 },
 "per_model": {
@@ -74,9 +74,9 @@
 ],
 "Baranyi1994": [
 "c0*log((c1 + exp(c2*x1))/(c3 + exp(c2*x1))) + c4",
-"c0*log(c1*exp(c2*x1) + c3) + c4",
-"c0*x1 + c1 + c5*log(c2*exp(c3*x1) + c4)",
-"c3*exp(c5*c6*log(c4 + exp(c0*x1) - exp(c0*x1 + c1)) + c6*x1)/(c2 + exp(c6*x1)*exp(c5*c6*log(c4 - exp(c1)*exp(c0*x1) + exp(c0*x1))))"
+"c0*log(c1 + exp(c2*x1)) + c3",
+"c0*x1 + c1*log(c2*exp(c3*x1) + c4)",
+"c3*exp(c6*(c5*log(c4 + exp(c0*x1) - exp(c0*x1 + c1)) + x1))/(c2 + (c4 + exp(c0*x1) - exp(c0*x1 + c1))**(c5*c6)*exp(c6*x1))"
 ],
 "BevertonHolt1957": [
 "c0*x1/(c1 + x1)"
@@ -88,7 +88,7 @@
 "c0*exp(c1*x1) + c2"
 ],
 "DoseFinding:betaMod": [
-"c0*x1**c1*(c2*x1 + c5)**c3 + c4"
+"c0*x1**c1*(c2 + x1)**c3 + c4"
 ],
 "DoseFinding:exponential": [
 "c0*exp(c1*x1) + c2"
@@ -103,16 +103,16 @@
 "c0*x1/(c1 + x1) + c2"
 ],
 "Geeraerd2000": [
-"c0 + c4*log(c1/(c2 + exp(c3*x1)) + c5)",
+"c0*log(c1 + 1/(c2 + exp(c3*x1))) + c4",
 "c0*log(c1*exp(c2*x1) + c3)",
-"c0*x1 + c1 + c2*log(c3*exp(c4*x1) + c5)"
+"c0*x1 + c1*log(c2 + exp(c3*x1)) + c4"
 ],
 "Gompertz1825": [
 "c0*exp(-c1*exp(c2*x1) + c1)",
 "c0*exp(c1*exp(c2*x1))"
 ],
 "Huang2008": [
-"c2/(c1 + exp(c3*log(c0*exp(c4*x1) + c6) + c5*x1))"
+"c1/(c0 + (c2 + exp(c4*x1))**c3*exp(c5*x1))"
 ],
 "Janoschek1957": [
 "c0*exp(c1*x1**c2) + c3"
@@ -124,7 +124,7 @@
 "c0*x1**c1 + c2"
 ],
 "MarshallBiscoe1980": [
-"c0*(c1*x1 + c2 - sqrt(c3*x1 + (c1*x1 + c2)**2))"
+"c0*(c1 + x1 - sqrt(c2*x1 + (c1 + x1)**2))"
 ],
 "Mitscherlich1909": [
 "c0*exp(c1*x1) + c2"
@@ -136,8 +136,8 @@
 "-c0/(c0 + exp(c1*x1)) + c2"
 ],
 "Richards1959": [
-"c0*(c1*exp(c2*x1) + c3)**c4",
-"c0*(c1*exp(c2*x1) + c5)**c3 + c4"
+"c0*(c1 + exp(c2*x1))**c3",
+"c0*(c1 + exp(c2*x1))**c3 + c4"
 ],
 "Ricker1954": [
 "c0*x1*exp(c1*x1)"
@@ -162,7 +162,7 @@
 "c0*exp(c1*x1)"
 ],
 "SchnuteRichards1990": [
-"c0*(c1*exp(c2*x1**c3) + c5)**c4"
+"c0*(c1 + exp(c2*x1**c3))**c4"
 ],
 "Shepherd1982": [
 "c0*x1/(c1 + x1**c2)"
@@ -171,7 +171,7 @@
 "c0/(c1 + x1**c2) + c3"
 ],
 "Stannard1985": [
-"c0*(c1*exp(c2*x1) + c3)**c4"
+"c0*(c1 + exp(c2*x1))**c3"
 ],
 "Verhulst1838": [
 "c0/(c1 + exp(c2*x1))",
@@ -191,10 +191,10 @@
 "c0*exp(c1*x1)"
 ],
 "bayesnec:ecxhormebc4": [
-"(c0 + c1*x1)/(c2 + exp(c3*(c4 + x1)))"
+"(c0 + c1*x1)/(c2 + exp(c3*x1))"
 ],
 "bayesnec:ecxhormebc5": [
-"c0 + (c1*x1 + c2)/(c5 + exp(c3*(c4 + x1)))"
+"c0 + (c1 + c2*x1)/(c3 + exp(c4*x1))"
 ],
 "bayesnec:ecxlin": [
 "c0*x1 + c1"
@@ -206,7 +206,7 @@
 "c0/(c1 + exp(c2*x1)) + c3"
 ],
 "bayesnec:ecxll5": [
-"c0*(c1*exp(c2*x1) + c5)**c3 + c4"
+"c0*(c1 + exp(c2*x1))**c3 + c4"
 ],
 "bayesnec:ecxsigm": [
 "c0*exp(c1*x1**c2)"
@@ -230,10 +230,10 @@
 "c0*exp(c1*x1) + c2"
 ],
 "bayesnec:nechorme": [
-"(c0*x1 + c1)*exp(c2*(c3 + x1))"
+"(c0*x1 + c1)*exp(c2*x1)"
 ],
 "bayesnec:nechorme4": [
-"c0 + (c1*x1 + c2)*exp(c3*(c4 + x1))"
+"c0 + (c1*x1 + c2)*exp(c3*x1)"
 ],
 "bayesnec:nechorme4pwr": [
 "c0 + (c1 + x1**c2)*exp(c3*(c4 + x1))"
@@ -330,9 +330,9 @@
 ],
 "vonBertalanffy1938": [
 "(c0*exp(c1*x1) + c2)**c3",
+"c0*(c1 + exp(c2*x1))**c3*exp(c4*x1) + c5",
 "c0*exp(c1*x1 + c2*sin(c3 + c5*x1)) + c4",
-"c0*exp(c1*x1) + c2",
-"c1*(c0*exp(c2*x1) + c6)**c3*exp(c4*x1) + c5"
+"c0*exp(c1*x1) + c2"
 ]
 },
 "source": "R curve catalogue ecocurves_curves.csv; formulas transcribed and verified numerically against the packages; one model per original publication",
@@ -384,7 +384,7 @@
 "formula": "(b_top + exp(b_slope)*x)/(1 + exp(exp(b_beta)*(x - b_ec50)))",
 "function": "pred_ecxhormebc4",
 "in_corpus": true,
-"key": "(c0 + c1*x1)/(c2 + exp(c3*(c4 + x1)))",
+"key": "(c0 + c1*x1)/(c2 + exp(c3*x1))",
 "max_rel_err": 1.5977219719664997e-14,
 "model": "bayesnec:ecxhormebc4",
 "n_points": 75,
@@ -396,7 +396,7 @@
 "formula": "b_bot + (b_top - b_bot + exp(b_slope)*x)/(1 + exp(exp(b_beta)*(x - b_ec50)))",
 "function": "pred_ecxhormebc5",
 "in_corpus": true,
-"key": "c0 + (c1*x1 + c2)/(c5 + exp(c3*(c4 + x1)))",
+"key": "c0 + (c1 + c2*x1)/(c3 + exp(c4*x1))",
 "max_rel_err": 8.80559117829939e-15,
 "model": "bayesnec:ecxhormebc5",
 "n_points": 75,
@@ -444,7 +444,7 @@
 "formula": "b_bot + (b_top - b_bot)/(1 + exp(exp(b_beta)*(x - b_ec50)))**exp(b_f)",
 "function": "pred_ecxll5",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c5)**c3 + c4",
+"key": "c0*(c1 + exp(c2*x1))**c3 + c4",
 "max_rel_err": 7.836681727297333e-15,
 "model": "bayesnec:ecxll5",
 "n_points": 75,
@@ -540,7 +540,7 @@
 "formula": "(b_top + exp(b_slope)*x)*exp(-exp(b_beta)*(x - b_nec))",
 "function": "pred_nechorme",
 "in_corpus": true,
-"key": "(c0*x1 + c1)*exp(c2*(c3 + x1))",
+"key": "(c0*x1 + c1)*exp(c2*x1)",
 "max_rel_err": 2.2290297801369758e-14,
 "model": "bayesnec:nechorme",
 "n_points": 75,
@@ -552,7 +552,7 @@
 "formula": "b_bot + ((b_top + exp(b_slope)*x) - b_bot)*exp(-exp(b_beta)*(x - b_nec))",
 "function": "pred_nechorme4",
 "in_corpus": true,
-"key": "c0 + (c1*x1 + c2)*exp(c3*(c4 + x1))",
+"key": "c0 + (c1*x1 + c2)*exp(c3*x1)",
 "max_rel_err": 4.221559847457747e-15,
 "model": "bayesnec:nechorme4",
 "n_points": 75,
@@ -636,7 +636,7 @@
 "formula": "e0 + eMax/exp(L)*(x/scal)**delta1*(1 - x/scal)**delta2",
 "function": "betaMod",
 "in_corpus": true,
-"key": "c0*x1**c1*(c2*x1 + c5)**c3 + c4",
+"key": "c0*x1**c1*(c2 + x1)**c3 + c4",
 "max_rel_err": 3.1724563581840494e-15,
 "model": "DoseFinding:betaMod",
 "n_points": 75,
@@ -864,7 +864,7 @@
 "formula": "Linf*(1 - (1/b)*exp(-k*(x - ti)))**b",
 "function": "makeGrowthFun(Richards, 1)",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**c4",
+"key": "c0*(c1 + exp(c2*x1))**c3",
 "max_rel_err": 4.838530031428069e-15,
 "model": "Richards1959",
 "n_points": 75,
@@ -876,7 +876,7 @@
 "formula": "Linf*(1 + exp(-k*(x - t0)))**b",
 "function": "makeGrowthFun(Richards, 2)",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**c4",
+"key": "c0*(c1 + exp(c2*x1))**c3",
 "max_rel_err": 3.222572327564746e-15,
 "model": "Richards1959",
 "n_points": 75,
@@ -888,7 +888,7 @@
 "formula": "Linf*(1 + (((L0/Linf)**(1/b)) - 1)*exp(-k*x))**b",
 "function": "makeGrowthFun(Richards, 3)",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**c4",
+"key": "c0*(c1 + exp(c2*x1))**c3",
 "max_rel_err": 3.3682139949794376e-15,
 "model": "Richards1959",
 "n_points": 75,
@@ -996,7 +996,7 @@
 "formula": "Linf*(1 - a*exp(-k*x**c))**(1/b)",
 "function": "makeGrowthFun(Schnute-Richards, 1)",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1**c3) + c5)**c4",
+"key": "c0*(c1 + exp(c2*x1**c3))**c4",
 "max_rel_err": 4.262950317500127e-15,
 "model": "SchnuteRichards1990",
 "n_points": 75,
@@ -1140,7 +1140,7 @@
 "formula": "Linf*(1 - exp(-K2*(x - t0))*((1 + exp(-b*(x - t0 - a)))/(1 + exp(a*b)))**(-(K2 - K1)/b))",
 "function": "makeGrowthFun(von Bertalanffy, 9)",
 "in_corpus": true,
-"key": "c1*(c0*exp(c2*x1) + c6)**c3*exp(c4*x1) + c5",
+"key": "c0*(c1 + exp(c2*x1))**c3*exp(c4*x1) + c5",
 "max_rel_err": 4.198400482809824e-14,
 "model": "vonBertalanffy1938",
 "n_points": 75,
@@ -1176,7 +1176,7 @@
 "formula": "alpha*(1 - beta*exp(-k*x))**(1/(1 - m))",
 "function": "chapmanRichards",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**c4",
+"key": "c0*(c1 + exp(c2*x1))**c3",
 "max_rel_err": 4.4464442875244746e-15,
 "model": "Richards1959",
 "n_points": 75,
@@ -1200,7 +1200,7 @@
 "formula": "A + (U - A)/(1 + beta*exp(-k*(x - t0)))**(1/m)",
 "function": "generalisedRichard",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c5)**c3 + c4",
+"key": "c0*(c1 + exp(c2*x1))**c3 + c4",
 "max_rel_err": 4.083017569848692e-15,
 "model": "Richards1959",
 "n_points": 75,
@@ -1308,7 +1308,7 @@
 "formula": "alpha/(1 + beta*exp(-k*x))**(1/m)",
 "function": "richard",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**c4",
+"key": "c0*(c1 + exp(c2*x1))**c3",
 "max_rel_err": 4.019153525750858e-15,
 "model": "Richards1959",
 "n_points": 75,
@@ -1332,7 +1332,7 @@
 "formula": "alpha*(1 + exp(-(beta + k*x)/m))**(-m)",
 "function": "stannard",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**c4",
+"key": "c0*(c1 + exp(c2*x1))**c3",
 "max_rel_err": 4.151232924958923e-15,
 "model": "Stannard1985",
 "n_points": 75,
@@ -1368,7 +1368,7 @@
 "formula": "exp(log(y0) + mumax*A - log(1 + (exp(mumax*A) - 1)/exp(log(K) - log(y0))))",
 "function": "grow_baranyi",
 "in_corpus": true,
-"key": "c3*exp(c5*c6*log(c4 + exp(c0*x1) - exp(c0*x1 + c1)) + c6*x1)/(c2 + exp(c6*x1)*exp(c5*c6*log(c4 - exp(c1)*exp(c0*x1) + exp(c0*x1))))",
+"key": "c3*exp(c6*(c5*log(c4 + exp(c0*x1) - exp(c0*x1 + c1)) + x1))/(c2 + (c4 + exp(c0*x1) - exp(c0*x1 + c1))**(c5*c6)*exp(c6*x1))",
 "max_rel_err": 4.353341096979709e-15,
 "model": "Baranyi1994",
 "n_points": 75,
@@ -1428,7 +1428,7 @@
 "formula": "exp(log(y0) + log(K) - log(y0 + (K - y0)*exp(-mumax*B)))",
 "function": "grow_huang",
 "in_corpus": true,
-"key": "c2/(c1 + exp(c3*log(c0*exp(c4*x1) + c6) + c5*x1))",
+"key": "c1/(c0 + (c2 + exp(c4*x1))**c3*exp(c5*x1))",
 "max_rel_err": 4.3569762264185186e-15,
 "model": "Huang2008",
 "n_points": 75,
@@ -1452,7 +1452,7 @@
 "formula": "K*(1 - exp(-beta*mumax*x)*(1 - (y0/K)**(-beta)))**(-1/beta)",
 "function": "grow_richards",
 "in_corpus": true,
-"key": "c0*(c1*exp(c2*x1) + c3)**c4",
+"key": "c0*(c1 + exp(c2*x1))**c3",
 "max_rel_err": 4.232182622107812e-15,
 "model": "Richards1959",
 "n_points": 75,
@@ -1488,7 +1488,7 @@
 "formula": "LOG10N0 + mumax*x/log(10) + log(exp(-mumax*x)*(1 - exp(-mumax*lag)) + exp(-mumax*lag))/log(10)",
 "function": "baranyi_without_Nmax",
 "in_corpus": true,
-"key": "c0*x1 + c1 + c5*log(c2*exp(c3*x1) + c4)",
+"key": "c0*x1 + c1*log(c2*exp(c3*x1) + c4)",
 "max_rel_err": 2.44289015626035e-15,
 "model": "Baranyi1994",
 "n_points": 75,
@@ -1500,7 +1500,7 @@
 "formula": "LOG10Nmax - log(1 + (10**(LOG10Nmax - LOG10N0) - 1)*exp(-mumax*x))/log(10)",
 "function": "baranyi_without_lag",
 "in_corpus": true,
-"key": "c0*log(c1*exp(c2*x1) + c3) + c4",
+"key": "c0*log(c1 + exp(c2*x1)) + c3",
 "max_rel_err": 1.8317752782882425e-15,
 "model": "Baranyi1994",
 "n_points": 75,
@@ -1572,7 +1572,7 @@
 "formula": "LOG10Nres + log((10**(LOG10N0 - LOG10Nres) - 1)*exp(kmax*Sl)/(exp(kmax*x) + (exp(kmax*Sl) - 1)) + 1)/log(10)",
 "function": "geeraerd",
 "in_corpus": true,
-"key": "c0 + c4*log(c1/(c2 + exp(c3*x1)) + c5)",
+"key": "c0*log(c1 + 1/(c2 + exp(c3*x1))) + c4",
 "max_rel_err": 9.750498321009908e-16,
 "model": "Geeraerd2000",
 "n_points": 75,
@@ -1584,7 +1584,7 @@
 "formula": "LOG10N0 - kmax*x/log(10) + log(exp(kmax*Sl)/(1 + (exp(kmax*Sl) - 1)*exp(-kmax*x)))/log(10)",
 "function": "geeraerd_without_Nres",
 "in_corpus": true,
-"key": "c0*x1 + c1 + c2*log(c3*exp(c4*x1) + c5)",
+"key": "c0*x1 + c1*log(c2 + exp(c3*x1)) + c4",
 "max_rel_err": 1.2739052175723369e-15,
 "model": "Geeraerd2000",
 "n_points": 75,
@@ -1656,7 +1656,7 @@
 "formula": "((k_sat + phi_J*x) - sqrt((k_sat + phi_J*x)**2 - 4*k_sat*phi_J*x*theta_J))/(2*theta_J)",
 "function": "marshall_biscoe_1980",
 "in_corpus": true,
-"key": "c0*(c1*x1 + c2 - sqrt(c3*x1 + (c1*x1 + c2)**2))",
+"key": "c0*(c1 + x1 - sqrt(c2*x1 + (c1 + x1)**2))",
 "max_rel_err": 4.1756783885404136e-15,
 "model": "MarshallBiscoe1980",
 "n_points": 75,
