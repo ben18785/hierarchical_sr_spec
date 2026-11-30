@@ -2252,6 +2252,16 @@
 "not_reduced": [
 "c6*(c0 + x1)*(c5 + x1)*(c7 + x1)**2/(c4*(c2 + x1)**2*(c3*x1 + 1)**2 + (c0 + x1)**2*(c1 + x1)**2)"
 ],
+"post_map_patches": [
+{
+"file": "corpus_modeldb.json",
+"law": "0.128*exp((n_v + 43)/n_B)/(0.128*exp((n_v + 43)/n_B) + 4/(exp((n_v + 20)/n_B) + 1)), x1 = n_v (FRB/*.mod)",
+"model": "ModelDB:125857",
+"new": "(c0*exp(c1*x1) + c2)*exp(c1*x1)/(c3*exp(c1*x1) + c4 + exp(2*c1*x1))",
+"old": "c1*exp(c0*x1)/(c3*c5*exp(2*c0*x1) + c3 + exp(c0*x1)) + c2*exp(2*c0*x1)/(c4*c5*exp(2*c0*x1) + c4 + exp(c0*x1))",
+"reason": "The old key was damaged at the corpus rebuild (5717940) by the _normalise_denominator bug fixed in a5a4bdd (a 5-constant gating form split into a sum of two fractions with 6 constants); a key map cannot undo it. The model's laws were re-reduced from results/corpora/modeldb_equations.json with the fixed canonicaliser (hsr.corpus_sources.reduce_laws, then hsr.canonical.reduce_key): this key is the only difference from the mapped corpus (the other 19 forms of the model are unchanged). The new key is the one of tests/test_canonical_reduce.py::test_shared_denominator_constant_is_not_decoupled. per_model and freq patched; stats unchanged (one form for one form, both used by this model only); corpus_generalised.json covers BioModels only and is unaffected."
+}
+],
 "status": {
 "ok": 2158,
 "timeout": 1

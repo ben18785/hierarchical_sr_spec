@@ -118,6 +118,7 @@
 "(c0*exp(c1*x1) + c2)**(-6)": 1,
 "(c0*exp(c1*x1) + c2)**2": 7,
 "(c0*exp(c1*x1) + c2)**c3": 16,
+"(c0*exp(c1*x1) + c2)*exp(c1*x1)/(c3*exp(c1*x1) + c4 + exp(2*c1*x1))": 1,
 "(c0*exp(c1*x1) + c2)/(c0*exp(c1*x1) + c3 + exp(c4*x1))": 89,
 "(c0*exp(c1*x1) + c2)/(c3*exp(c1*x1) + c4 + exp(2*c1*x1))": 1,
 "(c0*exp(c10*x1) + c5*exp(c1*x1) + c6 + c7*exp(c4*x1) + c9*exp(c8*x1))/(c2 + exp(c3*x1))": 1,
@@ -940,7 +941,6 @@
 "c1*exp((c0 + x1)*(c6/(c4 + exp(c5*x1)) + c7))/(c2 + exp(c8*(c0 + x1)*(c6/(c3 + exp(c5*x1)) + c7)))": 2,
 "c1*exp(c0*c2 - c0*x1) + c1*exp(-c0*x1) + c4*exp(c2*c3 - c3*x1) + c4*exp(-c3*x1) + c6*exp(c2*c5 - c5*x1) + c6*exp(-c5*x1)": 1,
 "c1*exp(c0*x1) + c3*exp(c2*x1) + c5*exp(c4*x1)": 1,
-"c1*exp(c0*x1)/(c3*c5*exp(2*c0*x1) + c3 + exp(c0*x1)) + c2*exp(2*c0*x1)/(c4*c5*exp(2*c0*x1) + c4 + exp(c0*x1))": 1,
 "c1/(c0 + exp(c4*x1)) + c2 + c3*exp(c5*x1)": 2,
 "c1/(c0 + exp(c4*x1)) + c3/(c2 + exp(c5*x1))": 11,
 "c1/(c0 + exp(c5*x1)) + c3/(c2 + exp(c4*x1))": 1,
@@ -2773,6 +2773,7 @@
 ],
 "ModelDB:125857": [
 "(c0 + c1*x1)/(c2 + exp(c3*x1))",
+"(c0*exp(c1*x1) + c2)*exp(c1*x1)/(c3*exp(c1*x1) + c4 + exp(2*c1*x1))",
 "(c0*exp(c1*x1) + c2)/(c3*exp(c1*x1) + c4 + exp(2*c1*x1))",
 "(c10 - exp(c0*(c11 + x1)))*(c2 + c3*x1)/((c1 - exp(c0*(c4 + x1)))*(c5 + c6*x1) - (c7 - exp(c0*(c8 + x1)))*(c9 + x1))",
 "(c2 + c3*exp(c0*x1))/(c1 + c4*exp(c0*x1) + c5*exp(2*c0*x1) + x1)",
@@ -2790,7 +2791,6 @@
 "c0/(c0 + exp(c1*x1))",
 "c0/(c1 + exp(c2*x1))",
 "c1*(c4 + c5*exp(c0*x1))/(c1 + c2*x1 + c3*x1*exp(c0*x1) + exp(c0*x1))",
-"c1*exp(c0*x1)/(c3*c5*exp(2*c0*x1) + c3 + exp(c0*x1)) + c2*exp(2*c0*x1)/(c4*c5*exp(2*c0*x1) + c4 + exp(c0*x1))",
 "x1"
 ],
 "ModelDB:12631": [
