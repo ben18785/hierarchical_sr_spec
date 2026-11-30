@@ -6,20 +6,20 @@ P(class) = E + remainder: E is the exact mass of the trees reachable from the co
 
 ## Summary
 
-Non-canonical share: forward-sample mass on trees that have a form but are not its canonical tree. Delta: mean log P(class) - log P(code) over seen / novel test pairs. Gap: mean seen minus mean novel log P under the current scores, (i) and (ii).
+Non-canonical share: forward-sample mass on trees that have a form but are not its canonical tree. Delta: mean log P(class) - log P(code) over seen / novel test pairs. Headline score: fix (ii), the prior conditioned on canonical trees, log P(R*(code)) - log P(canonical) (adopted with the canon branch); current: log P(code); (i): the form-level prior. All, seen, novel: mean log P per test pair; gap: mean seen minus mean novel.
 
-| run | prior | non-canonical share | delta seen | delta novel | all: current / (i) / (ii) | gap: current / (i) / (ii) |
-|---|---|---|---|---|---|---|
-| holdout_equal | sym0 | 0.591 | 5.10 | 7.25 | -15.17 / -8.95 / -12.86 | 17.18 / 15.03 / 15.71 |
-| holdout_equal | fnprior_kn | 0.303 | 1.19 | 8.37 | -7.91 / -6.01 / -6.47 | 16.84 / 9.67 / 10.17 |
-| holdout_equal | hpy2 | 0.306 | 1.19 | 8.05 | -7.88 / -6.02 / -6.46 | 16.59 / 9.73 / 10.16 |
-| holdout_equal | hpy3_depth | 0.226 | 0.72 | 9.46 | -7.04 / -5.48 / -5.64 | 19.33 / 10.60 / 11.68 |
-| holdout_equal | tree_ad3 | 0.087 | 0.30 | 8.31 | -6.31 / -5.24 / -5.40 | 21.74 / 13.72 / 14.30 |
-| temporal_2015_equal | sym0 | 0.590 | 5.38 | 8.42 | -25.78 / -19.25 / -23.23 | 35.99 / 32.96 / 38.77 |
-| temporal_2015_equal | fnprior_kn | 0.294 | 2.30 | 5.80 | -15.74 / -13.15 / -14.31 | 28.38 / 24.88 / 30.85 |
-| temporal_2015_equal | hpy2 | 0.298 | 2.51 | 5.91 | -15.74 / -12.95 / -14.31 | 28.37 / 24.97 / 30.85 |
-| temporal_2015_equal | hpy3_depth | 0.212 | 1.75 | 5.43 | -12.99 / -10.96 / -11.77 | 27.04 / 23.35 / 27.92 |
-| temporal_2015_equal | tree_ad3 | 0.091 | 0.32 | 5.22 | -7.82 / -7.12 / -8.02 | 26.97 / 22.07 / 26.70 |
+| run | prior | non-canonical share | delta seen | delta novel | (ii) all / seen / novel | gap (ii) | all: current / (i) | gap: current / (i) |
+|---|---|---|---|---|---|---|---|---|
+| holdout_equal | sym0 | 0.587 | 4.61 | 6.14 | -12.67 / -11.28 / -28.93 | 17.65 | -14.47 / -8.88 | 18.61 / 17.09 |
+| holdout_equal | fnprior_kn | 0.261 | 0.71 | 3.29 | -6.40 / -5.48 / -17.23 | 11.76 | -6.97 / -6.05 | 13.66 / 11.08 |
+| holdout_equal | hpy2 | 0.258 | 0.72 | 3.54 | -6.40 / -5.48 / -17.22 | 11.74 | -6.97 / -6.02 | 13.72 / 10.90 |
+| holdout_equal | hpy3_depth | 0.177 | 0.32 | 3.83 | -5.52 / -4.46 / -18.06 | 13.60 | -6.01 / -5.41 | 16.04 / 12.52 |
+| holdout_equal | tree_ad3 | 0.068 | 0.12 | 3.01 | -5.29 / -3.96 / -21.04 | 17.08 | -5.58 / -5.24 | 19.40 / 16.51 |
+| temporal_2015_equal | sym0 | 0.586 | 4.41 | 7.49 | -21.46 / -19.28 / -50.93 | 31.65 | -23.74 / -18.27 | 33.44 / 30.36 |
+| temporal_2015_equal | fnprior_kn | 0.254 | 1.49 | 4.67 | -12.82 / -11.15 / -35.55 | 24.40 | -14.04 / -12.32 | 26.69 / 23.50 |
+| temporal_2015_equal | hpy2 | 0.253 | 1.46 | 4.72 | -12.82 / -11.15 / -35.51 | 24.36 | -14.03 / -12.34 | 26.61 / 23.34 |
+| temporal_2015_equal | hpy3_depth | 0.163 | 0.96 | 4.45 | -10.36 / -8.77 / -31.88 | 23.10 | -11.24 / -10.03 | 25.28 / 21.80 |
+| temporal_2015_equal | tree_ad3 | 0.067 | 0.22 | 4.21 | -7.02 / -5.56 / -26.96 | 21.40 | -7.18 / -6.69 | 23.59 / 19.60 |
 
 ### Findings
 
@@ -96,11 +96,11 @@ Leave-one-source-out has not been run: add `loso_<source>_equal` runs to `equivt
 
 | prior | canonical | noncanonical | nox | timeout | large | invalid | uncodable | none (over 200 nodes or outside the space) | non-canonical share of trees with a form |
 |---|---|---|---|---|---|---|---|---|---|
-| sym0 | 0.150 | 0.216 | 0.590 | 0.001 | 0.030 | 0.005 | 0.000 | 0.008 | 0.591 |
-| fnprior_kn | 0.672 | 0.293 | 0.014 | 0.009 | 0.013 | 0.000 | 0.000 | 0.000 | 0.303 |
-| hpy2 | 0.669 | 0.295 | 0.014 | 0.008 | 0.014 | 0.000 | 0.000 | 0.000 | 0.306 |
-| hpy3_depth | 0.769 | 0.224 | 0.002 | 0.002 | 0.003 | 0.000 | 0.000 | 0.000 | 0.226 |
-| tree_ad3 | 0.908 | 0.087 | 0.000 | 0.000 | 0.005 | 0.000 | 0.000 | 0.000 | 0.087 |
+| sym0 | 0.159 | 0.226 | 0.572 | 0.002 | 0.029 | 0.006 | 0.000 | 0.007 | 0.587 |
+| fnprior_kn | 0.709 | 0.250 | 0.010 | 0.021 | 0.010 | 0.000 | 0.000 | 0.000 | 0.261 |
+| hpy2 | 0.712 | 0.248 | 0.010 | 0.021 | 0.009 | 0.000 | 0.000 | 0.000 | 0.258 |
+| hpy3_depth | 0.818 | 0.176 | 0.001 | 0.004 | 0.001 | 0.000 | 0.000 | 0.000 | 0.177 |
+| tree_ad3 | 0.924 | 0.068 | 0.000 | 0.006 | 0.003 | 0.000 | 0.000 | 0.000 | 0.068 |
 
 nox: no variable (a constant); timeout/large/invalid/uncodable: no form found (CPU limit, too many nodes, canonicaliser failure, form not codable); these are counted as valid in the normalisers below, so that the fixed priors sum to at most one.
 
@@ -110,64 +110,64 @@ Total (rearrangements only in brackets).
 
 | prior | seen 1-5 | seen 6-9 | seen 10-14 | seen 15-19 | seen 20+ | seen all | novel 1-5 | novel 6-9 | novel 10-14 | novel 15-19 | novel 20+ | novel all |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| sym0 | 2.12 (0.75) | 4.76 (1.90) | 6.87 (3.34) | 13.21 (6.81) | 12.41 (11.61) | 5.10 (2.55) |  () | 3.91 (2.64) | 5.82 (3.12) | 5.95 (5.05) | 11.84 (10.30) | 7.25 (5.52) |
-| fnprior_kn | 0.33 (0.19) | 0.65 (0.46) | 1.50 (0.74) | 3.99 (2.67) | 7.05 (6.54) | 1.19 (0.83) |  () | 2.46 (1.44) | 2.02 (1.81) | 8.02 (7.04) | 19.36 (19.20) | 8.37 (7.87) |
-| hpy2 | 0.34 (0.19) | 0.64 (0.46) | 1.47 (0.74) | 4.09 (2.67) | 7.05 (6.54) | 1.19 (0.83) |  () | 2.27 (1.44) | 2.12 (1.81) | 7.33 (6.69) | 18.77 (18.61) | 8.05 (7.63) |
-| hpy3_depth | 0.09 (0.04) | 0.24 (0.20) | 0.74 (0.44) | 3.02 (2.46) | 6.34 (5.78) | 0.72 (0.57) |  () | 2.59 (2.39) | 2.11 (1.62) | 9.21 (8.52) | 22.09 (21.56) | 9.46 (8.97) |
-| tree_ad3 | 0.03 (0.03) | 0.13 (0.12) | 0.31 (0.15) | 2.78 (2.27) | 1.60 (1.49) | 0.30 (0.24) |  () | 3.08 (3.08) | 2.26 (2.14) | 7.87 (7.72) | 18.65 (18.51) | 8.31 (8.20) |
-| pairs | 154 | 175 | 122 | 14 | 26 | 491 | 0 | 9 | 17 | 11 | 15 | 52 |
+| sym0 | 2.13 (0.76) | 4.69 (1.90) | 6.98 (3.48) | 6.63 (5.49) | 6.33 (6.33) | 4.61 (2.20) |  () | 2.13 (1.66) | 6.01 (3.11) | 6.98 (4.61) | 8.35 (7.23) | 6.14 (4.20) |
+| fnprior_kn | 0.25 (0.14) | 0.51 (0.38) | 1.28 (0.67) | 2.46 (1.89) | 1.04 (1.04) | 0.71 (0.45) |  () | 0.36 (0.09) | 2.25 (1.85) | 3.19 (3.04) | 6.80 (6.21) | 3.29 (2.90) |
+| hpy2 | 0.25 (0.14) | 0.51 (0.38) | 1.28 (0.67) | 2.70 (1.89) | 1.04 (1.04) | 0.72 (0.45) |  () | 0.57 (0.09) | 2.05 (1.82) | 4.75 (3.04) | 6.95 (6.52) | 3.54 (2.96) |
+| hpy3_depth | 0.08 (0.04) | 0.21 (0.19) | 0.58 (0.36) | 0.92 (0.72) | 1.07 (1.07) | 0.32 (0.23) |  () | 0.29 (0.16) | 1.68 (1.36) | 7.38 (6.94) | 7.16 (7.16) | 3.83 (3.61) |
+| tree_ad3 | 0.03 (0.03) | 0.12 (0.12) | 0.18 (0.15) | 0.43 (0.27) | 0.03 (0.03) | 0.12 (0.10) |  () | 0.23 (0.23) | 2.01 (2.01) | 4.24 (4.24) | 5.53 (5.41) | 3.01 (2.97) |
+| pairs | 154 | 180 | 132 | 15 | 14 | 495 | 0 | 7 | 17 | 7 | 11 | 42 |
 
-The enumerated part of a class is capped, so for large forms E and the difference are lower bounds. By whether the code is canonical (49 of 543 pairs are not): total (rearrangements only) [log P(R*(code)) - log P(code)].
+The enumerated part of a class is capped, so for large forms E and the difference are lower bounds. By whether the code is canonical (27 of 537 pairs are not): total (rearrangements only) [log P(R*(code)) - log P(code)].
 
 | prior | seen, canonical code | seen, non-canonical code | novel, canonical code | novel, non-canonical code |
 |---|---|---|---|---|
-| sym0 | 4.53 (2.01) [0.00] | 15.77 (12.54) [9.53] | 4.25 (2.61) [0.00] | 10.76 (8.90) [4.24] |
-| fnprior_kn | 0.72 (0.38) [0.00] | 10.06 (9.17) [8.52] | 1.12 (0.58) [0.00] | 16.83 (16.37) [15.39] |
-| hpy2 | 0.72 (0.38) [0.00] | 10.06 (9.17) [8.51] | 1.12 (0.58) [0.00] | 16.13 (15.84) [14.86] |
-| hpy3_depth | 0.26 (0.14) [0.00] | 9.34 (8.68) [8.16] | 0.84 (0.43) [0.00] | 19.50 (18.92) [17.48] |
-| tree_ad3 | 0.09 (0.03) [0.00] | 4.29 (4.10) [2.04] | 0.72 (0.65) [0.00] | 17.18 (17.02) [16.34] |
-| pairs | 466 | 25 | 28 | 24 |
+| sym0 | 4.48 (2.09) [0.00] | 8.91 (5.78) [3.24] | 4.09 (2.46) [0.00] | 11.25 (8.53) [3.72] |
+| fnprior_kn | 0.58 (0.32) [0.00] | 4.78 (4.44) [3.95] | 0.89 (0.61) [0.00] | 9.26 (8.61) [7.07] |
+| hpy2 | 0.59 (0.32) [0.00] | 4.75 (4.43) [3.95] | 0.83 (0.59) [0.00] | 10.31 (8.89) [7.35] |
+| hpy3_depth | 0.20 (0.11) [0.00] | 4.16 (4.02) [3.26] | 1.07 (0.90) [0.00] | 10.76 (10.40) [8.87] |
+| tree_ad3 | 0.04 (0.03) [0.00] | 2.58 (2.50) [1.15] | 0.57 (0.57) [0.00] | 9.10 (8.99) [8.24] |
+| pairs | 480 | 15 | 30 | 12 |
 
-Distinct test codes 128 (543 pairs; 0 pairs not codable, left out as in the headline scores). Codes that are not canonical (R(C(K)) differs from C(K)): 33; their status {'ok': 128}. Rearrangement class size: median 2058, max 2548 (cap reached for 124); mean by node count {"1-5": 143.3, "6-9": 678.7, "10-14": 1878.0, "15-19": 2488.7, "20+": 2520.9}. Rearrangements failing the sympy identity check: 0. Full-pipeline check of random members (same class as the code): 1608/1629. fnprior as a tree table vs fnprior's own score of the test forms: {'n': 138, 'max_abs_diff': 1.4210854715202004e-14}.
+Distinct test codes 118 (537 pairs; 0 pairs not codable, left out as in the headline scores). Codes that are not canonical (R(C(K)) differs from C(K)): 21; their status {'ok': 118}. Rearrangement class size: median 1824, max 2548 (cap reached for 114); mean by node count {"1-5": 143.3, "6-9": 689.1, "10-14": 1862.2, "15-19": 2481.0, "20+": 2527.1}. Rearrangements failing the sympy identity check: 0. Full-pipeline check of random members (same class as the code): 1598/1611. fnprior as a tree table vs fnprior's own score of the test forms: {'n': 129, 'max_abs_diff': 1.4210854715202004e-14}.
 
 ### Fixes: mean log P per test pair
 
-current: log P(code). (i) form-level: log P(class) - log P(valid). (ii) conditioned on canonical trees: log P(R*(code)) - log P(canonical). (iii) constrained coding: forbidden local configurations (137) get probability zero, the rest renormalised at each node.
+current: log P(code). (i) form-level: log P(class) - log P(valid). (ii) conditioned on canonical trees: log P(R*(code)) - log P(canonical). (iii) constrained coding: forbidden local configurations (147) get probability zero, the rest renormalised at each node.
 
 | fix | prior | all | seen | novel | gap | -inf pairs |
 |---|---|---|---|---|---|---|
-| current | tree_ad3 | -6.31 | -4.23 | -25.96 | 21.74 | 0 |
-| current | hpy3_depth | -7.04 | -5.19 | -24.52 | 19.33 | 0 |
-| current | hpy2 | -7.88 | -6.29 | -22.88 | 16.59 | 0 |
-| current | fnprior_kn | -7.91 | -6.29 | -23.14 | 16.84 | 0 |
-| current | sym0 | -15.17 | -13.52 | -30.70 | 17.18 | 0 |
-| i_form | tree_ad3 | -5.24 | -3.93 | -17.65 | 13.72 | 0 |
-| i_form | hpy3_depth | -5.48 | -4.47 | -15.06 | 10.60 | 0 |
-| i_form | fnprior_kn | -6.01 | -5.08 | -14.75 | 9.67 | 0 |
-| i_form | hpy2 | -6.02 | -5.09 | -14.81 | 9.73 | 0 |
-| i_form | sym0 | -8.95 | -7.51 | -22.54 | 15.03 | 0 |
-| ii_canonical | tree_ad3 | -5.40 | -4.03 | -18.33 | 14.30 | 0 |
-| ii_canonical | hpy3_depth | -5.64 | -4.52 | -16.19 | 11.68 | 0 |
-| ii_canonical | hpy2 | -6.46 | -5.49 | -15.65 | 10.16 | 0 |
-| ii_canonical | fnprior_kn | -6.47 | -5.49 | -15.67 | 10.17 | 0 |
-| ii_canonical | sym0 | -12.86 | -11.35 | -27.06 | 15.71 | 0 |
-| iii_constrained | tree_ad3 | -5.49 | -4.12 | -18.42 | 14.30 | 0 |
-| iii_constrained | hpy3_depth | -5.89 | -4.77 | -16.45 | 11.68 | 0 |
-| iii_constrained | hpy2 | -6.83 | -5.86 | -16.02 | 10.16 | 0 |
-| iii_constrained | fnprior_kn | -6.83 | -5.86 | -16.03 | 10.17 | 0 |
-| iii_constrained | sym0 | -12.52 | -11.07 | -26.17 | 15.10 | 0 |
+| current | tree_ad3 | -5.58 | -4.06 | -23.46 | 19.40 | 0 |
+| current | hpy3_depth | -6.01 | -4.75 | -20.79 | 16.04 | 0 |
+| current | fnprior_kn | -6.97 | -5.90 | -19.55 | 13.66 | 0 |
+| current | hpy2 | -6.97 | -5.90 | -19.62 | 13.72 | 0 |
+| current | sym0 | -14.47 | -13.01 | -31.63 | 18.61 | 0 |
+| i_form | tree_ad3 | -5.24 | -3.94 | -20.45 | 16.51 | 0 |
+| i_form | hpy3_depth | -5.41 | -4.43 | -16.96 | 12.52 | 0 |
+| i_form | hpy2 | -6.02 | -5.17 | -16.07 | 10.90 | 0 |
+| i_form | fnprior_kn | -6.05 | -5.18 | -16.26 | 11.08 | 0 |
+| i_form | sym0 | -8.88 | -7.54 | -24.63 | 17.09 | 0 |
+| ii_canonical | tree_ad3 | -5.29 | -3.96 | -21.04 | 17.08 | 0 |
+| ii_canonical | hpy3_depth | -5.52 | -4.46 | -18.06 | 13.60 | 0 |
+| ii_canonical | fnprior_kn | -6.40 | -5.48 | -17.23 | 11.76 | 0 |
+| ii_canonical | hpy2 | -6.40 | -5.48 | -17.22 | 11.74 | 0 |
+| ii_canonical | sym0 | -12.67 | -11.28 | -28.93 | 17.65 | 0 |
+| iii_constrained | tree_ad3 | -5.36 | -4.03 | -21.10 | 17.08 | 0 |
+| iii_constrained | hpy3_depth | -5.72 | -4.65 | -18.26 | 13.60 | 0 |
+| iii_constrained | hpy2 | -6.70 | -5.78 | -17.52 | 11.74 | 0 |
+| iii_constrained | fnprior_kn | -6.70 | -5.78 | -17.53 | 11.76 | 0 |
+| iii_constrained | sym0 | -12.15 | -10.87 | -27.22 | 16.35 | 0 |
 
-Normalisers: sym0: P(valid) 0.402, P(canonical) 0.186, fnprior_kn: P(valid) 0.986, P(canonical) 0.694, hpy2: P(valid) 0.986, P(canonical) 0.691, hpy3_depth: P(valid) 0.998, P(canonical) 0.774, tree_ad3: P(valid) 1.000, P(canonical) 0.913.
+Normalisers: sym0: P(valid) 0.422, P(canonical) 0.196, fnprior_kn: P(valid) 0.990, P(canonical) 0.740, hpy2: P(valid) 0.990, P(canonical) 0.742, hpy3_depth: P(valid) 0.999, P(canonical) 0.823, tree_ad3: P(valid) 1.000, P(canonical) 0.932.
 
 ### (iii) constrained priors: properness and residual mass
 
 | prior | P(finite) | node total min / max | canonical | non-canonical | no variable | sampled-support mass | test codes forbidden |
 |---|---|---|---|---|---|---|---|
-| sym0 | 1.000000 | 1.000000 / 1.000000 | 0.354 | 0.312 | 0.121 | 0.791 | 5 |
-| fnprior_kn | 1.000000 | 1.000000 / 1.000000 | 0.672 | 0.293 | 0.014 | 1.000 | 5 |
-| hpy2 | 1.000000 | 1.000000 / 1.000000 | 0.669 | 0.295 | 0.014 | 1.000 | 5 |
-| hpy3_depth | 1.000000 | 1.000000 / 1.000000 | 0.769 | 0.224 | 0.002 | 1.000 | 5 |
-| tree_ad3 | 1.000000 | 1.000000 / 1.000000 | 0.908 | 0.087 | 0.000 | 1.000 | 5 |
+| sym0 | 1.000000 | 1.000000 / 1.000000 | 0.382 | 0.420 | 0.115 | 0.920 | 1 |
+| fnprior_kn | 1.000000 | 1.000000 / 1.000000 | 0.709 | 0.250 | 0.010 | 1.000 | 1 |
+| hpy2 | 1.000000 | 1.000000 / 1.000000 | 0.712 | 0.248 | 0.010 | 1.000 | 1 |
+| hpy3_depth | 1.000000 | 1.000000 / 1.000000 | 0.818 | 0.176 | 0.001 | 1.000 | 1 |
+| tree_ad3 | 1.000000 | 1.000000 / 1.000000 | 0.924 | 0.068 | 0.000 | 1.000 | 1 |
 
 ## temporal_2015_equal
 
@@ -177,11 +177,11 @@ Normalisers: sym0: P(valid) 0.402, P(canonical) 0.186, fnprior_kn: P(valid) 0.98
 
 | prior | canonical | noncanonical | nox | timeout | large | invalid | uncodable | none (over 200 nodes or outside the space) | non-canonical share of trees with a form |
 |---|---|---|---|---|---|---|---|---|---|
-| sym0 | 0.151 | 0.217 | 0.589 | 0.001 | 0.029 | 0.005 | 0.000 | 0.008 | 0.590 |
-| fnprior_kn | 0.682 | 0.284 | 0.013 | 0.008 | 0.013 | 0.000 | 0.000 | 0.000 | 0.294 |
-| hpy2 | 0.680 | 0.288 | 0.013 | 0.007 | 0.012 | 0.000 | 0.000 | 0.000 | 0.298 |
-| hpy3_depth | 0.784 | 0.211 | 0.002 | 0.001 | 0.002 | 0.000 | 0.000 | 0.000 | 0.212 |
-| tree_ad3 | 0.906 | 0.090 | 0.000 | 0.000 | 0.003 | 0.000 | 0.000 | 0.000 | 0.091 |
+| sym0 | 0.160 | 0.227 | 0.571 | 0.002 | 0.028 | 0.006 | 0.000 | 0.006 | 0.586 |
+| fnprior_kn | 0.717 | 0.244 | 0.009 | 0.021 | 0.008 | 0.000 | 0.000 | 0.000 | 0.254 |
+| hpy2 | 0.718 | 0.244 | 0.009 | 0.020 | 0.008 | 0.000 | 0.000 | 0.000 | 0.253 |
+| hpy3_depth | 0.832 | 0.162 | 0.001 | 0.004 | 0.001 | 0.000 | 0.000 | 0.000 | 0.163 |
+| tree_ad3 | 0.926 | 0.066 | 0.000 | 0.006 | 0.002 | 0.000 | 0.000 | 0.000 | 0.067 |
 
 nox: no variable (a constant); timeout/large/invalid/uncodable: no form found (CPU limit, too many nodes, canonicaliser failure, form not codable); these are counted as valid in the normalisers below, so that the fixed priors sum to at most one.
 
@@ -191,62 +191,62 @@ Total (rearrangements only in brackets).
 
 | prior | seen 1-5 | seen 6-9 | seen 10-14 | seen 15-19 | seen 20+ | seen all | novel 1-5 | novel 6-9 | novel 10-14 | novel 15-19 | novel 20+ | novel all |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| sym0 | 2.08 (0.62) | 3.83 (1.42) | 6.46 (3.08) | 5.05 (4.01) | 10.10 (9.73) | 5.38 (3.70) | 2.93 (1.48) | 3.35 (1.69) | 3.61 (2.55) | 5.10 (4.75) | 10.15 (9.93) | 8.42 (8.04) |
-| fnprior_kn | 0.18 (0.09) | 0.54 (0.39) | 1.39 (0.82) | 1.96 (1.66) | 7.09 (6.80) | 2.30 (2.05) | 0.14 (0.12) | 0.89 (0.85) | 1.81 (1.57) | 4.24 (2.56) | 6.99 (6.77) | 5.80 (5.34) |
-| hpy2 | 0.19 (0.09) | 0.54 (0.39) | 1.31 (0.82) | 2.33 (1.66) | 7.87 (6.80) | 2.51 (2.05) | 0.14 (0.12) | 0.94 (0.89) | 1.82 (1.53) | 4.52 (2.52) | 7.07 (6.75) | 5.91 (5.32) |
-| hpy3_depth | 0.07 (0.04) | 0.16 (0.09) | 0.77 (0.61) | 1.53 (1.07) | 5.88 (5.33) | 1.75 (1.53) | 0.01 (0.00) | 1.08 (0.88) | 1.28 (1.24) | 2.15 (2.07) | 7.02 (6.75) | 5.43 (5.22) |
-| tree_ad3 | 0.03 (0.03) | 0.07 (0.06) | 0.36 (0.24) | 0.55 (0.19) | 0.80 (0.47) | 0.32 (0.19) | 0.00 (0.00) | 0.81 (0.59) | 1.15 (1.12) | 1.45 (1.37) | 6.92 (6.40) | 5.22 (4.83) |
-| pairs | 3988 | 3263 | 2132 | 1056 | 3441 | 13880 | 5 | 39 | 112 | 196 | 818 | 1170 |
+| sym0 | 2.10 (0.63) | 3.64 (1.40) | 5.37 (3.07) | 5.55 (4.88) | 7.19 (7.16) | 4.41 (3.00) | 2.58 (1.24) | 2.82 (1.64) | 3.98 (2.84) | 5.48 (5.35) | 8.96 (8.84) | 7.49 (7.18) |
+| fnprior_kn | 0.14 (0.07) | 0.38 (0.28) | 0.98 (0.62) | 3.28 (2.65) | 4.16 (4.08) | 1.49 (1.31) | 0.02 (0.01) | 0.82 (0.75) | 1.31 (1.22) | 3.64 (3.47) | 5.84 (5.69) | 4.67 (4.54) |
+| hpy2 | 0.14 (0.07) | 0.38 (0.28) | 0.97 (0.62) | 3.06 (2.65) | 4.12 (4.08) | 1.46 (1.31) | 0.03 (0.01) | 0.88 (0.82) | 1.96 (1.20) | 3.56 (3.36) | 5.80 (5.65) | 4.72 (4.49) |
+| hpy3_depth | 0.06 (0.03) | 0.11 (0.07) | 0.46 (0.31) | 2.07 (1.95) | 3.06 (2.88) | 0.96 (0.87) | 0.01 (0.00) | 0.98 (0.91) | 1.11 (1.03) | 2.88 (2.78) | 5.70 (5.67) | 4.45 (4.39) |
+| tree_ad3 | 0.03 (0.03) | 0.04 (0.04) | 0.21 (0.14) | 0.78 (0.65) | 0.42 (0.32) | 0.22 (0.17) | 0.01 (0.01) | 0.75 (0.75) | 1.79 (1.78) | 2.24 (2.21) | 5.38 (5.14) | 4.21 (4.04) |
+| pairs | 4000 | 3355 | 2194 | 1320 | 2935 | 13804 | 5 | 43 | 132 | 156 | 681 | 1017 |
 
-The enumerated part of a class is capped, so for large forms E and the difference are lower bounds. By whether the code is canonical (2433 of 15050 pairs are not): total (rearrangements only) [log P(R*(code)) - log P(code)].
+The enumerated part of a class is capped, so for large forms E and the difference are lower bounds. By whether the code is canonical (2056 of 14821 pairs are not): total (rearrangements only) [log P(R*(code)) - log P(code)].
 
 | prior | seen, canonical code | seen, non-canonical code | novel, canonical code | novel, non-canonical code |
 |---|---|---|---|---|
-| sym0 | 3.91 (2.15) [0.00] | 14.91 (13.75) [8.11] | 4.51 (4.18) [0.00] | 12.43 (12.00) [-3.43] |
-| fnprior_kn | 0.75 (0.56) [0.00] | 12.37 (11.76) [9.47] | 1.95 (1.30) [0.00] | 9.74 (9.47) [-2.44] |
-| hpy2 | 0.89 (0.56) [0.00] | 13.02 (11.76) [9.47] | 2.09 (1.30) [0.00] | 9.81 (9.43) [-2.47] |
-| hpy3_depth | 0.45 (0.29) [0.00] | 10.16 (9.58) [7.87] | 1.31 (1.13) [0.00] | 9.65 (9.40) [0.35] |
-| tree_ad3 | 0.13 (0.03) [0.00] | 1.58 (1.27) [-2.30] | 1.18 (0.91) [0.00] | 9.36 (8.85) [-0.08] |
-| pairs | 12025 | 1855 | 592 | 578 |
+| sym0 | 3.68 (2.13) [0.00] | 10.03 (9.76) [4.70] | 4.57 (4.21) [0.00] | 10.80 (10.55) [4.97] |
+| fnprior_kn | 0.56 (0.39) [0.00] | 8.66 (8.41) [6.68] | 1.35 (1.18) [0.00] | 8.43 (8.33) [6.50] |
+| hpy2 | 0.54 (0.39) [0.00] | 8.60 (8.41) [6.68] | 1.53 (1.18) [0.00] | 8.34 (8.23) [6.42] |
+| hpy3_depth | 0.29 (0.19) [0.00] | 6.21 (6.14) [4.81] | 1.18 (1.10) [0.00] | 8.15 (8.12) [5.81] |
+| tree_ad3 | 0.07 (0.03) [0.00] | 1.33 (1.24) [-0.56] | 1.00 (0.88) [0.00] | 7.85 (7.62) [4.54] |
+| pairs | 12225 | 1579 | 540 | 477 |
 
-Distinct test codes 923 (15050 pairs; 0 pairs not codable, left out as in the headline scores). Codes that are not canonical (R(C(K)) differs from C(K)): 356; their status {'ok': 855, 'large': 59, 'timeout': 9}. Rearrangement class size: median 2512, max 2549 (cap reached for 904); mean by node count {"1-5": 103.7, "6-9": 640.4, "10-14": 1989.2, "15-19": 2457.3, "20+": 2288.0}. Rearrangements failing the sympy identity check: 0. Full-pipeline check of random members (same class as the code): 41852/43577. fnprior as a tree table vs fnprior's own score of the test forms: {'n': 1184, 'max_abs_diff': 2.2737367544323206e-13}.
+Distinct test codes 823 (14821 pairs; 0 pairs not codable, left out as in the headline scores). Codes that are not canonical (R(C(K)) differs from C(K)): 314; their status {'ok': 716, 'timeout': 67, 'large': 40}. Rearrangement class size: median 2509, max 2549 (cap reached for 802); mean by node count {"1-5": 103.7, "6-9": 640.1, "10-14": 1986.7, "15-19": 2449.8, "20+": 2123.5}. Rearrangements failing the sympy identity check: 0. Full-pipeline check of random members (same class as the code): 40777/41816. fnprior as a tree table vs fnprior's own score of the test forms: {'n': 1076, 'max_abs_diff': 2.8421709430404007e-13}.
 
 ### Fixes: mean log P per test pair
 
-current: log P(code). (i) form-level: log P(class) - log P(valid). (ii) conditioned on canonical trees: log P(R*(code)) - log P(canonical). (iii) constrained coding: forbidden local configurations (147) get probability zero, the rest renormalised at each node.
+current: log P(code). (i) form-level: log P(class) - log P(valid). (ii) conditioned on canonical trees: log P(R*(code)) - log P(canonical). (iii) constrained coding: forbidden local configurations (150) get probability zero, the rest renormalised at each node.
 
 | fix | prior | all | seen | novel | gap | -inf pairs |
 |---|---|---|---|---|---|---|
-| current | tree_ad3 | -7.82 | -5.73 | -32.69 | 26.97 | 0 |
-| current | hpy3_depth | -12.99 | -10.89 | -37.93 | 27.04 | 0 |
-| current | hpy2 | -15.74 | -13.53 | -41.90 | 28.37 | 0 |
-| current | fnprior_kn | -15.74 | -13.53 | -41.91 | 28.38 | 0 |
-| current | sym0 | -25.78 | -22.98 | -58.97 | 35.99 | 0 |
-| i_form | tree_ad3 | -7.12 | -5.41 | -27.47 | 22.07 | 0 |
-| i_form | hpy3_depth | -10.96 | -9.14 | -32.49 | 23.35 | 0 |
-| i_form | hpy2 | -12.95 | -11.01 | -35.98 | 24.97 | 0 |
-| i_form | fnprior_kn | -13.15 | -11.22 | -36.10 | 24.88 | 0 |
-| i_form | sym0 | -19.25 | -16.69 | -49.65 | 32.96 | 0 |
-| ii_canonical | tree_ad3 | -8.02 | -5.94 | -32.64 | 26.70 | 0 |
-| ii_canonical | hpy3_depth | -11.77 | -9.60 | -37.52 | 27.92 | 0 |
-| ii_canonical | hpy2 | -14.31 | -11.91 | -42.76 | 30.85 | 0 |
-| ii_canonical | fnprior_kn | -14.31 | -11.91 | -42.77 | 30.85 | 0 |
-| ii_canonical | sym0 | -23.23 | -20.21 | -58.99 | 38.77 | 0 |
-| iii_constrained | tree_ad3 | -8.08 | -6.03 | -32.60 | 26.56 | 9 |
-| iii_constrained | hpy3_depth | -11.99 | -9.84 | -37.68 | 27.84 | 9 |
-| iii_constrained | fnprior_kn | -14.64 | -12.27 | -43.08 | 30.82 | 9 |
-| iii_constrained | hpy2 | -14.64 | -12.27 | -43.08 | 30.81 | 9 |
-| iii_constrained | sym0 | -21.96 | -19.25 | -54.39 | 35.14 | 9 |
+| current | tree_ad3 | -7.18 | -5.56 | -29.15 | 23.59 | 0 |
+| current | hpy3_depth | -11.24 | -9.50 | -34.78 | 25.28 | 0 |
+| current | hpy2 | -14.03 | -12.20 | -38.81 | 26.61 | 0 |
+| current | fnprior_kn | -14.04 | -12.20 | -38.90 | 26.69 | 0 |
+| current | sym0 | -23.74 | -21.45 | -54.89 | 33.44 | 0 |
+| i_form | tree_ad3 | -6.69 | -5.34 | -24.94 | 19.60 | 0 |
+| i_form | hpy3_depth | -10.03 | -8.54 | -30.33 | 21.80 | 0 |
+| i_form | fnprior_kn | -12.32 | -10.71 | -34.21 | 23.50 | 0 |
+| i_form | hpy2 | -12.34 | -10.74 | -34.08 | 23.34 | 0 |
+| i_form | sym0 | -18.27 | -16.18 | -46.54 | 30.36 | 0 |
+| ii_canonical | tree_ad3 | -7.02 | -5.56 | -26.96 | 21.40 | 0 |
+| ii_canonical | hpy3_depth | -10.36 | -8.77 | -31.88 | 23.10 | 0 |
+| ii_canonical | hpy2 | -12.82 | -11.15 | -35.51 | 24.36 | 0 |
+| ii_canonical | fnprior_kn | -12.82 | -11.15 | -35.55 | 24.40 | 0 |
+| ii_canonical | sym0 | -21.46 | -19.28 | -50.93 | 31.65 | 0 |
+| iii_constrained | tree_ad3 | -7.06 | -5.62 | -26.74 | 21.12 | 8 |
+| iii_constrained | hpy3_depth | -10.51 | -8.95 | -31.82 | 22.87 | 8 |
+| iii_constrained | hpy2 | -13.08 | -11.44 | -35.49 | 24.05 | 8 |
+| iii_constrained | fnprior_kn | -13.08 | -11.44 | -35.54 | 24.10 | 8 |
+| iii_constrained | sym0 | -19.64 | -17.74 | -45.59 | 27.85 | 8 |
 
-Normalisers: sym0: P(valid) 0.403, P(canonical) 0.186, fnprior_kn: P(valid) 0.987, P(canonical) 0.703, hpy2: P(valid) 0.987, P(canonical) 0.699, hpy3_depth: P(valid) 0.998, P(canonical) 0.787, tree_ad3: P(valid) 1.000, P(canonical) 0.909.
+Normalisers: sym0: P(valid) 0.423, P(canonical) 0.196, fnprior_kn: P(valid) 0.991, P(canonical) 0.747, hpy2: P(valid) 0.991, P(canonical) 0.747, hpy3_depth: P(valid) 0.999, P(canonical) 0.836, tree_ad3: P(valid) 1.000, P(canonical) 0.933.
 
 ### (iii) constrained priors: properness and residual mass
 
 | prior | P(finite) | node total min / max | canonical | non-canonical | no variable | sampled-support mass | test codes forbidden |
 |---|---|---|---|---|---|---|---|
-| sym0 | 1.000000 | 1.000000 / 1.000000 | 0.358 | 0.329 | 0.119 | 0.809 | 12 |
-| fnprior_kn | 1.000000 | 1.000000 / 1.000000 | 0.682 | 0.284 | 0.013 | 1.000 | 12 |
-| hpy2 | 1.000000 | 1.000000 / 1.000000 | 0.680 | 0.288 | 0.013 | 1.000 | 12 |
-| hpy3_depth | 1.000000 | 1.000000 / 1.000000 | 0.784 | 0.211 | 0.002 | 1.000 | 12 |
-| tree_ad3 | 1.000000 | 1.000000 / 1.000000 | 0.906 | 0.090 | 0.000 | 1.000 | 12 |
+| sym0 | 1.000000 | 1.000000 / 1.000000 | 0.386 | 0.247 | 0.114 | 0.749 | 10 |
+| fnprior_kn | 1.000000 | 1.000000 / 1.000000 | 0.717 | 0.244 | 0.009 | 1.000 | 10 |
+| hpy2 | 1.000000 | 1.000000 / 1.000000 | 0.719 | 0.244 | 0.009 | 1.000 | 10 |
+| hpy3_depth | 1.000000 | 1.000000 / 1.000000 | 0.832 | 0.162 | 0.001 | 1.000 | 10 |
+| tree_ad3 | 1.000000 | 1.000000 / 1.000000 | 0.926 | 0.066 | 0.000 | 1.000 | 10 |
 
