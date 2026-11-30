@@ -70,7 +70,10 @@ jobs:
         run: |
           TARGETS=$(python -c "import yaml; c = yaml.safe_load(open('config/config.yaml'))['mechprior']; print(' '.join(f'results/mechprior/corpora/${{ matrix.setting }}_{k}.json' for k in c['classes']))")
           echo "targets: $TARGETS"
-          snakemake --use-conda --cores 4 --rerun-triggers=mtime $TARGETS --allowed-rules mechprior_shard mechprior_corpus
+          # forced: the committed corpora would otherwise count as up to date in a fresh checkout (their keys
+          # come from the canonicaliser, so they must be rebuilt whenever it changes)
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $TARGETS --forcerun mechprior_shard mechprior_corpus \
+            --allowed-rules mechprior_shard mechprior_corpus
       - uses: actions/upload-artifact@v4
         with:
           name: mechprior-corpora-${{ matrix.setting }}

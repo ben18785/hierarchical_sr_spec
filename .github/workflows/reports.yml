@@ -1,0 +1,117 @@
+# Reports that need the files of several earlier Actions runs: the core run
+# directories (.github/workflows/core.yml), the look-alike evidence shards of
+# both designs (lookalike.yml) and the property-tilted prior samples
+# (propprior.yml). The artifacts are downloaded by run id; then
+#   lookalike_report, lookalike_tempering  -> results/grammar/lookalike*.md/json
+#   propprior_report                       -> results/grammar/propprior.md/json
+#   paper1_report                          -> results/paper1 (tables, figures)
+# are built and uploaded as the artifact reports. Nothing here fetches data.
+#
+# Started by pushing a change to .github/reports-trigger whose last line names
+# the runs: [core=<id> lookalike=<id> lookalike_c7=<id> propprior=<id>]; a
+# missing id skips the reports that need it.
+name: reports
+on:
+  push:
+    paths:
+      - ".github/reports-trigger"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+defaults:
+  run:
+    shell: bash -el {0}
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "pyyaml" "numpy==2.5.5"
+      - name: download artifacts
+        id: dl
+        run: |
+          L=$(tail -n 1 .github/reports-trigger)
+          getid() { echo "$L" | sed -n "s/.*[[ ]$1=\([0-9]*\).*/\1/p"; }
+          CORE=$(getid core); LA=$(getid lookalike); LA7=$(getid lookalike_c7); PP=$(getid propprior)
+          echo "core=$CORE lookalike=$LA lookalike_c7=$LA7 propprior=$PP"
+          R=${{ github.repository }}
+          mkdir -p tmp
+          if [ -n "$CORE" ]; then
+            gh run download "$CORE" -R "$R" -n core-prep -D .
+            gh run download "$CORE" -R "$R" -p 'core-run-*' -D tmp/core
+            for d in tmp/core/*; do cp -R "$d"/. results/grammar/; done
+          fi
+          if [ -n "$LA" ]; then
+            mkdir -p results/lookalike/shards
+            gh run download "$LA" -R "$R" -p 'lookalike-shards-*' -D tmp/la
+            find tmp/la -name '*.npz' -exec cp {} results/lookalike/shards/ \;
+            echo "$LA" > results/lookalike/RUN_ID
+          fi
+          if [ -n "$LA7" ]; then
+            mkdir -p results/lookalike_c7/shards
+            gh run download "$LA7" -R "$R" -p 'lookalike-c7-shards-*' -D tmp/la7
+            find tmp/la7 -name '*.npz' -exec cp {} results/lookalike_c7/shards/ \;
+            echo "$LA7" > results/lookalike_c7/RUN_ID
+          fi
+          if [ -n "$PP" ]; then
+            mkdir -p results/propprior/samples
+            gh run download "$PP" -R "$R" -p 'propprior-samples-*' -D tmp/pp
+            for d in tmp/pp/*; do cp -R "$d"/. results/propprior/samples/; done
+            echo "$PP" > results/propprior/RUN_ID
+          fi
+          rm -rf tmp
+          echo "core=$CORE" >> "$GITHUB_OUTPUT"; echo "la=$LA" >> "$GITHUB_OUTPUT"
+          echo "la7=$LA7" >> "$GITHUB_OUTPUT"; echo "pp=$PP" >> "$GITHUB_OUTPUT"
+          ls results/lookalike/shards 2>/dev/null | wc -l; ls results/lookalike_c7/shards 2>/dev/null | wc -l
+          ls results/propprior/samples 2>/dev/null | wc -l
+      - name: order mtimes of downloaded files (upstream first)
+        run: |
+          for g in "hsr/data/corpus_mech_*.json" results/grammar/generalised.json "results/grammar/*/folds.json" \
+                   "results/grammar/hpyv/trees*.json" results/grammar/hpyv/sources.json results/grammar/temporal/trees.json \
+                   "results/grammar/*/ours.json" "results/grammar/*/fnprior.json" "results/grammar/*/hpy.json" \
+                   "results/grammar/*/hpyv_*.json" "results/grammar/*/hpyvt_*.json" "results/grammar/*/table*" \
+                   "results/grammar/hpyv/calib_*.json" "results/propprior/inputs/*" "results/lookalike*/design.json" \
+                   "results/lookalike*/shards/*" "results/lookalike*/RUN_ID" "results/propprior/samples/*/*" \
+                   results/propprior/RUN_ID; do
+            for f in $g; do [ -e "$f" ] && touch "$f"; done
+            sleep 1
+          done
+      - name: reports
+        run: |
+          T=""
+          if [ -n "${{ steps.dl.outputs.core }}" ] && [ -n "${{ steps.dl.outputs.la }}" ] && [ -n "${{ steps.dl.outputs.la7 }}" ]; then
+            T="$T results/grammar/lookalike.md results/grammar/lookalike_tempering.md"
+            if [ -n "${{ steps.dl.outputs.pp }}" ]; then T="$T results/grammar/propprior.md"; fi
+          fi
+          echo "targets: $T"
+          snakemake --use-conda --cores 2 --keep-going --rerun-triggers=mtime $T \
+            --allowed-rules lookalike_report lookalike_tempering propprior_report
+          # paper-1 tables and figures from the committed extracts and reports (and the ones just built)
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime paper1 --forcerun paper1_report \
+            --allowed-rules paper1_report paper1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            results/grammar/lookalike*.md
+            results/grammar/lookalike*.json
+            results/grammar/propprior.md
+            results/grammar/propprior.json
+            results/lookalike/RUN_ID
+            results/lookalike_c7/RUN_ID
+            results/propprior/RUN_ID
+            results/paper1/
