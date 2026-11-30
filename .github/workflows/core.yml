@@ -1,0 +1,226 @@
+# Core comparison runs on GitHub Actions: the generalised map, the folds of
+# every LOSO, hold-out, mechanism hold-out and temporal run, every prior's
+# scores on each run, and the reports and committed inputs built from them.
+# Written for the adoption of the canon branch (corpora rewritten by the new
+# canonicaliser), which makes every downstream number out of date. Every step
+# is a Snakemake target (pinned conda envs); jobs pass files on as artifacts:
+#
+#   prep    generalised map, mechanism-form corpora (hsr/data/corpus_mech_*.json,
+#           rebuilt: their keys come from the canonicaliser), folds of every run,
+#           tree codes, source labels                          -> core-prep
+#   score   one matrix job per run (all priors: ours, fnprior, hpy, hpyv
+#           variants; tables), plus one job for the calibration fits
+#                                                            -> core-run-<run>
+#   report  loso.md, holdout, temporal, blend, mechanisms, mechanism_forms
+#           reports, and the committed inputs of the downstream experiments:
+#           results/mechprior/lit.json.gz, results/propprior/inputs,
+#           results/learncurve/design.json, results/subfield/design.json.xz,
+#           results/lookalike{,_c7}/design.json, results/paper1/data
+#                                                            -> core-report
+#
+# Nothing here fetches data. workflow_dispatch needs the file on the default
+# branch; until then a run is started by pushing a change to .github/core-trigger
+# on a branch (free text; a last line containing [only=<run> <run> ...] runs the
+# score job of those runs only, e.g. [only=loso_modeldb_equal calib]).
+name: core
+on:
+  push:
+    paths:
+      - ".github/core-trigger"
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash -el {0}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.mk.outputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - id: mk
+        run: |
+          ONLY=$(tail -n 1 .github/core-trigger | sed -n 's/.*\[only=\([a-z0-9_ ]*\)\].*/\1/p')
+          RUNS=$(python3 - "$ONLY" <<'EOF'
+          import json, sys, yaml
+          c = yaml.safe_load(open("config/config.yaml"))
+          loso = ["biomodels", "sabiork", "cellml", "curvelib", "biocat", "biomodels_nc", "thermal", "ecocurves",
+                  "modeldb", "nlmixr2lib", "allodb", "jws"]
+          runs = [f"loso_{t}_{w}" for t in loso for w in ("equal", "pooled")]
+          runs += [f"holdout_{w}" for w in ("equal", "pooled")] + [f"mechholdout_{w}" for w in ("equal", "pooled")]
+          runs += [f"temporal_{y}_{w}" for y in c["temporal"]["cutoffs"] for w in c["temporal"]["weightings"]]
+          runs += ["calib"]
+          only = sys.argv[1].split()
+          print(json.dumps([r for r in runs if not only or r in only]))
+          EOF
+          )
+          echo "runs=$RUNS" >> "$GITHUB_OUTPUT"
+          echo "runs: $RUNS"
+
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "pyyaml"
+      - name: generalised map, mechanism forms, folds, tree codes
+        run: |
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime \
+            results/grammar/hpyv/trees.json results/grammar/hpyv/trees_holdout.json results/grammar/hpyv/trees_mech.json \
+            results/grammar/temporal/trees.json results/grammar/hpyv/sources.json \
+            hsr/data/corpus_mech_enzyme.json hsr/data/corpus_mech_compartment.json hsr/data/corpus_mech_temperature.json \
+            --forcerun mechanism_forms \
+            --allowed-rules generalised mechanism_forms loso_folds holdout_folds mechholdout_folds temporal_folds folds \
+              transfer_folds hpyv_trees hpyv_trees_holdout hpyv_trees_mech temporal_trees hpyv_sources
+          git status --short hsr/data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-prep
+          path: |
+            hsr/data/corpus_mech_*.json
+            results/grammar/generalised.json
+            results/grammar/*/folds.json
+            results/grammar/hpyv/trees*.json
+            results/grammar/hpyv/sources.json
+            results/grammar/temporal/trees.json
+
+  score:
+    needs: [plan, prep]
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        run: ${{ fromJson(needs.plan.outputs.runs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-prep
+          path: .
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "pyyaml"
+      - name: order mtimes of downloaded files (upstream first)
+        run: |
+          for g in "hsr/data/corpus_mech_*.json" results/grammar/generalised.json "results/grammar/*/folds.json" \
+                   "results/grammar/hpyv/trees*.json" results/grammar/hpyv/sources.json results/grammar/temporal/trees.json; do
+            for f in $g; do [ -e "$f" ] && touch "$f"; done
+            sleep 1
+          done
+      - name: scores
+        run: |
+          R=${{ matrix.run }}
+          V=$(python -c "import yaml; h = yaml.safe_load(open('config/config.yaml'))['hpyv']; print(' '.join(h.get('run') or h['variants']))")
+          if [ "$R" = "calib" ]; then
+            T=""
+            for v in $V fnprior_kn; do T="$T results/grammar/hpyv/calib_$v.json"; done
+          else
+            T="results/grammar/$R/table_v.json results/grammar/$R/table.md"
+          fi
+          echo "targets: $T"
+          # 3 cores: adaptor fits are memory-hungry
+          snakemake --use-conda --cores 3 --keep-going --rerun-triggers=mtime $T \
+            --allowed-rules grammar_scores fnprior_scores hpy_scores hpyv_scores temporal_hpyv_scores hpyv_table_run \
+              temporal_table_run grammar_table_run hpyv_variant hpyv_calib
+      - if: always()
+        name: collect
+        run: |
+          mkdir -p out
+          if [ "${{ matrix.run }}" = "calib" ]; then
+            mkdir -p out/hpyv && cp results/grammar/hpyv/calib_*.json out/hpyv/ || true
+          else
+            mkdir -p out/${{ matrix.run }} && find results/grammar/${{ matrix.run }} -maxdepth 1 -type f ! -name folds.json \
+              -exec cp {} out/${{ matrix.run }}/ \;
+          fi
+          ls -la out/*
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-run-${{ matrix.run }}
+          path: out/
+          if-no-files-found: warn
+
+  report:
+    needs: [prep, score]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: core-prep
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: core-run-*
+          path: results/grammar
+          merge-multiple: true
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "pyyaml" "numpy==2.5.5"
+      - name: order mtimes of downloaded files (upstream first)
+        run: |
+          for g in "hsr/data/corpus_mech_*.json" results/grammar/generalised.json "results/grammar/*/folds.json" \
+                   "results/grammar/hpyv/trees*.json" results/grammar/hpyv/sources.json results/grammar/temporal/trees.json \
+                   "results/grammar/*/ours.json" "results/grammar/*/fnprior.json" "results/grammar/*/hpy.json" \
+                   "results/grammar/*/hpyv_*.json" "results/grammar/*/hpyvt_*.json" "results/grammar/*/table*" \
+                   "results/grammar/hpyv/calib_*.json"; do
+            for f in $g; do [ -e "$f" ] && touch "$f"; done
+            sleep 1
+          done
+      - name: reports and downstream inputs
+        run: |
+          echo "${{ github.run_id }}" > results/grammar/CORE_RUN_ID
+          snakemake --use-conda --cores 2 --keep-going --rerun-triggers=mtime \
+            results/grammar/loso.md results/grammar/holdout.md results/grammar/temporal.md results/grammar/blend.md \
+            results/grammar/mechanisms.md results/grammar/mechanism_forms.md \
+            results/mechprior/lit.json.gz propprior_inputs results/learncurve/design.json \
+            results/lookalike/design.json results/lookalike_c7/design.json \
+            results/paper1/data/corpus.json results/paper1/data/logp_size.json results/paper1/data/loso.json \
+            results/paper1/data/temporal.json results/paper1/data/diagnostics.json \
+            --allowed-rules loso_table holdout_report temporal_report blend_report mechanisms_report \
+              mechanism_forms_report mechprior_bundle propprior_input propprior_inputs learncurve_design \
+              lookalike_design lookalike_c7_design paper1_data
+          # the subfield design reads the learncurve design and the propprior inputs built above
+          snakemake --use-conda --cores 2 --rerun-triggers=mtime results/subfield/design.json.xz \
+            --allowed-rules subfield_design
+          for f in holdout temporal blend mechanisms; do echo "## $f" >> "$GITHUB_STEP_SUMMARY"; head -c 20000 results/grammar/$f.md >> "$GITHUB_STEP_SUMMARY"; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-report
+          path: |
+            results/grammar/CORE_RUN_ID
+            results/grammar/*.md
+            results/grammar/*.json
+            hsr/data/corpus_mech_*.json
+            results/mechprior/lit.json.gz
+            results/propprior/inputs/
+            results/learncurve/design.json
+            results/subfield/design.json.xz
+            results/lookalike/design.json
+            results/lookalike_c7/design.json
+            results/paper1/data/

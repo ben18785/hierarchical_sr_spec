@@ -425,10 +425,12 @@ def report(md, js, notes, *args):
          "(unbiased).", ""]
     L += ["## Summary", "",
           "Non-canonical share: forward-sample mass on trees that have a form but are not its canonical tree. "
-          "Delta: mean log P(class) - log P(code) over seen / novel test pairs. Gap: mean seen minus mean novel "
-          "log P under the current scores, (i) and (ii).", "",
-          "| run | prior | non-canonical share | delta seen | delta novel | all: current / (i) / (ii) | gap: current / (i) / (ii) |",
-          "|---|---|---|---|---|---|---|"]
+          "Delta: mean log P(class) - log P(code) over seen / novel test pairs. Headline score: fix (ii), the "
+          "prior conditioned on canonical trees, log P(R*(code)) - log P(canonical) (adopted with the canon "
+          "branch); current: log P(code); (i): the form-level prior. All, seen, novel: mean log P per test pair; "
+          "gap: mean seen minus mean novel.", "",
+          "| run | prior | non-canonical share | delta seen | delta novel | (ii) all / seen / novel | gap (ii) | all: current / (i) | gap: current / (i) |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for R in runs:
         for p in R["priors"]:
             m = R["mass"][p]
@@ -437,8 +439,10 @@ def report(md, js, notes, *args):
             sm = R["summary"]
             L.append(f"| {R['run']} | {p} | {_fmt(nc / (c + nc), 3)} | {_fmt(ds['seen all']['delta'])} | "
                      f"{_fmt(ds['novel all']['delta'])} | "
-                     + " / ".join(_fmt(sm[f][p]["all"]) for f in ("current", "i_form", "ii_canonical")) + " | "
-                     + " / ".join(_fmt(sm[f][p]["gap"]) for f in ("current", "i_form", "ii_canonical")) + " |")
+                     + " / ".join(_fmt(sm["ii_canonical"][p][k]) for k in ("all", "seen", "novel")) + " | "
+                     + _fmt(sm["ii_canonical"][p]["gap"]) + " | "
+                     + " / ".join(_fmt(sm[f][p]["all"]) for f in ("current", "i_form")) + " | "
+                     + " / ".join(_fmt(sm[f][p]["gap"]) for f in ("current", "i_form")) + " |")
     L.append("")
     with open(notes) as fh:
         L += [fh.read().rstrip(), ""]
