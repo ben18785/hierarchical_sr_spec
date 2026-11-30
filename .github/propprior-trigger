@@ -1,1 +1,2 @@
 run 1: forward samples and phi for every committed input (hpy3_depth, fnprior_kn, tree_ad3)
+run 2: canon-mapped corpora (inputs from core run 46403442553)

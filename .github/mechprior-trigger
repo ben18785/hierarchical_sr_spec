@@ -1,3 +1,4 @@
 run 1: mechanism-derived prior component (corpora, tree codes, P_mech fits, report)
 run 2: compartment Laplace solve with pivoting (run 46199109836 failed on a zero pivot)
 run 3: training lists shuffled with a fixed seed (run 46201140861: sorted lists gave poorer refits); Bref as mixture control
+run 4: canon-mapped corpora (lit.json.gz from core run 46403442553; mechanism corpora rebuilt)
