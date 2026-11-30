@@ -70,6 +70,9 @@ jobs:
         run: |
           TARGETS=$(python -c "import yaml; c = yaml.safe_load(open('config/config.yaml'))['mechprior']; print(' '.join(f'results/mechprior/corpora/${{ matrix.setting }}_{k}.json' for k in c['classes']))")
           echo "targets: $TARGETS"
+          # each job uploads only what it built: the committed corpora (all settings) are removed first, or the
+          # merged artifacts would mix stale committed files with fresh ones
+          rm -f results/mechprior/corpora/*.json
           # forced: the committed corpora would otherwise count as up to date in a fresh checkout (their keys
           # come from the canonicaliser, so they must be rebuilt whenever it changes)
           snakemake --use-conda --cores 4 --rerun-triggers=mtime $TARGETS --forcerun mechprior_shard mechprior_corpus \
@@ -144,6 +147,9 @@ jobs:
           path: results/mechprior
       - name: fits
         run: |
+          # each job uploads only the fits it computed (the committed fits are removed first; otherwise every job's
+          # artifact carries the stale committed copies of the other groups' fits and the merge mixes them)
+          rm -rf results/mechprior/fits
           # 3 cores: the equally weighted fits train on about 250,000 trees each
           snakemake --use-conda --cores 3 --rerun-triggers=mtime results/mechprior/fits/group_${{ matrix.group }}.done \
             --allowed-rules mechprior_trees_all mechprior_folds mechprior_hpyv mechprior_fnprior mechprior_group hpyv_variant
@@ -181,6 +187,7 @@ jobs:
         with:
           name: mechprior-trees
           path: results/mechprior
+      - run: rm -rf results/mechprior/fits
       - uses: actions/download-artifact@v4
         with:
           pattern: mechprior-fits-*
