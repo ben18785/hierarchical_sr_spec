@@ -50,7 +50,7 @@ jobs:
           R=${{ github.repository }}
           mkdir -p tmp
           if [ -n "$CORE" ]; then
-            gh run download "$CORE" -R "$R" -n core-prep -D .
+            gh run download "$CORE" -R "$R" -n core-prep -D tmp/prep && cp -R tmp/prep/. .
             gh run download "$CORE" -R "$R" -p 'core-run-*' -D tmp/core
             for d in tmp/core/*; do cp -R "$d"/. results/grammar/; done
           fi

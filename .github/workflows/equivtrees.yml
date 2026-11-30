@@ -67,7 +67,7 @@ jobs:
           # core run named in the trigger's last line, [core=<run id>]
           CORE=$(tail -n 1 .github/equivtrees-trigger | sed -n 's/.*\[core=\([0-9]*\)\].*/\1/p')
           if [ -z "$CORE" ]; then echo "no [core=<run id>] in .github/equivtrees-trigger"; exit 1; fi
-          gh run download "$CORE" -R ${{ github.repository }} -n core-prep -D .
+          gh run download "$CORE" -R ${{ github.repository }} -n core-prep -D tmp_core && cp -R tmp_core/. . && rm -rf tmp_core
           touch results/grammar/generalised.json; sleep 1; touch results/grammar/*/folds.json
       - name: fits and samples
         run: |
