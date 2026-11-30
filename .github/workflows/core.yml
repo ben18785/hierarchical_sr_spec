@@ -5,7 +5,9 @@
 # canonicaliser), which makes every downstream number out of date. Every step
 # is a Snakemake target (pinned conda envs); jobs pass files on as artifacts:
 #
-#   prep    generalised map, mechanism-form corpora (hsr/data/corpus_mech_*.json,
+#   genshard  the generalised map in config generalised.shards shards (CPU-time
+#           limit per key)                                   -> core-gen-<i>
+#   prep    generalised map (merged), mechanism-form corpora (hsr/data/corpus_mech_*.json,
 #           rebuilt: their keys come from the canonicaliser), folds of every run,
 #           tree codes, source labels                          -> core-prep
 #   score   one matrix job per run (all priors: ours, fnprior, hpy, hpyv
@@ -38,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       runs: ${{ steps.mk.outputs.runs }}
+      gen: ${{ steps.mk.outputs.gen }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,12 +65,52 @@ jobs:
           )
           echo "runs=$RUNS" >> "$GITHUB_OUTPUT"
           echo "runs: $RUNS"
+          NG=$(python3 -c "import yaml; print(yaml.safe_load(open('config/config.yaml'))['generalised']['shards'])")
+          echo "gen=[$(seq -s, 0 $((NG - 1)))]" >> "$GITHUB_OUTPUT"
+
+  genshard:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.gen) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" "pyyaml"
+      - name: generalised map shard
+        run: |
+          N=$(python -c "import yaml; print(yaml.safe_load(open('config/config.yaml'))['generalised']['shards'])")
+          snakemake --use-conda --cores 2 --rerun-triggers=mtime results/grammar/generalised/shards/${{ matrix.shard }}of$N.json \
+            --allowed-rules generalised_keys generalised_shard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-gen-${{ matrix.shard }}
+          path: results/grammar/generalised/
 
   prep:
+    needs: genshard
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: core-gen-*
+          path: results/grammar/generalised
+          merge-multiple: true
+      - name: order mtimes of the shards (keys first)
+        run: |
+          touch results/grammar/generalised/keys.json; sleep 1; touch results/grammar/generalised/shards/*; sleep 1
+          ls results/grammar/generalised/shards | wc -l
       - uses: conda-incubator/setup-miniconda@v3
         with:
           miniforge-version: latest
@@ -91,6 +134,7 @@ jobs:
           path: |
             hsr/data/corpus_mech_*.json
             results/grammar/generalised.json
+            results/grammar/generalised_status.json
             results/grammar/*/folds.json
             results/grammar/hpyv/trees*.json
             results/grammar/hpyv/sources.json
@@ -214,6 +258,7 @@ jobs:
           name: core-report
           path: |
             results/grammar/CORE_RUN_ID
+            results/grammar/generalised_status.json
             results/grammar/*.md
             results/grammar/*.json
             hsr/data/corpus_mech_*.json

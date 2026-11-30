@@ -60,6 +60,13 @@ hpyv:
     form_ad3_depth: {model: adaptor, mode: root, n: 3, depth_cap: 6}
     tree_ad3_depth: {model: adaptor, mode: all, n: 3, depth_cap: 6}
 
+# generalised map (rules generalised_*; workflow/scripts/generalised_steps.py): shards (GitHub Actions
+# matrix jobs in .github/workflows/core.yml), CPU-time limit per key and step (s), wall-clock backstop factor
+generalised:
+  shards: 24
+  cpu_limit: 600
+  wall_factor: 4
+
 # Hold-out sources (hsr.grammar_compare.HOLDOUT_SOURCES): scored by the
 # `holdout` target after training every prior on all sources of
 # hsr.grammar_compare.SOURCES; never used to train any prior.

@@ -4,7 +4,8 @@
 # Snakemake target (pinned conda env workflow/envs/fnprior.yaml, and hsr.yaml for
 # the folds); the jobs pass intermediate files on as artifacts:
 #
-#   base         generalised map, folds of every run, fitted priors, forward samples
+#   base         generalised map and folds (core-prep of the core run in the trigger), fitted priors,
+#                forward samples
 #   canon        R / R* of every sampled tree (config equivtrees.jobs.canon jobs)
 #   constrained  merged canon map, forbidden configurations, constrained priors
 #   enum         per test form: class enumeration and every fix's log P (jobs.enum jobs)
@@ -19,6 +20,10 @@ on:
     paths:
       - ".github/equivtrees-trigger"
   workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
 
 defaults:
   run:
@@ -54,11 +59,21 @@ jobs:
           activate-environment: ""
           python-version: "3.12"
       - run: pip install "snakemake==9.27.2"
-      - name: folds, fits and samples
+      - name: generalised map and folds from a core run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # the generalised map is sharded (.github/workflows/core.yml); its map and folds are taken from the
+          # core run named in the trigger's last line, [core=<run id>]
+          CORE=$(tail -n 1 .github/equivtrees-trigger | sed -n 's/.*\[core=\([0-9]*\)\].*/\1/p')
+          if [ -z "$CORE" ]; then echo "no [core=<run id>] in .github/equivtrees-trigger"; exit 1; fi
+          gh run download "$CORE" -R ${{ github.repository }} -n core-prep -D .
+          touch results/grammar/generalised.json; sleep 1; touch results/grammar/*/folds.json
+      - name: fits and samples
         run: |
           T=$(python -c "import yaml; e = yaml.safe_load(open('config/config.yaml'))['equivtrees']; print(' '.join(f'results/equivtrees/{r}/samples.json' for r in e['runs']))")
           snakemake --use-conda --cores 4 --rerun-triggers=mtime $T \
-            --allowed-rules generalised holdout_folds temporal_folds loso_folds equivtrees_fit equivtrees_sample
+            --allowed-rules equivtrees_fit equivtrees_sample
       - uses: actions/upload-artifact@v4
         with:
           name: equivtrees-base

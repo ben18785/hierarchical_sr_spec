@@ -531,18 +531,62 @@ rule corpus_generalised:
         "PYTHONPATH={ROOT} python -c 'from hsr.fixed_prior import build_generalised; build_generalised()'"
 
 
-rule generalised:
-    """Literal-free generalisation of every corpus and candidate form (slow: sympy)."""
+# Literal-free generalisation of every corpus and candidate form, put in its
+# final form (hsr.grammar_compare.generalised_map: reduce_key(generalise(K))).
+# Slow (sympy; some keys take minutes), so computed in config generalised.shards
+# shards, each key under a CPU-time limit (workflow/scripts/generalised_steps.py;
+# on GitHub Actions in .github/workflows/core.yml), then merged.
+GEN_CFG = config["generalised"]
+GEN_SHARDS = [f"results/grammar/generalised/shards/{i}of{GEN_CFG['shards']}.json" for i in range(GEN_CFG["shards"])]
+
+
+rule generalised_keys:
     input:
         corpus="hsr/data/corpus.json",
         candidates="hsr/data/candidates.json",
-        code=["hsr/canonical.py"],
+        code="workflow/scripts/generalised_steps.py",
     output:
-        "results/grammar/generalised.json",
+        "results/grammar/generalised/keys.json",
     conda:
         HSR_ENV
     shell:
-        "PYTHONPATH={ROOT} python workflow/scripts/grammar_steps.py generalised {output}"
+        "PYTHONPATH={ROOT} python workflow/scripts/generalised_steps.py keys {output}"
+
+
+rule generalised_shard:
+    input:
+        keyfile="results/grammar/generalised/keys.json",
+        code=["workflow/scripts/generalised_steps.py", "hsr/canonical.py", "hsr/grammar_compare.py"],
+    output:
+        "results/grammar/generalised/shards/{i}of{n}.json",
+    wildcard_constraints:
+        i=r"\d+",
+        n=r"\d+",
+    log:
+        "results/grammar/generalised/shards/{i}of{n}.log",
+    params:
+        cpu=GEN_CFG["cpu_limit"],
+        wall=GEN_CFG["wall_factor"],
+    conda:
+        HSR_ENV
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/generalised_steps.py shard {input.keyfile} {wildcards.i} "
+        "{wildcards.n} {output} {params.cpu} {params.wall} 2>&1 | tee {log}"
+
+
+rule generalised:
+    """The merged generalised map, and its status (keys not reduced within the limit, slowest keys)."""
+    input:
+        shards=GEN_SHARDS,
+        code="workflow/scripts/generalised_steps.py",
+    output:
+        gen="results/grammar/generalised.json",
+        status="results/grammar/generalised_status.json",
+    conda:
+        HSR_ENV
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/generalised_steps.py merge {output.gen} {output.status} "
+        "{input.shards}"
 
 
 rule folds:

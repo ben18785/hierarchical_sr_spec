@@ -1,1 +1,2 @@
 run 1: every core run (LOSO, hold-out, mechanism hold-out, temporal) on the canon-mapped corpora
+run 2: generalised map sharded with per-key CPU limits (run 46384017501: the unsharded map ran over 2 h; reduce_key on 5,821 keys)
