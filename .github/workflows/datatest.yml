@@ -33,6 +33,7 @@ jobs:
     outputs:
       smk: ${{ steps.mk.outputs.smk }}
       sets: ${{ steps.mk.outputs.sets }}
+      priors: ${{ steps.mk.outputs.priors }}
       pysr_shards: ${{ steps.mk.outputs.pysr_shards }}
       pysr_jobs: ${{ steps.mk.outputs.pysr_jobs }}
       pysr_njobs: ${{ steps.mk.outputs.pysr_njobs }}

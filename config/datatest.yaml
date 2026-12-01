@@ -149,7 +149,7 @@ datatest:
       published: ["curvelib:nlraa::"]
       citation: "nlraa 1.9.10 (Miguez) maizeleafext"
       license: "GPL-3"
-  min_n: 8               # points per dataset
+  min_n: 6               # points per dataset
   min_distinct_x: 5
   folds: 5               # interpolation folds: distinct x values dealt by rank
   extrap_frac: 0.2       # extrapolation splits: the top / bottom 20% of distinct x values held out

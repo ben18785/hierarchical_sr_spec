@@ -1,2 +1,2 @@
-Data-adjudicated prior test: pilot (2 datasets per family, reduced priors), retry 1: --config after --allowed-rules
+Data-adjudicated prior test: pilot, retry 2 (plan exports the prior list; min_n 6)
 [pilot]
