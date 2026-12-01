@@ -237,6 +237,13 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
     flat prior does better still (+0.4 to +0.75); MAP choices are about even.
   - Caveat: the adjudication sets contain PySR forms fitted to all points of the same data (selection bias toward
     them in evidence and CV); Laplace evidence only.
+  - **Robustness variants** (report run 46747185908 on the same artifacts; subfield-only fits 0.14 CPU h in run
+    46743038511): tempering P^tau with tau pre-specified from the look-alike report (0.15-0.2) brings the learned priors
+    to -0.25 to -0.41 log BF vs flat (L1) and makes them beat pub by +0.2 to +0.35, but not flat; leave-one-family-out
+    picks tau = 0 (= flat) for every family for hpy2/hpy3_depth/fnprior_kn and 0-0.05 for the adaptors. The
+    subfield-conditioned prior (shared w 0.40-0.47) changes little (-2.1 to -2.4 vs flat). A LOFO mixture with flat
+    (w 0.1-0.3) reaches 0.00 to +0.01 (L1) and +0.03/+0.04 (L2). SR benchmark: all tempered/mixed variants are within
+    0.03 nats per point of flat (BMA).
 
 ## Open work, in rough priority order
 
