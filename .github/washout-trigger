@@ -2,3 +2,4 @@ Prior wash-out test (.github/workflows/washout.yml). Free text; the last line na
 mechanism hold-out priors and folds are used.
 run 1: first run on the canon-mapped corpora [core=46403442553]
 run 2: conda env path fix [core=46403442553]
+run 3: report only, with the pairwise analysis (truth vs conventional look-alike) [reuse=46654198519]

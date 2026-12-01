@@ -360,3 +360,43 @@ def censored_median(v):
     """Median of n values that may be inf (never); inf if more than half are."""
     v = np.asarray(v, float)
     return float(np.median(v)) if len(v) else None
+
+
+# ------------------------------------------------------- pairwise (truth vs conventional look-alike)
+def conventional_lookalike(L_ref, lp_ref, truth, delta):
+    """Per trajectory: the candidate with the highest reference-prior log P among the look-alikes of the
+    truth at the reference size (finite log evidence at least the truth's minus delta, truth excluded);
+    -1 if the truth's fit failed or it has no look-alike. L_ref: (T, C), lp_ref: (C,), truth: (T,)."""
+    T, C = L_ref.shape
+    out = np.full(T, -1, int)
+    for t in range(T):
+        lt = L_ref[t, truth[t]]
+        if not np.isfinite(lt):
+            continue
+        A = np.isfinite(L_ref[t]) & (L_ref[t] >= lt - delta) & np.isfinite(lp_ref)
+        A[truth[t]] = False
+        if A.any():
+            idx = np.flatnonzero(A)
+            out[t] = int(idx[np.argmax(lp_ref[idx])])
+    return out
+
+
+def pair_n(ns, d, lo):
+    """Smallest n from which the truth's posterior odds against one rival stay above 1, i.e.
+    d(n) = log evidence(truth) - log evidence(rival) > lo (the prior log-odds for the rival) at every larger
+    grid size; interpolated linearly in log n between the last failing and first passing size (the first
+    size if it passes everywhere; inf if it fails at the largest size)."""
+    ns = np.asarray(ns, float)
+    y = np.asarray(d, float) - lo
+    ok = y > 0
+    if not ok[-1]:
+        return float("inf")
+    fail = np.flatnonzero(~ok)
+    if not len(fail):
+        return float(ns[0])
+    i = int(fail[-1]) + 1
+    y0, y1 = y[i - 1], y[i]
+    if not np.isfinite(y0) or y1 <= y0:
+        return float(ns[i])
+    w = np.clip(-y0 / (y1 - y0), 0.0, 1.0)
+    return float(np.exp(np.log(ns[i - 1]) + w * (np.log(ns[i]) - np.log(ns[i - 1]))))

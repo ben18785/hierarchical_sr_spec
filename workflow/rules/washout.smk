@@ -11,7 +11,7 @@
 # The outputs are downloaded from the run's artifacts and committed (design,
 # screen, RUN_ID and the report; not the shards).
 WO = config["washout"]
-WO_REPORT_ONLY = ("jobs",)
+WO_REPORT_ONLY = ("jobs", "pair")
 WO_CFG = json.dumps({k: v for k, v in WO.items() if k not in WO_REPORT_ONLY}).replace("'", "")
 WO_RUN = f"results/grammar/{WO['run']}"
 WO_SMALL = [f"results/washout/small/{i}of{WO['shards_small']}.npz" for i in range(WO["shards_small"])]
@@ -102,8 +102,9 @@ rule washout_report:
     params:
         stem="results/grammar/washout",
         run_id="results/washout/RUN_ID",
+        pair=json.dumps(WO["pair"]).replace("'", ""),
     conda:
         "../envs/hsr.yaml"
     shell:
         "PYTHONPATH={ROOT} python workflow/scripts/washout_steps.py report {output.md} {output.json} {params.stem} "
-        "{input.design} {input.screen} {params.run_id} results/washout/small results/washout/large"
+        "{input.design} {input.screen} {params.run_id} results/washout/small results/washout/large '{params.pair}'"

@@ -5,7 +5,7 @@
     python washout_steps.py screen design.json.gz out.json small_1.npz small_2.npz ...
     python washout_steps.py large design.json.gz screen.json out.npz shard n_shards
     python washout_steps.py report out.md out.json out_fig_stem design.json.gz screen.json run_id_file \
-        small_dir large_dir
+        small_dir large_dir pair.json
 
 cfg (a JSON string or file; built by the Snakefile from config washout). prior_dir holds the mechanism
 hold-out run's prior files (<file>.json with "logprior" {prior: [[log P over the support]]}); cfg "priors"
@@ -112,9 +112,10 @@ def _f(x, nd=2):
     return "" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.{nd}f}"
 
 
-def report(out_md, out_json, fig_stem, design_path, screen_path, run_id_file, small_dir, large_dir):
+def report(out_md, out_json, fig_stem, design_path, screen_path, run_id_file, small_dir, large_dir, pair_json):
     D = _load_design(design_path)
     cfg = D["config"]
+    pair_cfg = _cfg(pair_json)
     with open(screen_path) as fh:
         S = json.load(fh)
     run_id = open(run_id_file).read().strip() if os.path.exists(run_id_file) else ""
@@ -283,6 +284,97 @@ def report(out_md, out_json, fig_stem, design_path, screen_path, run_id_file, sm
                           "n_map": {f"{p}@{tau:g}": (float(NS[(p, tau)][1][t]) if np.isfinite(NS[(p, tau)][1][t])
                                                      else None) for (p, tau) in NS}}
                          for t in range(T)]
+    # ---- pairwise: the truth against its conventional look-alike
+    pc = pair_cfg
+    i_ref = ns.index(int(pc["n_ref"]))
+    Lf = np.where(np.isnan(L), np.nan, L)
+    conv = wo.conventional_lookalike(np.where(np.isnan(L[i_ref]), -np.inf, L[i_ref]), lp[cfg["ref_prior"]], truth,
+                                     float(pc["delta"]))
+    ar = np.arange(T)
+    dpair = np.full((N, T), np.nan)
+    has = conv >= 0
+    dpair[:, has] = Lf[:, ar[has], truth[has]] - Lf[:, ar[has], conv[has]]
+    pv = has & np.all(np.isfinite(dpair), axis=0)            # both fitted at every size (rival not screened out)
+    why = {"no_lookalike_or_true_fit_failed": int((~has).sum()), "rival_missing_or_failed": int((has & ~pv).sum()),
+           "used": int(pv.sum())}
+    plo = {p: np.where(has, lp[p][np.maximum(conv, 0)] - lp[p][truth], np.nan) for p in priors}
+
+    def npair(p, tau=1.0):
+        if p == "flat" or tau == 0:
+            return np.array([wo.pair_n(ns, dpair[:, t], 0.0) if pv[t] else np.nan for t in range(T)])
+        return np.array([wo.pair_n(ns, dpair[:, t], tau * plo[p][t]) if pv[t] else np.nan for t in range(T)])
+
+    NP = {("flat", 0.0): npair("flat")}
+    for p in priors:
+        for tau in taus:
+            if tau > 0:
+                NP[(p, tau)] = npair(p, tau)
+
+    def npp(p, tau=1.0):
+        return NP[("flat", 0.0)] if (p == "flat" or tau == 0) else NP[(p, tau)]
+
+    def pblock(p, tau, g):
+        m = groups[g] & pv
+        a = npp(p, tau)[m]
+        o = {"n": int(m.sum()), "n_pair_median": med(a), "overturned_500": frac(np.isfinite(a)),
+             "at_first_n": frac(a <= ns[0])}
+        if p != "flat":
+            o["log_odds_median"] = med(tau * plo[p][m])
+            o["log_odds_pos"] = frac(plo[p][m] > 0)
+        for ref in ("flat", base):
+            if ref == p:
+                continue
+            b = npp(ref)[m]
+            r = lr(a, b)
+            o[f"log2_ratio_vs_{ref}"] = med(r)
+            o[f"extra_n_vs_{ref}"] = med(wo.capped(a, CAP) - wo.capped(b, CAP))
+            o[f"slower_vs_{ref}"] = frac(r > np.log2(1.05))
+            o[f"faster_vs_{ref}"] = frac(r < -np.log2(1.05))
+        return o
+
+    P2 = {"config": pc, "counts": why,
+          "by_stratum": {p: {f"{tau:g}": {g: pblock(p, tau, g) for g in groups}
+                             for tau in (taus if p != "flat" else [0.0]) if p == "flat" or tau > 0} for p in plist},
+          "evidence_gap_median": {g: [med(dpair[i, groups[g] & pv]) for i in range(N)] for g in groups},
+          "rival_same_consts_or_fewer": frac(np.array([la.n_consts(D["candidates"][conv[t]]) <= TF[form[t]]["n_consts"]
+                                                       for t in np.flatnonzero(pv)]))}
+
+    def pbins(x, y_p, y_ref, m):
+        out = []
+        for lo_, hi_, nm_ in zip(edges[:-1], edges[1:], lab):
+            k = m & (x > lo_) & (x <= hi_)
+            out.append({"bin": nm_, "n": int(k.sum()), "n_pair_median": med(y_p[k]), "ref_median": med(y_ref[k]),
+                        "log2_ratio": med(lr(y_p[k], y_ref[k])),
+                        "extra_n": med(wo.capped(y_p[k], CAP) - wo.capped(y_ref[k], CAP)),
+                        "never": frac(~np.isfinite(y_p[k])), "never_ref": frac(~np.isfinite(y_ref[k]))})
+        return out
+    P2["vs_log_odds"] = {p: pbins(plo[p], npp(p), npp("flat"), pv) for p in priors}
+    P2["vs_log_odds"]["learned (pooled)"] = pbins(np.concatenate([plo[p] for p in learned]),
+                                                  np.concatenate([npp(p) for p in learned]),
+                                                  np.concatenate([npp("flat")] * len(learned)),
+                                                  np.concatenate([pv] * len(learned)))
+    P2["vs_extra_log_odds"] = {p: pbins(plo[p] - plo[base], npp(p), npp(base), pv) for p in learned}
+    P2["vs_extra_log_odds"]["learned (pooled)"] = pbins(np.concatenate([plo[p] - plo[base] for p in learned]),
+                                                        np.concatenate([npp(p) for p in learned]),
+                                                        np.concatenate([npp(base)] * len(learned)),
+                                                        np.concatenate([pv] * len(learned)))
+    P2["slope"] = {}
+    for p in priors:
+        a, b = npp(p), npp("flat")
+        m = pv & np.isfinite(a) & np.isfinite(b) & (a > ns[0]) & (b > ns[0])
+        if m.sum() > 5:
+            yv = np.log2(a[m] / b[m])
+            ts = theilslopes(yv, plo[p][m])
+            P2["slope"][p] = {"n": int(m.sum()), "log2_ratio_per_nat": float(ts[0]),
+                              "spearman": float(spearmanr(plo[p][m], yv)[0])}
+    J["pairwise"] = P2
+    for t in range(T):
+        J["trajectories"][t]["conventional_lookalike"] = D["candidates"][conv[t]] if conv[t] >= 0 else None
+        J["trajectories"][t]["pair_used"] = bool(pv[t])
+        J["trajectories"][t]["pair_log_odds"] = {p: (float(plo[p][t]) if has[t] else None) for p in priors}
+        J["trajectories"][t]["evidence_gap"] = [float(x) if np.isfinite(x) else None for x in dpair[:, t]]
+        J["trajectories"][t]["n_pair"] = {f"{p}@{tau:g}": (float(NP[(p, tau)][t]) if np.isfinite(NP[(p, tau)][t])
+                                                           else None) for (p, tau) in NP if pv[t]}
     with open(out_json, "w") as fh:
         json.dump(J, fh, indent=1, default=lambda x: x.item() if hasattr(x, "item") else None)
 
@@ -333,7 +425,91 @@ def report(out_md, out_json, fig_stem, design_path, screen_path, run_id_file, sm
              f"{100 * true_fit.mean():.1f}% of (trajectory, n) pairs (by n: "
              f"{', '.join(f'{100 * true_fit[i].mean():.0f}%' for i in range(N))}).\n")
 
-    M.append("## Wash-out sample size by stratum (tau = 1)\n")
+    gl, gm, gh = strata[0], strata[len(strata) // 2], strata[-1]
+    M.append("## Main result: the truth against its conventional look-alike\n")
+    M.append(f"Conventional look-alike of a trajectory: among the candidates whose log evidence at n = {pc['n_ref']} is "
+             f"within {pc['delta']:g} nats of the truth's or better (forms the data cannot yet tell from the truth), "
+             f"the one {cfg['ref_prior']} likes best. The prior log-odds against the truth is log P(look-alike) - "
+             "log P(truth) under each prior; positive when the prior prefers the look-alike (the reviewer's case: "
+             "convention against the truth). n_pair: the n from which the truth's posterior odds against the "
+             "look-alike stay above 1, i.e. the evidence gap d(n) = log evidence(truth) - log evidence(look-alike) "
+             "exceeds the prior log-odds (interpolated in log n; '>500' not by n = 500; '5' already at n = 5). "
+             "This is unaffected by the size of the candidate set and by the screen. Trajectories used: "
+             f"{why['used']} of {T} ({why['no_lookalike_or_true_fit_failed']} without a look-alike or with a failed "
+             f"true-form fit, {why['rival_missing_or_failed']} whose look-alike has no evidence at some n, mostly "
+             f"screened out at n >= {cfg['ns_large'][0]}). The look-alike has no more constants than the truth on "
+             f"{100 * P2['rival_same_consts_or_fewer']:.0f}% of them.\n")
+    M.append(f"| stratum | prior | trajectories | log-odds against truth | share prior prefers look-alike | n_pair | "
+             f"reversed by 500 | at n = {ns[0]} | log2 n vs flat | log2 n vs {base} | extra n vs {base} | "
+             f"slower / faster than {base} |")
+    M.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for g in strata + ["seen", "novel", "all"]:
+        for p in plist:
+            o = P2["by_stratum"][p]["0" if p == "flat" else "1"][g]
+            M.append(f"| {g} | {p} | {o['n']} | {_f(o.get('log_odds_median'), 1)} | {_f(o.get('log_odds_pos'))} | "
+                     f"{_fmt_n(o['n_pair_median'])} | {_f(o['overturned_500'])} | {_f(o['at_first_n'])} | "
+                     f"{_f(o.get('log2_ratio_vs_flat'))} | {_f(o.get(f'log2_ratio_vs_{base}'))} | "
+                     f"{_f(o.get(f'extra_n_vs_{base}'), 0)} | "
+                     + (f"{_f(o.get(f'slower_vs_{base}'))} / {_f(o.get(f'faster_vs_{base}'))}" if p not in ("flat", base)
+                        else "") + " |")
+    M.append("")
+    M.append("### Exchange rate: median evidence gap d(n) (nats) between the truth and its look-alike\n")
+    M.append("A prior log-odds of k nats against the truth is overruled at the n where d(n) passes k.\n")
+    M.append("| group | " + " | ".join(f"n={n}" for n in ns) + " |")
+    M.append("|---|" + "---|" * N)
+    for g in strata + ["all"]:
+        M.append(f"| {g} | " + " | ".join(_f(v, 1) for v in P2["evidence_gap_median"][g]) + " |")
+    M.append("")
+    M.append("### Cost against the prior log-odds\n")
+    M.append("Each (trajectory, prior) binned by the prior's log-odds against the truth; n_pair under the prior against "
+             "the flat prior on the same pair and data.\n")
+    M.append("| prior | log-odds bin | trajectories | n_pair (prior) | n_pair (flat) | log2 ratio | extra n | "
+             "not reversed by 500 (prior / flat) |")
+    M.append("|---|---|---|---|---|---|---|---|")
+    for p in [base, cfg["ref_prior"], "learned (pooled)"]:
+        for b in P2["vs_log_odds"][p]:
+            if b["n"]:
+                M.append(f"| {p} | {b['bin']} | {b['n']} | {_fmt_n(b['n_pair_median'])} | {_fmt_n(b['ref_median'])} | "
+                         f"{_f(b['log2_ratio'])} | {_f(b['extra_n'], 0)} | {_f(b['never'])} / {_f(b['never_ref'])} |")
+    M.append("")
+    M.append(f"Against {base}: binned by the extra log-odds the learned prior puts against the truth beyond {base}'s.\n")
+    M.append(f"| prior | extra log-odds bin | trajectories | n_pair (prior) | n_pair ({base}) | log2 ratio | extra n | "
+             f"not reversed by 500 (prior / {base}) |")
+    M.append("|---|---|---|---|---|---|---|---|")
+    for p in [cfg["ref_prior"], "learned (pooled)"]:
+        for b in P2["vs_extra_log_odds"][p]:
+            if b["n"]:
+                M.append(f"| {p} | {b['bin']} | {b['n']} | {_fmt_n(b['n_pair_median'])} | {_fmt_n(b['ref_median'])} | "
+                         f"{_f(b['log2_ratio'])} | {_f(b['extra_n'], 0)} | {_f(b['never'])} / {_f(b['never_ref'])} |")
+    M.append("")
+    M.append(f"Slope (Theil-Sen) of log2(n_pair prior / n_pair flat) on the log-odds, over pairs where both cross after "
+             f"n = {ns[0]} and by n = {ns[-1]}:\n")
+    M.append("| prior | pairs | log2 ratio per nat | Spearman |")
+    M.append("|---|---|---|---|")
+    for p, v in P2["slope"].items():
+        M.append(f"| {p} | {v['n']} | {v['log2_ratio_per_nat']:.3f} | {v['spearman']:.2f} |")
+    M.append("")
+    M.append("### Tempering the pairwise contest\n")
+    M.append("P^tau / Z multiplies every prior log-odds by tau. n_pair medians by stratum; share reversed by 500; "
+             "median log2 ratio against the flat prior.\n")
+    M.append("| prior | tau | n_pair low | n_pair mid | n_pair high | reversed by 500 low | reversed by 500 high | "
+             "log2 n vs flat low | log2 n vs flat high |")
+    M.append("|---|---|---|---|---|---|---|---|---|")
+    for p in [cfg["ref_prior"]] + [q for q in learned if q != cfg["ref_prior"]] + [base]:
+        for tau in taus:
+            o = P2["by_stratum"]["flat"]["0"] if tau == 0 else P2["by_stratum"][p][f"{tau:g}"]
+            M.append(f"| {p} | {tau:g} | {_fmt_n(o[gl]['n_pair_median'])} | {_fmt_n(o[gm]['n_pair_median'])} | "
+                     f"{_fmt_n(o[gh]['n_pair_median'])} | {_f(o[gl]['overturned_500'])} | {_f(o[gh]['overturned_500'])} | "
+                     f"{_f(o[gl].get('log2_ratio_vs_flat', 0.0))} | {_f(o[gh].get('log2_ratio_vs_flat', 0.0))} |")
+    M.append("")
+    M.append("## Over the whole candidate set\n")
+    M.append(f"Here the truth must beat all {C} candidates at once. Even the flat prior rarely gives it P > 0.5 by "
+             f"n = {ns[-1]}, because many candidates (often the truth with extra constants) fit as well and lose "
+             "only an Occam factor that grows like log n. Most n_half values are therefore censored; the "
+             "posterior probabilities below show the trend. Caveat: at n >= "
+             f"{cfg['ns_large'][0]} the candidate set is cut to the {cfg['screen']['max_keep']} best per form at "
+             f"n = {S['screen_n']} (the cap bound for every form), so P(true) there is an upper bound.\n")
+    M.append("### Wash-out sample size by stratum (tau = 1)\n")
     M.append("Medians over trajectories. log-odds: median prior log-odds against the truth (rival vs truth); "
              f"x vs flat / x vs {base}: median paired log2 ratio of n_half (positive: the prior needs more data); "
              f"slower / faster: fraction of trajectories with n_half more than 5% above / below {base}'s.\n")
@@ -357,7 +533,7 @@ def report(out_md, out_json, fig_stem, design_path, screen_path, run_id_file, sm
         M.append(f"| {k} | " + " | ".join(f"{_fmt_n(v[p]['n_half_median'])} ({_f(v[p]['overturned_500'])})"
                                            for p in plist) + " |")
     M.append("")
-    M.append("## Cost of convention against the prior log-odds\n")
+    M.append("### Cost of convention against the prior log-odds\n")
     M.append("Each trajectory under each prior, binned by that prior's log-odds against the truth "
              "(log P(rival) - log P(truth)). n_half under the prior against the flat prior on the same data.\n")
     M.append("| prior | log-odds bin | trajectories | n_half (prior) | n_half (flat) | log2 ratio | extra n | "
@@ -387,7 +563,7 @@ def report(out_md, out_json, fig_stem, design_path, screen_path, run_id_file, sm
     for p, v in J["slope"].items():
         M.append(f"| {p} | {v['n']} | {v['log2_ratio_per_nat']:.3f} | {v['spearman']:.2f} |")
     M.append("")
-    M.append("## Tempering: the user's dial\n")
+    M.append("### Tempering: the user's dial\n")
     M.append("P_tau = P^tau / Z over the candidate set (tau = 0: flat; 1: the prior; > 1 sharper). Tempering "
              "multiplies every prior log-odds by tau. n_half medians by stratum; x vs flat: median log2 ratio of "
              "n_half against the flat prior (low: cost; high: negative = saving).\n")
@@ -405,7 +581,7 @@ def report(out_md, out_json, fig_stem, design_path, screen_path, run_id_file, sm
                      f"{_f(o[gl].get('log2_ratio_vs_flat', 0.0))} | {_f(o[gh].get('log2_ratio_vs_flat', 0.0))} | "
                      f"{_f(o[gl]['p_true_by_n'][i20], 3)} | {_f(o[gh]['p_true_by_n'][i20], 3)} |")
     M.append("")
-    M.append("## Posterior probability of the truth against n (mean over trajectories, tau = 1)\n")
+    M.append("### Posterior probability of the truth against n (mean over trajectories, tau = 1)\n")
     M.append("| stratum | prior | " + " | ".join(f"n={n}" for n in ns) + " |")
     M.append("|---|---|" + "---|" * N)
     for g in strata:
@@ -439,56 +615,69 @@ def report(out_md, out_json, fig_stem, design_path, screen_path, run_id_file, sm
         fh.write("\n".join(M))
 
     # ---- figure
-    _figure(fig_stem, J, ns, strata, cfg, lo, nh, base, taus, CAP)
+    _figure(fig_stem, J, P2, ns, strata, cfg, plo, npp, pv, base, taus, CAP)
 
 
-def _figure(stem, J, ns, strata, cfg, lo, nh, base, taus, CAP):
+def _figure(stem, J, P2, ns, strata, cfg, plo, npp, pv, base, taus, CAP):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     ref = cfg["ref_prior"]
     col = {"flat": "#52514e", base: "#eb6834", ref: "#2a78d6"}
+    scol = {strata[0]: "#eb6834", strata[-1]: "#2a78d6"}
+    if len(strata) > 2:
+        scol[strata[len(strata) // 2]] = "#1baf7a"
     ls = {strata[0]: "-", strata[-1]: "--"}
     if len(strata) > 2:
         ls[strata[len(strata) // 2]] = ":"
-    fig, ax = plt.subplots(1, 3, figsize=(13, 4))
+    fig, ax = plt.subplots(1, 4, figsize=(17, 4))
     a = ax[0]
-    for p in ["flat", base, ref]:
-        for s in [strata[0], strata[-1]]:
-            o = J["by_stratum"][p]["0" if p == "flat" else "1"][s]
-            a.plot(ns, o["p_true_by_n"], color=col[p], ls=ls[s], lw=2, marker="o", ms=4, label=f"{p}, {s}")
+    for s in strata:
+        a.plot(ns, P2["evidence_gap_median"][s], color=scol[s], lw=2, marker="o", ms=4, label=s)
+        lo_med = P2["by_stratum"][ref]["1"][s]["log_odds_median"]
+        if lo_med is not None:
+            a.axhline(lo_med, color=scol[s], lw=1, ls=":")
+    a.axhline(0, color="#c3c2b7", lw=1)
     a.set_xscale("log")
     a.set_xlabel("n (observations)")
-    a.set_ylabel("mean P(true form | data)")
-    a.set_ylim(0, 1)
-    a.set_title("(a) posterior of the truth")
-    a.legend(fontsize=7, frameon=False)
+    a.set_ylabel("median evidence gap, truth - look-alike (nats)")
+    a.set_title(f"(a) data vs prior ({ref} log-odds dotted)")
+    a.legend(fontsize=7, frameon=False, title="stratum", title_fontsize=7)
     a = ax[1]
-    x = lo[ref]
-    y = np.log2(wo.capped(nh(ref), CAP) / wo.capped(nh("flat"), CAP))
-    cens = ~np.isfinite(nh(ref))
+    x = plo[ref][pv]
+    yp, yf = npp(ref)[pv], npp("flat")[pv]
+    y = np.log2(wo.capped(yp, CAP) / wo.capped(yf, CAP))
+    cens = ~np.isfinite(yp)
     a.axhline(0, color="#c3c2b7", lw=1)
     a.axvline(0, color="#c3c2b7", lw=1)
-    a.scatter(x[~cens], y[~cens], s=12, color=col[ref], alpha=0.6, label=f"{ref}")
+    a.scatter(x[~cens], y[~cens], s=12, color=col[ref], alpha=0.6, label="reversed by 500")
     a.scatter(x[cens], y[cens], s=14, facecolors="none", edgecolors=col[ref], alpha=0.8,
-              label=f"{ref}: P>0.5 not reached by {ns[-1]}")
+              label=f"not reversed by {ns[-1]} (counted as {CAP:.0f})")
     a.set_xlabel(f"prior log-odds against the truth ({ref}, nats)")
-    a.set_ylabel("log2 n_half (prior) / n_half (flat)")
-    a.set_title("(b) cost of the prior in observations")
+    a.set_ylabel("log2 n_pair (prior) / n_pair (flat)")
+    a.set_title("(b) cost (+) or saving (-) in observations")
     a.legend(fontsize=7, frameon=False)
     a = ax[2]
-    tp = [t for t in taus]
+    for p in ["flat", base, ref]:
+        o = P2["by_stratum"][p]["0" if p == "flat" else "1"]
+        a.plot(range(len(strata)), [o[s]["overturned_500"] for s in strata], color=col[p], lw=2, marker="o", ms=5,
+               label=p)
+    a.set_xticks(range(len(strata)), [f"{s} prior" for s in strata])
+    a.set_ylim(0, 1)
+    a.set_ylabel(f"share: truth beats look-alike by n = {ns[-1]}")
+    a.set_title("(c) by prior stratum of the truth")
+    a.legend(fontsize=7, frameon=False)
+    a = ax[3]
     for s in strata:
         v = []
-        for tau in tp:
-            o = J["by_stratum"]["flat"]["0"] if tau == 0 else J["by_stratum"][ref][f"{tau:g}"]
-            m = o[s]["n_half_median"]
-            v.append(m if m is not None and np.isfinite(m) else np.nan)
-        a.plot(tp, v, color=col[ref], ls=ls.get(s, "-"), marker="o", ms=4, lw=2, label=s)
-    a.set_yscale("log")
-    a.set_xlabel("tau (prior tempering P^tau / Z)")
-    a.set_ylabel("median n_half")
-    a.set_title(f"(c) tempering {ref}")
+        for tau in taus:
+            o = P2["by_stratum"]["flat"]["0"] if tau == 0 else P2["by_stratum"][ref][f"{tau:g}"]
+            v.append(o[s]["overturned_500"])
+        a.plot(taus, v, color=scol[s], ls=ls.get(s, "-"), marker="o", ms=4, lw=2, label=s)
+    a.set_ylim(0, 1)
+    a.set_xlabel("tau (tempered prior P^tau / Z)")
+    a.set_ylabel(f"share: truth beats look-alike by n = {ns[-1]}")
+    a.set_title(f"(d) tempering {ref}")
     a.legend(fontsize=7, frameon=False, title="stratum", title_fontsize=7)
     for a in ax:
         a.spines[["top", "right"]].set_visible(False)

@@ -15,7 +15,9 @@
 #
 # Nothing here fetches data. workflow_dispatch needs the file on the default
 # branch; until then a run is started by pushing a change to .github/washout-trigger
-# on a branch (free text; the last line must contain [core=<run id>]).
+# on a branch (free text; the last line must contain [core=<run id>]). A last line
+# containing [reuse=<run id>] instead skips the fits and rebuilds only the report
+# from that run's artifacts.
 name: washout
 on:
   push:
@@ -36,10 +38,13 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       jobs: ${{ steps.mk.outputs.jobs }}
+      reuse: ${{ steps.mk.outputs.reuse }}
     steps:
       - uses: actions/checkout@v4
       - id: mk
         run: |
+          REUSE=$(tail -n 1 .github/washout-trigger | sed -n 's/.*\[reuse=\([0-9]*\)\].*/\1/p')
+          echo "reuse=$REUSE" >> "$GITHUB_OUTPUT"
           NJ=$(python3 -c "import re; s = open('config/config.yaml').read().split('\nwashout:')[1]; print(re.search(r'\n  jobs: (\d+)', s).group(1))")
           echo "jobs=[$(seq -s, 0 $((NJ - 1)))]" >> "$GITHUB_OUTPUT"
           echo "$NJ jobs"
@@ -55,7 +60,8 @@ jobs:
       - run: pytest -q tests/test_washout.py
 
   design:
-    needs: tests
+    needs: [plan, tests]
+    if: needs.plan.outputs.reuse == ''
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -200,29 +206,27 @@ jobs:
           path: results/washout/large/
 
   report:
-    needs: large
+    needs: [plan, large]
+    if: always() && (needs.large.result == 'success' || needs.plan.outputs.reuse != '')
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REUSE: ${{ needs.plan.outputs.reuse }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: washout-design
-          path: results
-      - uses: actions/download-artifact@v4
-        with:
-          name: washout-screen
-          path: results/washout
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: washout-small-*
-          path: results/washout/small
-          merge-multiple: true
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: washout-large-*
-          path: results/washout/large
-          merge-multiple: true
+      - name: artifacts
+        run: |
+          R=${REUSE:-${{ github.run_id }}}
+          mkdir -p results/washout/small results/washout/large tmp
+          gh run download "$R" -R ${{ github.repository }} -n washout-design -D results
+          gh run download "$R" -R ${{ github.repository }} -n washout-screen -D results/washout
+          gh run download "$R" -R ${{ github.repository }} -p 'washout-small-*' -D tmp/small
+          gh run download "$R" -R ${{ github.repository }} -p 'washout-large-*' -D tmp/large
+          find tmp/small -name '*.npz' -exec cp {} results/washout/small/ \;
+          find tmp/large -name '*.npz' -exec cp {} results/washout/large/ \;
+          rm -rf tmp
+          echo "$R" > results/washout/RUN_ID
       - uses: conda-incubator/setup-miniconda@v3
         with:
           miniforge-version: latest
@@ -235,7 +239,6 @@ jobs:
           touch results/grammar/mechholdout_equal/*.json; sleep 1; touch results/washout/design.json.gz
           sleep 1; touch results/washout/small/*.npz; sleep 1; touch results/washout/screen.json
           sleep 1; touch results/washout/large/*.npz
-          echo "${{ github.run_id }}" > results/washout/RUN_ID
       - name: report
         run: snakemake --use-conda --cores 1 --rerun-triggers=mtime washout --allowed-rules washout_report washout
       - uses: actions/upload-artifact@v4

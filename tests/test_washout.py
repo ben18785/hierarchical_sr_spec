@@ -99,3 +99,20 @@ def test_screen_keeps_truth_and_close_candidates():
     assert s["diag"]["0"]["max_excluded_log_post"] == pytest.approx(-50 - np.log1p(np.exp(-1) + np.exp(-30) + np.exp(-50)),
                                                                      abs=1e-6)
     assert wo.large_union(s) == [0, 1, 3]
+
+
+def test_conventional_lookalike_picks_highest_prior_lookalike():
+    L = np.array([[0.0, -1.0, -5.0, 0.5], [np.nan, 0.0, 0.0, 0.0]])
+    lp = np.log(np.array([0.1, 0.2, 0.6, 0.1]))
+    c = wo.conventional_lookalike(np.where(np.isnan(L), -np.inf, L), lp, np.array([0, 0]), 2.0)
+    assert c[0] == 1            # 2 is not a look-alike (5 nats behind); 1 beats 3 on the prior
+    assert c[1] == -1           # truth's fit failed
+
+
+def test_pair_n():
+    d = np.array([-3.0, -1.0, 1.0, 3.0, 5.0, 7.0, 9.0])
+    assert wo.pair_n(NS, d, 0.0) == pytest.approx(np.sqrt(10 * 20))
+    assert wo.pair_n(NS, d, -10.0) == 5.0
+    assert np.isinf(wo.pair_n(NS, d, 10.0))
+    # prior log-odds 4 against the truth: crossing between 50 (3) and 100 (5)
+    assert wo.pair_n(NS, d, 4.0) == pytest.approx(np.sqrt(50 * 100))
