@@ -1,7 +1,7 @@
 ## Notes
 
-* **Canonicaliser fix (branch `canon`, not merged).** Every key here, literature and mechanism, is canonicalised by the
-  canonicaliser on `themes`. The fix on `canon` removes redundant constants in rank-deficient forms, re-canonicalises
+* **Canonicaliser fix (branch `canon`, merged into `themes` on 2026-12-01; this report uses the canon-mapped corpora).**
+  Every key here, literature and mechanism, is canonicalised by the canonicaliser on `themes`. The fix on `canon` removes redundant constants in rank-deficient forms, re-canonicalises
   keys to a fixed point and replaces the wall-clock limit by a CPU-time limit. Where it would change these results:
   (i) literature keys with redundant constants would merge with their identifiable family, so some mechanism forms
   now counted novel could become seen, and the seen / novel split of every test set shifts; (ii) the mechanism forms
