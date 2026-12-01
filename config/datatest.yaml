@@ -161,9 +161,9 @@ datatest:
     niterations: 40
     populations: 15
     maxsize: 20
-    shards: 24
+    shards: 8
   samples:
-    n: 4000              # forward samples per (set, prior)
+    n: 10000             # forward samples per (set, prior)
     priors_L1: [sym0, tree_ad3, hpy3_depth]   # proposals of the SR benchmark (c)
     priors_L2: [sym0]                          # sym0 proposals of the adjudication candidate sets
     cpu_limit: 5         # s per canonicalisation of a sampled tree

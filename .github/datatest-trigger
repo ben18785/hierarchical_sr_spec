@@ -1,2 +1,1 @@
-Data-adjudicated prior test: pilot, retry 2 (plan exports the prior list; min_n 6)
-[pilot]
+Data-adjudicated prior test: full run (pilot run 46660243664 passed every stage except the JSON dump of the report)

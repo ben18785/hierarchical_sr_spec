@@ -39,11 +39,21 @@ def _load(p):
         return json.load(fh)
 
 
+def _np_default(o):
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, set):
+        return sorted(o)
+    raise TypeError(type(o).__name__)
+
+
 def _dump(obj, p, indent=None):
     os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
     op = lzma.open if p.endswith(".xz") else open
     with op(p, "wt") as fh:
-        json.dump(obj, fh, indent=indent, separators=None if indent else (",", ":"))
+        json.dump(obj, fh, indent=indent, separators=None if indent else (",", ":"), default=_np_default)
 
 
 def _cfg(arg):
