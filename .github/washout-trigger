@@ -1,0 +1,3 @@
+Prior wash-out test (.github/workflows/washout.yml). Free text; the last line names the core run whose
+mechanism hold-out priors and folds are used.
+run 1: first run on the canon-mapped corpora [core=46403442553]

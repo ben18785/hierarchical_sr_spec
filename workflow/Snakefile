@@ -1639,3 +1639,6 @@ include: "rules/equivtrees.smk"
 
 # subfield-conditioned prior (config subfield)
 include: "rules/subfield.smk"
+
+# prior wash-out test (config washout)
+include: "rules/washout.smk"

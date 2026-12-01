@@ -1,0 +1,251 @@
+# Prior wash-out test (hsr.washout; workflow/rules/washout.smk; config washout):
+# how many observations until the data overrule the learned prior? Every step is
+# a Snakemake target (pinned conda env workflow/envs/hsr.yaml); jobs pass files on
+# as artifacts:
+#
+#   tests    unit tests of hsr.washout (no fits)
+#   design   priors and folds from the core run named in the trigger, true forms,
+#            nested trajectories                                  -> washout-design
+#   small    Laplace evidence of every candidate at ns_small, config washout.jobs
+#            matrix jobs over washout.shards_small shards          -> washout-small-<job>
+#   screen   candidates kept per true form                         -> washout-screen
+#   large    Laplace evidence of the kept candidates at ns_large   -> washout-large-<job>
+#   report   results/grammar/washout.md/.json/.pdf/.png, with the design, screen and
+#            RUN_ID to commit                                      -> washout-report
+#
+# Nothing here fetches data. workflow_dispatch needs the file on the default
+# branch; until then a run is started by pushing a change to .github/washout-trigger
+# on a branch (free text; the last line must contain [core=<run id>]).
+name: washout
+on:
+  push:
+    paths:
+      - ".github/washout-trigger"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+defaults:
+  run:
+    shell: bash -el {0}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.mk.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: mk
+        run: |
+          NJ=$(python3 -c "import re; s = open('config/config.yaml').read().split('\nwashout:')[1]; print(re.search(r'\n  jobs: (\d+)', s).group(1))")
+          echo "jobs=[$(seq -s, 0 $((NJ - 1)))]" >> "$GITHUB_OUTPUT"
+          echo "$NJ jobs"
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]"
+      - run: pytest -q tests/test_washout.py
+
+  design:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" pyyaml
+      - name: priors and folds from a core run
+        run: |
+          CORE=$(tail -n 1 .github/washout-trigger | sed -n 's/.*\[core=\([0-9]*\)\].*/\1/p')
+          if [ -z "$CORE" ]; then echo "no [core=<run id>] in .github/washout-trigger"; exit 1; fi
+          RUN=$(python -c "import yaml; print(yaml.safe_load(open('config/config.yaml'))['washout']['run'])")
+          gh run download "$CORE" -R ${{ github.repository }} -n core-prep -D tmp_prep
+          mkdir -p results/grammar/$RUN
+          cp tmp_prep/results/grammar/$RUN/folds.json results/grammar/$RUN/
+          gh run download "$CORE" -R ${{ github.repository }} -n core-run-$RUN -D tmp_run
+          cp tmp_run/$RUN/*.json results/grammar/$RUN/
+          rm -rf tmp_prep tmp_run
+          touch results/grammar/$RUN/*.json
+      - name: design
+        run: snakemake --use-conda --cores 1 --rerun-triggers=mtime results/washout/design.json.gz --allowed-rules washout_design
+      - uses: actions/upload-artifact@v4
+        with:
+          name: washout-design
+          path: |
+            results/grammar/mechholdout_equal/
+            results/washout/design.json.gz
+
+  small:
+    needs: [plan, design]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: washout-design
+          path: results
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" pyyaml
+      - name: order mtimes
+        run: |
+          touch results/grammar/mechholdout_equal/*.json; sleep 1; touch results/washout/design.json.gz
+      - name: small-n shards
+        run: |
+          T=$(python -c "import yaml; w = yaml.safe_load(open('config/config.yaml'))['washout']; n = w['shards_small']; print(' '.join(f'results/washout/small/{i}of{n}.npz' for i in range(n) if i % w['jobs'] == ${{ matrix.job }}))")
+          echo "targets: $T"
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $T --allowed-rules washout_small
+      - uses: actions/upload-artifact@v4
+        with:
+          name: washout-small-${{ matrix.job }}
+          path: results/washout/small/
+
+  screen:
+    needs: small
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: washout-design
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: washout-small-*
+          path: results/washout/small
+          merge-multiple: true
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" pyyaml
+      - name: order mtimes
+        run: |
+          touch results/grammar/mechholdout_equal/*.json; sleep 1; touch results/washout/design.json.gz
+          sleep 1; touch results/washout/small/*.npz
+      - name: screen
+        run: snakemake --use-conda --cores 1 --rerun-triggers=mtime results/washout/screen.json --allowed-rules washout_screen
+      - uses: actions/upload-artifact@v4
+        with:
+          name: washout-screen
+          path: results/washout/screen.json
+
+  large:
+    needs: [plan, screen]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: washout-design
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          name: washout-screen
+          path: results/washout
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" pyyaml
+      - name: order mtimes
+        run: |
+          touch results/grammar/mechholdout_equal/*.json; sleep 1; touch results/washout/design.json.gz
+          sleep 1; touch results/washout/screen.json
+      - name: large-n shards
+        run: |
+          T=$(python -c "import yaml; w = yaml.safe_load(open('config/config.yaml'))['washout']; n = w['shards_large']; print(' '.join(f'results/washout/large/{i}of{n}.npz' for i in range(n) if i % w['jobs'] == ${{ matrix.job }}))")
+          echo "targets: $T"
+          # the small shards are not here; their rule is not allowed and the screen is newer
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $T --allowed-rules washout_large
+      - uses: actions/upload-artifact@v4
+        with:
+          name: washout-large-${{ matrix.job }}
+          path: results/washout/large/
+
+  report:
+    needs: large
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: washout-design
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          name: washout-screen
+          path: results/washout
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: washout-small-*
+          path: results/washout/small
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: washout-large-*
+          path: results/washout/large
+          merge-multiple: true
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2" pyyaml
+      - name: order mtimes
+        run: |
+          touch results/grammar/mechholdout_equal/*.json; sleep 1; touch results/washout/design.json.gz
+          sleep 1; touch results/washout/small/*.npz; sleep 1; touch results/washout/screen.json
+          sleep 1; touch results/washout/large/*.npz
+          echo "${{ github.run_id }}" > results/washout/RUN_ID
+      - name: report
+        run: snakemake --use-conda --cores 1 --rerun-triggers=mtime washout --allowed-rules washout_report washout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: washout-report
+          path: |
+            results/grammar/washout.md
+            results/grammar/washout.json
+            results/grammar/washout.pdf
+            results/grammar/washout.png
+            results/washout/design.json.gz
+            results/washout/screen.json
+            results/washout/RUN_ID

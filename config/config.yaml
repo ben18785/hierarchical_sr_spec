@@ -142,6 +142,39 @@ lookalike_tempering:
   tau_grid: {max: 2.0, step: 0.05}
   priors_md: [hpy3_depth, fnprior_kn, tree_ad3, form_ad3_depth, hpy2_src, sym0, cf, position_backoff20]
 
+# prior wash-out test (rules washout_*; hsr.washout; .github/workflows/washout.yml): how many
+# observations until the data overrule the learned prior? True forms: real corpus forms in the
+# look-alike candidate set (design A), in quantile bands of ref_prior log P; nested datasets of
+# size n per (form, noise, replicate); Laplace evidence of every candidate at ns_small, of the
+# screened candidates at ns_large; posterior under each prior (file names in the mechanism
+# hold-out run directory) tempered by each tau. Cost estimate: 360 trajectories x 85 points x
+# 5140 candidates x ~1.2e-4 CPU s per candidate-point ~ 5 CPU h (small) + at most 360 x 800 x
+# max_keep x 1.2e-4 ~ 10 CPU h (large).
+washout:
+  run: mechholdout_equal
+  seed: 11
+  ref_prior: tree_ad3
+  baseline: sym0
+  priors: {tree_ad3: hpyv_tree_ad3, form_ad3_depth: hpyv_form_ad3_depth, hpy3_depth: hpyv_hpy3_depth,
+           hpy2: hpyv_hpy2, fnprior_kn: fnprior, sym0: hpyv_sym0}
+  strata:
+    low: {q: [0.0, 0.2], n: 18, novel: 9}
+    mid: {q: [0.4, 0.6], n: 8}
+    high: {q: [0.8, 1.0], n: 14}
+  noise: [0.02, 0.1, 0.3]
+  reps: 3
+  ns_small: [5, 10, 20, 50]
+  ns_large: [100, 200, 500]
+  n_starts: 10
+  compile_timeout: 60
+  fit_timeout: 3000
+  screen: {margin: 30, max_keep: 1000}
+  taus: [0, 0.25, 0.5, 0.75, 1, 1.5]
+  equiv_tol: 0.5
+  shards_small: 80
+  shards_large: 80
+  jobs: 20             # Actions matrix jobs per stage (each runs shards/jobs shard targets on 4 cores)
+
 # blended priors (rule blend_report; hsr.blend): mixtures of tree priors, weights
 # chosen on the LOSO runs only, evaluated on the hold-out and temporal tests.
 # pairs: P_w = w P_A + (1 - w) P_B (grid search over w); triples: EM weights.
