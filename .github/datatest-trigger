@@ -1,1 +1,2 @@
-Data-adjudicated prior test: full run (pilot run 46660243664 passed every stage except the JSON dump of the report)
+Data-adjudicated prior test: units filter (scale-invariant candidates only) and report on the artifacts of run 46672586130
+[reuse=46672586130]

@@ -496,3 +496,25 @@ def adjud_metrics(lt, Z, ev, kstar, kcv):
     for name, (Ztr, el) in ev.items():
         out[f"heldout_{name}"] = float(sum(bma_heldout(lt, a, b) for a, b in zip(Ztr, el)))
     return out
+
+
+# ========================================================= units filter
+def _inv_worker(key, timeout=120):
+    from .candidates import skeleton_from_key
+    from .lookalike import with_timeout
+    from .properties import scale_invariant
+    r = with_timeout(lambda: bool(scale_invariant(skeleton_from_key(key))), timeout)
+    return None if r is None else r
+
+
+def invariance(keys, procs=1):
+    """Scale invariance (hsr.properties.scale_invariant: a change of the units of x or y
+    can be absorbed by the constants) of every key; None where the check failed or timed out.
+
+    The data are scaled by their own root-mean-square, so a form that is not scale
+    invariant (x1, sqrt(x1), sin(x1), c0*exp(-x1), ...) fits only because of that
+    choice of units and pays nothing for the amplitude or rate it gets for free; such
+    forms are left out of every candidate set (as in hsr.constraints)."""
+    from multiprocessing import Pool
+    with Pool(procs) as pool:
+        return pool.map(_inv_worker, keys, chunksize=16)

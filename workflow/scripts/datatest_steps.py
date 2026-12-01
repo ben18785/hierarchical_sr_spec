@@ -286,6 +286,17 @@ def candidates(design_path, out, cfg_json, *files):
     _dump(C, out)
 
 
+# ------------------------------------------------------------ units filter
+def invariance(cands_path, out, procs):
+    C = _load(cands_path)
+    t0 = time.time()
+    flags = dt.invariance(C["keys"], int(procs))
+    res = {"invariant": flags, "seconds_wall": time.time() - t0, "procs": int(procs),
+           "counts": dict(Counter(str(f) for f in flags))}
+    print(res["counts"], f"{res['seconds_wall']:.0f}s wall", flush=True)
+    _dump(res, out)
+
+
 # --------------------------------------------------------------- evidence
 def evidence(design_path, cands_path, shard, n_shards, out, cfg_json):
     from hsr.lookalike import compile_key, with_timeout
@@ -644,11 +655,22 @@ def _sr_table(res, split):
     return lines, out
 
 
-def report(design_path, cands_path, out_md, out_json, run_id_path, cfg_json, ev_dir, scores_dir, pysr_dir,
-           priors_dir):
+def _restrict(C, keep):
+    """Candidate sets of C restricted to the candidates with keep[c] true."""
+    C2 = dict(C)
+    C2["adjud"] = {d: [c for c in v if keep[c]] for d, v in C["adjud"].items()}
+    C2["pool"] = {d: {s: [c for c in v if keep[c]] for s, v in p.items()} for d, p in C["pool"].items()}
+    return C2
+
+
+def report(design_path, cands_path, inv_path, out_md, out_json, run_id_path, cfg_json, ev_dir, scores_dir,
+           pysr_dir, priors_dir):
     cfg = _cfg(cfg_json)
     D = _load(design_path)
-    C = _load(cands_path)
+    C0 = _load(cands_path)
+    INV = _load(inv_path)
+    inv = [f is True for f in INV["invariant"]]
+    C = _restrict(C0, inv)
     run_id = open(run_id_path).read().strip() if os.path.exists(run_id_path) else "local"
     scores = _load_scores(scores_dir, sorted(D["sets"]))
     cat, ev_secs, n_shards = _load_evidence(ev_dir)
@@ -669,7 +691,8 @@ def report(design_path, cands_path, out_md, out_json, run_id_path, cfg_json, ev_
     fit_secs = sum(d["seconds"] for d in prior_diag)
     score_secs = sum(v["seconds"] for s in scores.values() for k, v in s["diag"].items() if isinstance(v, dict))
     cpu = {"pysr_h": pysr_secs / 3600, "pysr_keys_h": key_secs / 3600, "priors_h": fit_secs / 3600,
-           "evidence_h": ev_secs / 3600, "scores_h": score_secs / 3600}
+           "evidence_h": ev_secs / 3600, "scores_h": score_secs / 3600,
+           "units_filter_h": INV["seconds_wall"] * INV["procs"] / 3600}
     cpu["total_h"] = sum(cpu.values())
     J = {"run_id": run_id, "cpu_hours": cpu, "n_datasets": len(D["datasets"]), "families": {}, "levels": {}}
     L = ["# Data-adjudicated test of the learned priors", "",
@@ -679,7 +702,8 @@ def report(design_path, cands_path, out_md, out_json, run_id_path, cfg_json, ev_
          f"{run_id} (`.github/workflows/datatest.yml`).", ""]
     L += [f"Compute: {cpu['total_h']:.1f} CPU hours (PySR {cpu['pysr_h']:.1f}, canonicalising its equations "
           f"{cpu['pysr_keys_h']:.1f}, prior fits and samples {cpu['priors_h']:.1f}, evidence {cpu['evidence_h']:.1f} "
-          f"in {n_shards} shards, prior scores {cpu['scores_h']:.1f}). PySR runs that failed: {pysr_err}.", ""]
+          f"in {n_shards} shards, prior scores {cpu['scores_h']:.1f}, units filter {cpu['units_filter_h']:.1f} "
+          f"(wall time x processes)). PySR runs that failed: {pysr_err}.", ""]
     # ---- data
     L += ["## Data", "", "| family | subfield | datasets (eligible) | points | published forms | L1 leaves out | "
           "source | licence |", "|---|---|---|---|---|---|---|---|"]
@@ -693,9 +717,17 @@ def report(design_path, cands_path, out_md, out_json, run_id_path, cfg_json, ev_
                       + (f" and every {v['drop_label']} model" if v["drop_label"] else "")
                       for s, v in sorted(D["sets"].items())) + ".", ""]
     nA = [len(v) for v in C["adjud"].values()]
+    nA0 = [len(v) for v in C0["adjud"].values()]
+    ninv = sum(inv)
     L += [f"Candidates: {len(C['keys'])} distinct forms ({C['n_raw']} before the limits of {cfg['max_consts']} "
-          f"constants and {cfg['max_nodes']} nodes; dropped {C['dropped']}); adjudication sets of "
-          f"{min(nA)}–{max(nA)} forms (mean {np.mean(nA):.0f}); {C['n_fits']} (candidate, data version) fits.", ""]
+          f"constants and {cfg['max_nodes']} nodes; dropped {C['dropped']}); {C['n_fits']} (candidate, data "
+          f"version) fits. Units filter (hsr.properties.scale_invariant: a change of the units of x or y must be "
+          f"absorbable by the constants; the data are scaled by their own RMS, so other forms, e.g. `x1`, "
+          f"`sqrt(x1)`, `sin(x1)`, get an amplitude or rate for free): {ninv} of {len(inv)} forms kept "
+          f"(check failed or timed out: {sum(f is None for f in INV['invariant'])}, left out). Adjudication sets: "
+          f"{min(nA)}–{max(nA)} forms (mean {np.mean(nA):.0f}; {np.mean(nA0):.0f} before the units filter).", ""]
+    J["units_filter"] = {"kept": ninv, "of": len(inv), "failed": sum(f is None for f in INV["invariant"]),
+                         "mean_adjud_before": float(np.mean(nA0)), "mean_adjud_after": float(np.mean(nA))}
     pd_ = [d for d in prior_diag]
     L += ["Prior fits: " + f"{len(pd_)}; min P(finite tree) "
           f"{min(min(d['termination']) for d in pd_):.6f}; samples: "
@@ -719,6 +751,17 @@ def report(design_path, cands_path, out_md, out_json, run_id_path, cfg_json, ev_
         lines, summ = _table_a(r, priors_show)
         L += lines + [""]
         JL["all"] = {"summary": summ}
+        if level == "L1":
+            r0 = _adjudicate(D, C0, ev, scores, cfg, level, "all")
+            _, s0 = _table_a(r0, priors_show)
+            ks0 = [x["kstar_key"] for x in r0]
+            nonv = np.mean([not inv[x["kstar"]] for x in r0])
+            L += [f"Without the units filter (all {len(C0['keys'])} forms): K* is not scale invariant in "
+                  f"{nonv:.0%} of datasets (most often " + ", ".join(f"`{k}` ({n})" for k, n in
+                                                                    Counter(ks0).most_common(4))
+                  + "); log BF against flat: " + ", ".join(f"{p} {_fmt(s0[p]['log_bf_flat']['mean'])}"
+                                                          for p in priors_show) + ".", ""]
+            JL["unfiltered"] = {"summary": s0, "kstar_not_invariant": float(nonv)}
         for ref in ("sym0", "pub"):
             lines, pr = _paired(r, priors_show, ref)
             L += [f"Paired differences against {ref} (mean ± SE over datasets):", ""] + lines + [""]
@@ -813,4 +856,4 @@ LEVELS_ORDER = ("L1", "L2", "L0")
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     {"fetch": fetch, "spec": spec, "design": design, "pysr": pysr, "pysr_keys": pysr_keys, "prior": prior,
-     "candidates": candidates, "evidence": evidence, "score": score, "report": report}[cmd](*args)
+     "candidates": candidates, "invariance": invariance, "evidence": evidence, "score": score, "report": report}[cmd](*args)

@@ -182,6 +182,20 @@ rule datatest_candidates:
         "{input.pkeys} -- {input.samples}"
 
 
+rule datatest_invariance:
+    """Units filter: scale invariance of every candidate (hsr.properties; applied in the report)."""
+    input:
+        cands=f"{DT_DIR}/candidates.json.xz",
+        code=DT_CODE,
+    output:
+        f"{DT_DIR}/invariant.json",
+    threads: 4
+    conda:
+        "../envs/hsr.yaml"
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/datatest_steps.py invariance {input.cands} {output} {threads}"
+
+
 rule datatest_evidence:
     input:
         design=f"{DT_DIR}/design.json",
@@ -220,6 +234,7 @@ rule datatest_report:
     input:
         design=f"{DT_DIR}/design.json",
         cands=f"{DT_DIR}/candidates.json.xz",
+        inv=f"{DT_DIR}/invariant.json",
         cfg=f"{DT_DIR}/cfg.json",
         ev=[f"{DT_DIR}/evidence/{i}of{DT_NE}.npz" for i in range(DT_NE)],
         scores=[f"{DT_DIR}/scores/{s}.npz" for s in sorted(DT_SETS)],
@@ -232,6 +247,6 @@ rule datatest_report:
     conda:
         "../envs/hsr.yaml"
     shell:
-        "PYTHONPATH={ROOT} python workflow/scripts/datatest_steps.py report {input.design} {input.cands} "
+        "PYTHONPATH={ROOT} python workflow/scripts/datatest_steps.py report {input.design} {input.cands} {input.inv} "
         "{output.md} {output.js} {DT_DIR}/RUN_ID {input.cfg} {DT_DIR}/evidence {DT_DIR}/scores {DT_DIR}/pysr "
         "{DT_DIR}/priors"
