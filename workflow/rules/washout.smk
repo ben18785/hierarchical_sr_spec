@@ -37,7 +37,7 @@ rule washout_design:
         cfg=WO_CFG,
         prior_dir=WO_RUN,
     conda:
-        HSR_ENV
+        "../envs/hsr.yaml"
     shell:
         "PYTHONPATH={ROOT} python workflow/scripts/washout_steps.py design {output} {input.lookalike} "
         "{input.folds} {params.prior_dir} '{params.cfg}'"
@@ -51,7 +51,7 @@ rule washout_small:
     output:
         "results/washout/small/{i}of{n}.npz",
     conda:
-        HSR_ENV
+        "../envs/hsr.yaml"
     shell:
         "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH={ROOT} python workflow/scripts/washout_steps.py "
         "small {input.design} {output} {wildcards.i} {wildcards.n}"
@@ -66,7 +66,7 @@ rule washout_screen:
     output:
         "results/washout/screen.json",
     conda:
-        HSR_ENV
+        "../envs/hsr.yaml"
     shell:
         "PYTHONPATH={ROOT} python workflow/scripts/washout_steps.py screen {input.design} {output} {input.small}"
 
@@ -80,7 +80,7 @@ rule washout_large:
     output:
         "results/washout/large/{i}of{n}.npz",
     conda:
-        HSR_ENV
+        "../envs/hsr.yaml"
     shell:
         "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH={ROOT} python workflow/scripts/washout_steps.py "
         "large {input.design} {input.screen} {output} {wildcards.i} {wildcards.n}"
@@ -103,7 +103,7 @@ rule washout_report:
         stem="results/grammar/washout",
         run_id="results/washout/RUN_ID",
     conda:
-        HSR_ENV
+        "../envs/hsr.yaml"
     shell:
         "PYTHONPATH={ROOT} python workflow/scripts/washout_steps.py report {output.md} {output.json} {params.stem} "
         "{input.design} {input.screen} {params.run_id} results/washout/small results/washout/large"
