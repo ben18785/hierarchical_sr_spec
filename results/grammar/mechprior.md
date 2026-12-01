@@ -8,7 +8,7 @@ P_lambda(f) = (1 - lambda) P_lit(f) + lambda P_mech(f) (hsr.mechprior, hsr.blend
 * **Mechanism classes**: enzyme (King-Altman), compartment (linear compartments), temperature (Arrhenius/Eyring) and foraging (functional responses from a forager's time budget; new here). See hsr/mechanisms.py for the generators and config mechprior.settings for every setting.
 * **lambda by LOSO**: maximises the mean over the 12 left-out sources of the mean log P_lambda per pair (hsr.blend.w_grid; jackknife over sources in brackets). Every other number is at a fixed lambda of the grid or at the LOSO lambda, never tuned on the test set.
 * **Mechanism-class tests are circular**: P_mech is trained on mechanisms. `heldout` uses generator settings that no training setting uses (larger mechanisms, other probabilities); `base0` is the training generator itself (setting `base` with other seeds; the committed corpora hsr/data/corpus_mech_<class>.json for the three old classes) and is fully circular. Neither is evidence of generalisation to the literature.
-* GitHub Actions run 46212658788 (.github/workflows/mechprior.yml). Built by `snakemake --cores 1 mechprior` (rules in workflow/rules/mechprior.smk).
+* GitHub Actions run 46513913375 (.github/workflows/mechprior.yml). Built by `snakemake --cores 1 mechprior` (rules in workflow/rules/mechprior.smk).
 
 ## Lambda chosen by LOSO
 
@@ -16,308 +16,308 @@ LOSO objective at lambda = 0 (P_lit alone) and at the chosen lambda; the gain is
 
 | weighting | P_lit | P_mech | LOSO lambda (jackknife) | LOSO at 0 | LOSO at lambda | gain | best on grid |
 |---|---|---|---|---|---|---|---|
-| equal | hpy3_depth | A:hpy2@base | 0.0431 (0.0339 - 0.0474) | -9.25 | -9.14 | +0.105 | 0.03 |
-| equal | hpy3_depth | A:hpy3_depth@base | 0.0400 (0.0219 - 0.0522) | -9.25 | -9.22 | +0.024 | 0.03 |
-| equal | hpy3_depth | B | 0.2405 (0.1900 - 0.2700) | -9.25 | -8.80 | +0.450 | 0.3 |
-| equal | hpy3_depth | Bref | 0.2150 (0.1650 - 0.2405) | -9.25 | -8.79 | +0.453 | 0.3 |
-| equal | fnprior_kn | A:hpy2@base | 0.0350 (0.0230 - 0.0431) | -9.66 | -9.63 | +0.033 | 0.03 |
-| equal | fnprior_kn | A:hpy3_depth@base | 0.1550 (0.1043 - 0.1750) | -9.66 | -9.50 | +0.168 | 0.1 |
-| equal | fnprior_kn | B | 0.3318 (0.2142 - 0.4050) | -9.66 | -9.59 | +0.078 | 0.3 |
-| equal | fnprior_kn | Bref | 0.2600 (0.2059 - 0.3650) | -9.66 | -9.60 | +0.059 | 0.3 |
-| equal | tree_ad3 | A:hpy2@base | 0.0522 (0.0411 - 0.0573) | -8.51 | -8.39 | +0.115 | 0.03 |
-| equal | tree_ad3 | A:hpy3_depth@base | 0.0171 (0.0078 - 0.0208) | -8.51 | -8.49 | +0.022 | 0.01 |
-| equal | tree_ad3 | B | 0.2650 (0.2142 - 0.2950) | -8.51 | -8.01 | +0.493 | 0.3 |
-| equal | tree_ad3 | Bref | 0.2550 (0.2000 - 0.2750) | -8.51 | -8.01 | +0.492 | 0.3 |
-| pooled | hpy3_depth | A:hpy2@base | 0.0600 (0.0522 - 0.0630) | -9.39 | -9.28 | +0.104 | 0.03 |
-| pooled | hpy3_depth | A:hpy3_depth@base | 0.0660 (0.0356 - 0.0794) | -9.39 | -9.33 | +0.053 | 0.1 |
-| pooled | hpy3_depth | B | 0.2950 (0.2400 - 0.3150) | -9.39 | -9.00 | +0.385 | 0.3 |
-| pooled | hpy3_depth | Bref | 0.2350 (0.1750 - 0.2600) | -9.39 | -9.04 | +0.348 | 0.3 |
-| pooled | fnprior_kn | A:hpy2@base | 0.1091 (0.0474 - 0.1300) | -10.14 | -10.06 | +0.088 | 0.1 |
-| pooled | fnprior_kn | A:hpy3_depth@base | 0.1750 (0.1141 - 0.1900) | -10.14 | -9.89 | +0.254 | 0.1 |
-| pooled | fnprior_kn | B | 0.7311 (0.6750 - 0.7850) | -10.14 | -9.69 | +0.459 | 0.5 |
-| pooled | fnprior_kn | Bref | 0.5800 (0.5374 - 0.6300) | -10.14 | -9.79 | +0.360 | 0.5 |
-| pooled | tree_ad3 | A:hpy2@base | 0.0547 (0.0497 - 0.0600) | -8.36 | -8.26 | +0.096 | 0.03 |
-| pooled | tree_ad3 | A:hpy3_depth@base | 0.0293 (0.0163 - 0.0356) | -8.36 | -8.33 | +0.028 | 0.03 |
-| pooled | tree_ad3 | B | 0.2200 (0.1700 - 0.2350) | -8.36 | -8.02 | +0.336 | 0.3 |
-| pooled | tree_ad3 | Bref | 0.2000 (0.1550 - 0.2227) | -8.36 | -8.05 | +0.312 | 0.3 |
+| equal | hpy3_depth | A:hpy2@base | 0.0452 (0.0339 - 0.0474) | -8.34 | -8.25 | +0.095 | 0.03 |
+| equal | hpy3_depth | A:hpy3_depth@base | 0.0373 (0.0198 - 0.0474) | -8.34 | -8.32 | +0.019 | 0.03 |
+| equal | hpy3_depth | B | 0.2100 (0.1900 - 0.2350) | -8.34 | -7.94 | +0.398 | 0.3 |
+| equal | hpy3_depth | Bref | 0.2000 (0.1750 - 0.2227) | -8.34 | -7.96 | +0.378 | 0.3 |
+| equal | fnprior_kn | A:hpy2@base | 0.0308 (0.0171 - 0.0373) | -8.88 | -8.84 | +0.033 | 0.03 |
+| equal | fnprior_kn | A:hpy3_depth@base | 0.1480 (0.0953 - 0.1680) | -8.88 | -8.73 | +0.145 | 0.1 |
+| equal | fnprior_kn | B | 0.3600 (0.2592 - 0.4450) | -8.88 | -8.79 | +0.089 | 0.3 |
+| equal | fnprior_kn | Bref | 0.3208 (0.2789 - 0.3600) | -8.88 | -8.80 | +0.077 | 0.3 |
+| equal | tree_ad3 | A:hpy2@base | 0.0522 (0.0450 - 0.0573) | -7.69 | -7.59 | +0.105 | 0.03 |
+| equal | tree_ad3 | A:hpy3_depth@base | 0.0189 (0.0105 - 0.0230) | -7.69 | -7.67 | +0.024 | 0.01 |
+| equal | tree_ad3 | B | 0.2350 (0.1900 - 0.2592) | -7.69 | -7.33 | +0.367 | 0.3 |
+| equal | tree_ad3 | Bref | 0.2350 (0.1900 - 0.2592) | -7.69 | -7.34 | +0.349 | 0.3 |
+| pooled | hpy3_depth | A:hpy2@base | 0.0601 (0.0550 - 0.0650) | -8.44 | -8.34 | +0.104 | 0.1 |
+| pooled | hpy3_depth | A:hpy3_depth@base | 0.0630 (0.0339 - 0.0759) | -8.44 | -8.40 | +0.046 | 0.1 |
+| pooled | hpy3_depth | B | 0.2350 (0.1900 - 0.2592) | -8.44 | -8.14 | +0.299 | 0.3 |
+| pooled | hpy3_depth | Bref | 0.1800 (0.1450 - 0.2000) | -8.44 | -8.18 | +0.258 | 0.1 |
+| pooled | fnprior_kn | A:hpy2@base | 0.1043 (0.0452 - 0.1246) | -9.37 | -9.28 | +0.091 | 0.1 |
+| pooled | fnprior_kn | A:hpy3_depth@base | 0.1750 (0.1100 - 0.1900) | -9.37 | -9.13 | +0.242 | 0.1 |
+| pooled | fnprior_kn | B | 0.7006 (0.6650 - 0.7850) | -9.37 | -8.96 | +0.406 | 0.5 |
+| pooled | fnprior_kn | Bref | 0.5600 (0.5250 - 0.6106) | -9.37 | -9.06 | +0.308 | 0.5 |
+| pooled | tree_ad3 | A:hpy2@base | 0.0522 (0.0474 - 0.0573) | -7.61 | -7.53 | +0.085 | 0.03 |
+| pooled | tree_ad3 | A:hpy3_depth@base | 0.0300 (0.0189 - 0.0373) | -7.61 | -7.58 | +0.030 | 0.03 |
+| pooled | tree_ad3 | B | 0.1850 (0.1480 - 0.2059) | -7.61 | -7.40 | +0.215 | 0.1 |
+| pooled | tree_ad3 | Bref | 0.1650 (0.1400 - 0.1800) | -7.61 | -7.44 | +0.169 | 0.1 |
 
 ## Lambda curves, equal weighting, P_mech = A:hpy3_depth@base
 
 Mean log P_lambda per pair: the lambda = 0 column is P_lit alone; the others are differences from it (positive: the mechanism component helps). Mechanism-class rows are circular (see above).
 
-### P_lit = hpy3_depth (LOSO lambda 0.0400)
+### P_lit = hpy3_depth (LOSO lambda 0.0373)
 
 | set | lambda 0 | lambda 0.01 | lambda 0.03 | lambda 0.1 | lambda 0.3 | lambda 0.5 | at LOSO lambda |
 |---|---|---|---|---|---|---|---|
-| LOSO objective (all pairs) | -9.25 | +0.02 | +0.02 | +0.01 | -0.09 | -0.29 | +0.02 |
-| LOSO seen pairs | -5.61 | +0.01 | +0.01 | +0.01 | -0.08 | -0.26 |  |
-| LOSO novel pairs | -24.03 | +0.07 | +0.10 | +0.10 | -0.07 | -0.35 |  |
-| hold-out all all | -7.04 | +0.01 | +0.02 | +0.03 | -0.01 | -0.14 | +0.02 |
-| hold-out all seen | -5.19 | +0.01 | +0.02 | +0.04 | +0.02 | -0.08 | +0.03 |
-| hold-out all novel | -24.52 | -0.01 | -0.02 | -0.08 | -0.31 | -0.63 | -0.03 |
-| hold-out rnls all | -7.29 | +0.04 | +0.05 | +0.06 | -0.05 | -0.26 | +0.06 |
-| hold-out rnls seen | -5.67 | +0.04 | +0.06 | +0.07 | -0.03 | -0.22 | +0.07 |
-| hold-out rnls novel | -18.33 | +0.00 | +0.01 | -0.02 | -0.19 | -0.47 | +0.01 |
-| hold-out ratelaws all | -5.06 | +0.00 | +0.01 | +0.04 | +0.05 | -0.02 | +0.02 |
-| hold-out ratelaws seen | -4.95 | +0.00 | +0.01 | +0.04 | +0.05 | -0.02 | +0.02 |
-| hold-out ratelaws novel | -17.46 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.04 |
-| hold-out ecocat2 all | -14.38 | -0.00 | -0.01 | -0.04 | -0.19 | -0.43 | -0.01 |
-| hold-out ecocat2 seen | -5.82 | +0.00 | +0.01 | +0.01 | -0.08 | -0.26 | +0.01 |
-| hold-out ecocat2 novel | -27.60 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.04 |
-| temporal 2010 all | -12.27 | -0.00 | -0.01 | -0.05 | -0.22 | -0.47 | -0.02 |
-| temporal 2010 seen | -9.52 | -0.00 | -0.01 | -0.05 | -0.20 | -0.44 | -0.01 |
-| temporal 2010 novel | -34.93 | -0.00 | -0.02 | -0.09 | -0.34 | -0.67 | -0.03 |
-| temporal 2015 all | -12.99 | -0.00 | -0.01 | -0.06 | -0.24 | -0.50 | -0.02 |
-| temporal 2015 seen | -10.89 | -0.00 | -0.01 | -0.06 | -0.23 | -0.49 | -0.02 |
-| temporal 2015 novel | -37.93 | -0.00 | -0.02 | -0.09 | -0.33 | -0.66 | -0.03 |
-| temporal 2020 all | -13.54 | -0.00 | -0.02 | -0.07 | -0.26 | -0.54 | -0.02 |
-| temporal 2020 seen | -12.32 | -0.00 | -0.02 | -0.07 | -0.26 | -0.53 | -0.02 |
-| temporal 2020 novel | -38.04 | -0.01 | -0.02 | -0.10 | -0.34 | -0.67 | -0.03 |
-| mechanisms heldout:enzyme all (circular) | -7.53 | +0.35 | +0.70 | +1.24 | +1.89 | +2.24 | +0.81 |
-| mechanisms heldout:enzyme novel (circular) | -15.34 | +0.34 | +0.77 | +1.53 | +2.41 | +2.86 | +0.92 |
-| mechanisms heldout:compartment all (circular) | -5.99 | +0.24 | +0.41 | +0.74 | +1.21 | +1.48 | +0.48 |
-| mechanisms heldout:compartment novel (circular) | -12.74 | +1.15 | +1.69 | +2.43 | +3.22 | +3.61 | +1.85 |
-| mechanisms heldout:temperature all (circular) | -22.14 | +13.76 | +14.70 | +15.80 | +16.85 | +17.35 | +14.96 |
-| mechanisms heldout:temperature novel (circular) | -25.62 | +16.86 | +17.89 | +19.05 | +20.14 | +20.65 | +18.17 |
-| mechanisms heldout:foraging all (circular) | -9.59 | +0.65 | +0.90 | +1.25 | +1.67 | +1.91 | +0.97 |
-| mechanisms heldout:foraging novel (circular) | -26.84 | +2.54 | +3.30 | +4.30 | +5.32 | +5.81 | +3.53 |
-| mechanisms base0:enzyme all (circular) | -6.16 | +0.32 | +0.62 | +1.10 | +1.67 | +1.99 | +0.72 |
-| mechanisms base0:enzyme novel (circular) | -14.73 | +0.34 | +0.77 | +1.55 | +2.47 | +2.93 | +0.93 |
-| mechanisms base0:compartment all (circular) | -5.62 | +0.17 | +0.34 | +0.68 | +1.18 | +1.47 | +0.41 |
-| mechanisms base0:compartment novel (circular) | -11.29 | +0.80 | +1.27 | +1.97 | +2.74 | +3.10 | +1.42 |
-| mechanisms base0:temperature all (circular) | -19.90 | +11.72 | +12.66 | +13.75 | +14.80 | +15.29 | +12.91 |
-| mechanisms base0:temperature novel (circular) | -24.35 | +15.74 | +16.78 | +17.94 | +19.02 | +19.53 | +17.05 |
-| mechanisms base0:foraging all (circular) | -6.61 | +0.49 | +0.64 | +0.88 | +1.21 | +1.41 | +0.69 |
-| mechanisms base0:foraging novel (circular) | -23.19 | +3.44 | +4.19 | +5.15 | +6.15 | +6.64 | +4.40 |
+| LOSO objective (all pairs) | -8.34 | +0.01 | +0.02 | +0.01 | -0.10 | -0.30 | +0.02 |
+| LOSO seen pairs | -5.44 | +0.01 | +0.01 | +0.00 | -0.09 | -0.27 |  |
+| LOSO novel pairs | -22.23 | +0.05 | +0.08 | +0.08 | -0.08 | -0.35 |  |
+| hold-out all all | -6.01 | +0.01 | +0.02 | +0.02 | -0.01 | -0.13 | +0.02 |
+| hold-out all seen | -4.75 | +0.01 | +0.02 | +0.04 | +0.01 | -0.08 | +0.02 |
+| hold-out all novel | -20.79 | -0.01 | -0.03 | -0.10 | -0.33 | -0.66 | -0.03 |
+| hold-out rnls all | -6.82 | +0.03 | +0.05 | +0.04 | -0.08 | -0.28 | +0.05 |
+| hold-out rnls seen | -5.64 | +0.04 | +0.05 | +0.05 | -0.05 | -0.25 | +0.06 |
+| hold-out rnls novel | -16.44 | -0.01 | -0.02 | -0.08 | -0.28 | -0.56 | -0.03 |
+| hold-out ratelaws all | -4.30 | +0.00 | +0.01 | +0.04 | +0.05 | +0.00 | +0.02 |
+| hold-out ratelaws seen | -4.30 | +0.00 | +0.01 | +0.04 | +0.05 | +0.00 | +0.02 |
+| hold-out ratelaws novel |  |  |  |  |  |  |  |
+| hold-out ecocat2 all | -11.47 | -0.00 | -0.01 | -0.04 | -0.20 | -0.44 | -0.01 |
+| hold-out ecocat2 seen | -5.84 | +0.00 | +0.00 | -0.01 | -0.11 | -0.30 | +0.00 |
+| hold-out ecocat2 novel | -22.53 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.04 |
+| temporal 2010 all | -10.72 | -0.00 | -0.01 | -0.05 | -0.22 | -0.47 | -0.02 |
+| temporal 2010 seen | -8.50 | -0.00 | -0.01 | -0.05 | -0.21 | -0.45 | -0.01 |
+| temporal 2010 novel | -31.17 | -0.00 | -0.02 | -0.09 | -0.33 | -0.66 | -0.02 |
+| temporal 2015 all | -11.24 | -0.00 | -0.01 | -0.06 | -0.24 | -0.50 | -0.02 |
+| temporal 2015 seen | -9.50 | -0.00 | -0.01 | -0.06 | -0.23 | -0.49 | -0.02 |
+| temporal 2015 novel | -34.78 | +0.00 | -0.01 | -0.08 | -0.32 | -0.65 | -0.02 |
+| temporal 2020 all | -11.45 | -0.00 | -0.02 | -0.07 | -0.26 | -0.54 | -0.02 |
+| temporal 2020 seen | -10.40 | -0.01 | -0.02 | -0.07 | -0.26 | -0.53 | -0.02 |
+| temporal 2020 novel | -35.63 | -0.00 | -0.02 | -0.08 | -0.33 | -0.65 | -0.02 |
+| mechanisms heldout:enzyme all (circular) | -7.67 | +0.45 | +0.82 | +1.38 | +2.03 | +2.38 | +0.91 |
+| mechanisms heldout:enzyme novel (circular) | -15.33 | +0.34 | +0.76 | +1.50 | +2.39 | +2.84 | +0.87 |
+| mechanisms heldout:compartment all (circular) | -5.85 | +0.22 | +0.37 | +0.66 | +1.10 | +1.36 | +0.41 |
+| mechanisms heldout:compartment novel (circular) | -12.92 | +1.20 | +1.72 | +2.46 | +3.26 | +3.64 | +1.84 |
+| mechanisms heldout:temperature all (circular) | -20.72 | +12.36 | +13.29 | +14.39 | +15.43 | +15.93 | +13.49 |
+| mechanisms heldout:temperature novel (circular) | -23.90 | +15.15 | +16.18 | +17.34 | +18.42 | +18.93 | +16.39 |
+| mechanisms heldout:foraging all (circular) | -9.03 | +0.27 | +0.46 | +0.76 | +1.14 | +1.36 | +0.51 |
+| mechanisms heldout:foraging novel (circular) | -24.42 | +0.83 | +1.35 | +2.12 | +2.98 | +3.43 | +1.47 |
+| mechanisms base0:enzyme all (circular) | -6.28 | +0.41 | +0.74 | +1.22 | +1.79 | +2.11 | +0.82 |
+| mechanisms base0:enzyme novel (circular) | -14.79 | +0.37 | +0.82 | +1.60 | +2.52 | +2.98 | +0.94 |
+| mechanisms base0:compartment all (circular) | -5.46 | +0.14 | +0.29 | +0.59 | +1.05 | +1.33 | +0.33 |
+| mechanisms base0:compartment novel (circular) | -11.00 | +0.69 | +1.09 | +1.73 | +2.46 | +2.82 | +1.19 |
+| mechanisms base0:temperature all (circular) | -18.59 | +10.42 | +11.36 | +12.44 | +13.49 | +13.98 | +11.55 |
+| mechanisms base0:temperature novel (circular) | -22.62 | +14.03 | +15.06 | +16.22 | +17.30 | +17.80 | +15.27 |
+| mechanisms base0:foraging all (circular) | -6.34 | +0.24 | +0.39 | +0.63 | +0.95 | +1.15 | +0.43 |
+| mechanisms base0:foraging novel (circular) | -21.12 | +1.35 | +2.11 | +3.10 | +4.09 | +4.58 | +2.28 |
 
-### P_lit = fnprior_kn (LOSO lambda 0.1550)
-
-| set | lambda 0 | lambda 0.01 | lambda 0.03 | lambda 0.1 | lambda 0.3 | lambda 0.5 | at LOSO lambda |
-|---|---|---|---|---|---|---|---|
-| LOSO objective (all pairs) | -9.66 | +0.07 | +0.11 | +0.16 | +0.13 | -0.03 | +0.17 |
-| LOSO seen pairs | -6.58 | +0.06 | +0.10 | +0.17 | +0.17 | +0.04 |  |
-| LOSO novel pairs | -23.42 | +0.23 | +0.27 | +0.27 | +0.10 | -0.18 |  |
-| hold-out all all | -7.91 | +0.06 | +0.11 | +0.21 | +0.29 | +0.22 | +0.25 |
-| hold-out all seen | -6.29 | +0.06 | +0.12 | +0.24 | +0.36 | +0.32 | +0.30 |
-| hold-out all novel | -23.14 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.17 |
-| hold-out rnls all | -8.63 | +0.15 | +0.21 | +0.27 | +0.24 | +0.08 | +0.28 |
-| hold-out rnls seen | -7.17 | +0.18 | +0.24 | +0.33 | +0.33 | +0.19 | +0.35 |
-| hold-out rnls novel | -18.67 | -0.01 | -0.03 | -0.10 | -0.35 | -0.68 | -0.17 |
-| hold-out ratelaws all | -5.99 | +0.03 | +0.09 | +0.22 | +0.38 | +0.38 | +0.29 |
-| hold-out ratelaws seen | -5.88 | +0.03 | +0.09 | +0.22 | +0.39 | +0.39 | +0.29 |
-| hold-out ratelaws novel | -17.90 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.17 |
-| hold-out ecocat2 all | -14.42 | +0.03 | +0.06 | +0.08 | -0.00 | -0.21 | +0.07 |
-| hold-out ecocat2 seen | -7.33 | +0.05 | +0.11 | +0.20 | +0.22 | +0.10 | +0.23 |
-| hold-out ecocat2 novel | -25.37 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.17 |
-| temporal 2010 all | -14.65 | +0.02 | +0.02 | +0.01 | -0.11 | -0.33 | -0.01 |
-| temporal 2010 seen | -11.84 | +0.02 | +0.03 | +0.03 | -0.08 | -0.29 | +0.01 |
-| temporal 2010 novel | -37.91 | +0.00 | -0.01 | -0.08 | -0.32 | -0.65 | -0.14 |
-| temporal 2015 all | -15.74 | +0.01 | +0.02 | +0.00 | -0.14 | -0.38 | -0.03 |
-| temporal 2015 seen | -13.53 | +0.01 | +0.02 | +0.01 | -0.12 | -0.36 | -0.02 |
-| temporal 2015 novel | -41.91 | +0.02 | +0.00 | -0.06 | -0.30 | -0.63 | -0.12 |
-| temporal 2020 all | -16.60 | +0.01 | +0.01 | -0.02 | -0.19 | -0.45 | -0.06 |
-| temporal 2020 seen | -15.37 | +0.01 | +0.01 | -0.02 | -0.18 | -0.44 | -0.06 |
-| temporal 2020 novel | -41.31 | +0.02 | +0.01 | -0.06 | -0.30 | -0.63 | -0.12 |
-| mechanisms heldout:enzyme all (circular) | -8.80 | +0.90 | +1.41 | +2.15 | +2.98 | +3.41 | +2.46 |
-| mechanisms heldout:enzyme novel (circular) | -16.44 | +0.76 | +1.42 | +2.40 | +3.42 | +3.91 | +2.79 |
-| mechanisms heldout:compartment all (circular) | -7.36 | +0.71 | +1.08 | +1.64 | +2.32 | +2.70 | +1.89 |
-| mechanisms heldout:compartment novel (circular) | -14.86 | +2.49 | +3.29 | +4.25 | +5.17 | +5.59 | +4.61 |
-| mechanisms heldout:temperature all (circular) | -26.21 | +17.60 | +18.64 | +19.81 | +20.90 | +21.41 | +20.25 |
-| mechanisms heldout:temperature novel (circular) | -29.70 | +20.82 | +21.92 | +23.12 | +24.22 | +24.73 | +23.56 |
-| mechanisms heldout:foraging all (circular) | -10.51 | +0.71 | +1.07 | +1.63 | +2.32 | +2.68 | +1.89 |
-| mechanisms heldout:foraging novel (circular) | -26.68 | +2.16 | +3.01 | +4.09 | +5.15 | +5.65 | +4.51 |
-| mechanisms base0:enzyme all (circular) | -7.47 | +0.82 | +1.28 | +1.96 | +2.76 | +3.19 | +2.26 |
-| mechanisms base0:enzyme novel (circular) | -15.86 | +0.82 | +1.51 | +2.50 | +3.53 | +4.03 | +2.90 |
-| mechanisms base0:compartment all (circular) | -7.10 | +0.79 | +1.18 | +1.75 | +2.45 | +2.83 | +2.01 |
-| mechanisms base0:compartment novel (circular) | -14.49 | +2.93 | +3.79 | +4.79 | +5.71 | +6.13 | +5.16 |
-| mechanisms base0:temperature all (circular) | -24.96 | +16.55 | +17.58 | +18.75 | +19.84 | +20.35 | +19.19 |
-| mechanisms base0:temperature novel (circular) | -29.56 | +20.83 | +21.92 | +23.13 | +24.22 | +24.73 | +23.56 |
-| mechanisms base0:foraging all (circular) | -7.81 | +0.60 | +0.90 | +1.40 | +2.06 | +2.42 | +1.64 |
-| mechanisms base0:foraging novel (circular) | -23.50 | +3.16 | +4.17 | +5.34 | +6.43 | +6.94 | +5.77 |
-
-### P_lit = tree_ad3 (LOSO lambda 0.0171)
+### P_lit = fnprior_kn (LOSO lambda 0.1480)
 
 | set | lambda 0 | lambda 0.01 | lambda 0.03 | lambda 0.1 | lambda 0.3 | lambda 0.5 | at LOSO lambda |
 |---|---|---|---|---|---|---|---|
-| LOSO objective (all pairs) | -8.51 | +0.02 | +0.02 | -0.00 | -0.13 | -0.35 | +0.02 |
-| LOSO seen pairs | -4.65 | +0.00 | -0.00 | -0.02 | -0.14 | -0.34 |  |
-| LOSO novel pairs | -23.99 | +0.11 | +0.14 | +0.14 | -0.01 | -0.28 |  |
-| hold-out all all | -6.31 | -0.00 | -0.01 | -0.03 | -0.14 | -0.31 | -0.00 |
-| hold-out all seen | -4.23 | -0.00 | -0.00 | -0.02 | -0.12 | -0.27 | -0.00 |
-| hold-out all novel | -25.96 | -0.01 | -0.03 | -0.10 | -0.33 | -0.64 | -0.02 |
-| hold-out rnls all | -6.89 | +0.00 | +0.00 | -0.02 | -0.14 | -0.35 | +0.00 |
-| hold-out rnls seen | -4.90 | +0.00 | +0.00 | -0.01 | -0.13 | -0.33 | +0.00 |
-| hold-out rnls novel | -20.55 | -0.01 | -0.02 | -0.07 | -0.25 | -0.51 | -0.01 |
-| hold-out ratelaws all | -4.03 | -0.00 | -0.01 | -0.03 | -0.12 | -0.26 | -0.00 |
-| hold-out ratelaws seen | -3.87 | -0.00 | -0.01 | -0.03 | -0.12 | -0.25 | -0.00 |
-| hold-out ratelaws novel | -21.33 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.02 |
-| hold-out ecocat2 all | -14.40 | -0.00 | -0.01 | -0.04 | -0.20 | -0.44 | -0.01 |
-| hold-out ecocat2 seen | -5.24 | +0.00 | +0.00 | -0.00 | -0.09 | -0.27 | +0.00 |
-| hold-out ecocat2 novel | -28.53 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.02 |
-| temporal 2010 all | -8.05 | -0.00 | -0.01 | -0.05 | -0.23 | -0.49 | -0.00 |
-| temporal 2010 seen | -5.40 | -0.00 | -0.01 | -0.05 | -0.22 | -0.48 | -0.00 |
-| temporal 2010 novel | -29.97 | +0.01 | -0.00 | -0.07 | -0.31 | -0.63 | +0.01 |
-| temporal 2015 all | -7.82 | -0.00 | -0.01 | -0.06 | -0.24 | -0.51 | -0.00 |
-| temporal 2015 seen | -5.73 | -0.00 | -0.01 | -0.06 | -0.24 | -0.50 | -0.01 |
-| temporal 2015 novel | -32.69 | +0.02 | +0.01 | -0.06 | -0.30 | -0.63 | +0.02 |
-| temporal 2020 all | -7.33 | -0.01 | -0.02 | -0.07 | -0.28 | -0.56 | -0.01 |
-| temporal 2020 seen | -6.19 | -0.01 | -0.02 | -0.07 | -0.27 | -0.55 | -0.01 |
-| temporal 2020 novel | -30.30 | -0.01 | -0.03 | -0.10 | -0.35 | -0.68 | -0.02 |
-| mechanisms heldout:enzyme all (circular) | -7.64 | +0.72 | +1.08 | +1.60 | +2.16 | +2.46 | +0.89 |
-| mechanisms heldout:enzyme novel (circular) | -18.38 | +2.51 | +3.44 | +4.52 | +5.53 | +6.00 | +2.96 |
-| mechanisms heldout:compartment all (circular) | -6.13 | +0.40 | +0.58 | +0.88 | +1.34 | +1.62 | +0.48 |
-| mechanisms heldout:compartment novel (circular) | -13.13 | +1.98 | +2.51 | +3.16 | +3.82 | +4.13 | +2.23 |
-| mechanisms heldout:temperature all (circular) | -30.54 | +22.19 | +23.13 | +24.21 | +25.25 | +25.75 | +22.64 |
-| mechanisms heldout:temperature novel (circular) | -36.63 | +27.74 | +28.84 | +30.04 | +31.14 | +31.65 | +28.28 |
-| mechanisms heldout:foraging all (circular) | -9.39 | +1.13 | +1.36 | +1.66 | +1.98 | +2.12 | +1.24 |
-| mechanisms heldout:foraging novel (circular) | -27.12 | +4.54 | +5.25 | +6.05 | +6.75 | +7.03 | +4.88 |
-| mechanisms base0:enzyme all (circular) | -5.96 | +0.48 | +0.76 | +1.17 | +1.65 | +1.91 | +0.61 |
-| mechanisms base0:enzyme novel (circular) | -18.34 | +2.95 | +3.96 | +5.11 | +6.16 | +6.64 | +3.44 |
-| mechanisms base0:compartment all (circular) | -5.45 | +0.21 | +0.34 | +0.60 | +1.04 | +1.32 | +0.27 |
-| mechanisms base0:compartment novel (circular) | -10.68 | +1.12 | +1.48 | +1.96 | +2.48 | +2.72 | +1.29 |
-| mechanisms base0:temperature all (circular) | -27.76 | +19.73 | +20.60 | +21.64 | +22.66 | +23.16 | +20.15 |
-| mechanisms base0:temperature novel (circular) | -36.43 | +27.70 | +28.80 | +30.00 | +31.10 | +31.61 | +28.24 |
-| mechanisms base0:foraging all (circular) | -6.97 | +1.17 | +1.35 | +1.60 | +1.88 | +2.02 | +1.26 |
-| mechanisms base0:foraging novel (circular) | -28.98 | +8.55 | +9.63 | +10.83 | +11.91 | +12.42 | +9.08 |
+| LOSO objective (all pairs) | -8.88 | +0.06 | +0.09 | +0.14 | +0.10 | -0.06 | +0.15 |
+| LOSO seen pairs | -6.44 | +0.05 | +0.09 | +0.15 | +0.14 | -0.00 |  |
+| LOSO novel pairs | -21.95 | +0.24 | +0.28 | +0.29 | +0.14 | -0.14 |  |
+| hold-out all all | -6.97 | +0.05 | +0.10 | +0.20 | +0.28 | +0.22 | +0.23 |
+| hold-out all seen | -5.90 | +0.06 | +0.11 | +0.22 | +0.33 | +0.30 | +0.27 |
+| hold-out all novel | -19.55 | -0.01 | -0.03 | -0.10 | -0.35 | -0.69 | -0.16 |
+| hold-out rnls all | -8.23 | +0.14 | +0.19 | +0.25 | +0.22 | +0.06 | +0.26 |
+| hold-out rnls seen | -7.21 | +0.16 | +0.22 | +0.30 | +0.29 | +0.15 | +0.32 |
+| hold-out rnls novel | -16.50 | -0.01 | -0.03 | -0.10 | -0.35 | -0.68 | -0.16 |
+| hold-out ratelaws all | -5.27 | +0.03 | +0.08 | +0.21 | +0.38 | +0.39 | +0.27 |
+| hold-out ratelaws seen | -5.27 | +0.03 | +0.08 | +0.21 | +0.38 | +0.39 | +0.27 |
+| hold-out ratelaws novel |  |  |  |  |  |  |  |
+| hold-out ecocat2 all | -11.86 | +0.03 | +0.05 | +0.07 | -0.02 | -0.22 | +0.06 |
+| hold-out ecocat2 seen | -7.33 | +0.04 | +0.09 | +0.16 | +0.16 | +0.02 | +0.18 |
+| hold-out ecocat2 novel | -20.77 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.16 |
+| temporal 2010 all | -13.03 | +0.01 | +0.02 | +0.01 | -0.12 | -0.35 | -0.01 |
+| temporal 2010 seen | -10.75 | +0.01 | +0.02 | +0.01 | -0.10 | -0.31 | -0.00 |
+| temporal 2010 novel | -34.06 | +0.01 | -0.01 | -0.08 | -0.32 | -0.64 | -0.13 |
+| temporal 2015 all | -14.04 | +0.01 | +0.02 | -0.00 | -0.14 | -0.39 | -0.03 |
+| temporal 2015 seen | -12.20 | +0.01 | +0.02 | +0.00 | -0.13 | -0.37 | -0.02 |
+| temporal 2015 novel | -38.90 | +0.02 | +0.01 | -0.06 | -0.30 | -0.63 | -0.11 |
+| temporal 2020 all | -14.48 | +0.01 | +0.01 | -0.02 | -0.19 | -0.45 | -0.06 |
+| temporal 2020 seen | -13.43 | +0.01 | +0.01 | -0.02 | -0.18 | -0.44 | -0.05 |
+| temporal 2020 novel | -38.75 | +0.02 | +0.00 | -0.06 | -0.30 | -0.62 | -0.11 |
+| mechanisms heldout:enzyme all (circular) | -8.48 | +0.75 | +1.22 | +1.90 | +2.69 | +3.11 | +2.16 |
+| mechanisms heldout:enzyme novel (circular) | -15.65 | +0.44 | +0.92 | +1.73 | +2.66 | +3.14 | +2.05 |
+| mechanisms heldout:compartment all (circular) | -7.38 | +0.71 | +1.08 | +1.65 | +2.35 | +2.72 | +1.88 |
+| mechanisms heldout:compartment novel (circular) | -15.46 | +2.80 | +3.66 | +4.67 | +5.59 | +6.01 | +5.00 |
+| mechanisms heldout:temperature all (circular) | -25.19 | +16.61 | +17.64 | +18.80 | +19.89 | +20.39 | +19.19 |
+| mechanisms heldout:temperature novel (circular) | -28.57 | +19.69 | +20.78 | +21.98 | +23.08 | +23.59 | +22.37 |
+| mechanisms heldout:foraging all (circular) | -10.10 | +0.52 | +0.83 | +1.32 | +1.95 | +2.29 | +1.53 |
+| mechanisms heldout:foraging novel (circular) | -25.68 | +1.51 | +2.24 | +3.20 | +4.18 | +4.66 | +3.54 |
+| mechanisms base0:enzyme all (circular) | -7.20 | +0.70 | +1.13 | +1.76 | +2.52 | +2.93 | +2.01 |
+| mechanisms base0:enzyme novel (circular) | -15.08 | +0.49 | +0.99 | +1.83 | +2.78 | +3.25 | +2.15 |
+| mechanisms base0:compartment all (circular) | -7.10 | +0.77 | +1.17 | +1.75 | +2.45 | +2.83 | +1.98 |
+| mechanisms base0:compartment novel (circular) | -14.85 | +3.17 | +4.09 | +5.12 | +6.05 | +6.46 | +5.46 |
+| mechanisms base0:temperature all (circular) | -23.99 | +15.60 | +16.63 | +17.79 | +18.87 | +19.38 | +18.17 |
+| mechanisms base0:temperature novel (circular) | -28.43 | +19.71 | +20.80 | +22.00 | +23.10 | +23.61 | +22.39 |
+| mechanisms base0:foraging all (circular) | -7.46 | +0.44 | +0.71 | +1.15 | +1.76 | +2.10 | +1.34 |
+| mechanisms base0:foraging novel (circular) | -22.47 | +2.25 | +3.19 | +4.33 | +5.40 | +5.91 | +4.71 |
+
+### P_lit = tree_ad3 (LOSO lambda 0.0189)
+
+| set | lambda 0 | lambda 0.01 | lambda 0.03 | lambda 0.1 | lambda 0.3 | lambda 0.5 | at LOSO lambda |
+|---|---|---|---|---|---|---|---|
+| LOSO objective (all pairs) | -7.69 | +0.02 | +0.02 | +0.00 | -0.13 | -0.34 | +0.02 |
+| LOSO seen pairs | -4.60 | +0.00 | -0.00 | -0.02 | -0.14 | -0.34 |  |
+| LOSO novel pairs | -22.28 | +0.12 | +0.15 | +0.16 | +0.02 | -0.24 |  |
+| hold-out all all | -5.58 | -0.00 | -0.01 | -0.03 | -0.13 | -0.30 | -0.00 |
+| hold-out all seen | -4.06 | -0.00 | -0.00 | -0.02 | -0.12 | -0.27 | -0.00 |
+| hold-out all novel | -23.46 | -0.01 | -0.03 | -0.10 | -0.33 | -0.65 | -0.02 |
+| hold-out rnls all | -6.37 | +0.00 | -0.00 | -0.02 | -0.15 | -0.36 | -0.00 |
+| hold-out rnls seen | -4.86 | +0.00 | +0.00 | -0.02 | -0.14 | -0.34 | +0.00 |
+| hold-out rnls novel | -18.66 | -0.01 | -0.02 | -0.08 | -0.27 | -0.54 | -0.01 |
+| hold-out ratelaws all | -3.61 | -0.00 | -0.01 | -0.03 | -0.11 | -0.24 | -0.00 |
+| hold-out ratelaws seen | -3.61 | -0.00 | -0.01 | -0.03 | -0.11 | -0.24 | -0.00 |
+| hold-out ratelaws novel |  |  |  |  |  |  |  |
+| hold-out ecocat2 all | -12.09 | -0.00 | -0.01 | -0.05 | -0.20 | -0.44 | -0.01 |
+| hold-out ecocat2 seen | -5.33 | +0.00 | -0.00 | -0.02 | -0.12 | -0.32 | +0.00 |
+| hold-out ecocat2 novel | -25.38 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.02 |
+| temporal 2010 all | -7.28 | -0.00 | -0.01 | -0.06 | -0.24 | -0.50 | -0.01 |
+| temporal 2010 seen | -5.25 | -0.00 | -0.01 | -0.06 | -0.23 | -0.48 | -0.01 |
+| temporal 2010 novel | -26.07 | +0.00 | -0.01 | -0.07 | -0.31 | -0.63 | -0.00 |
+| temporal 2015 all | -7.18 | -0.00 | -0.02 | -0.07 | -0.25 | -0.52 | -0.01 |
+| temporal 2015 seen | -5.56 | -0.00 | -0.02 | -0.07 | -0.25 | -0.51 | -0.01 |
+| temporal 2015 novel | -29.15 | +0.01 | -0.01 | -0.07 | -0.31 | -0.64 | +0.00 |
+| temporal 2020 all | -6.99 | -0.01 | -0.02 | -0.07 | -0.27 | -0.55 | -0.01 |
+| temporal 2020 seen | -6.00 | -0.01 | -0.02 | -0.07 | -0.27 | -0.55 | -0.01 |
+| temporal 2020 novel | -30.03 | +0.01 | -0.01 | -0.08 | -0.32 | -0.65 | -0.00 |
+| mechanisms heldout:enzyme all (circular) | -7.41 | +0.58 | +0.92 | +1.41 | +1.96 | +2.25 | +0.76 |
+| mechanisms heldout:enzyme novel (circular) | -17.12 | +1.64 | +2.46 | +3.43 | +4.36 | +4.79 | +2.10 |
+| mechanisms heldout:compartment all (circular) | -5.93 | +0.35 | +0.50 | +0.78 | +1.20 | +1.46 | +0.43 |
+| mechanisms heldout:compartment novel (circular) | -12.97 | +1.92 | +2.39 | +2.98 | +3.58 | +3.86 | +2.19 |
+| mechanisms heldout:temperature all (circular) | -29.82 | +21.48 | +22.41 | +23.50 | +24.54 | +25.04 | +22.01 |
+| mechanisms heldout:temperature novel (circular) | -35.74 | +26.85 | +27.95 | +29.15 | +30.25 | +30.76 | +27.49 |
+| mechanisms heldout:foraging all (circular) | -9.19 | +0.78 | +0.99 | +1.28 | +1.60 | +1.75 | +0.90 |
+| mechanisms heldout:foraging novel (circular) | -26.24 | +3.01 | +3.67 | +4.43 | +5.15 | +5.49 | +3.39 |
+| mechanisms base0:enzyme all (circular) | -5.86 | +0.42 | +0.69 | +1.09 | +1.56 | +1.82 | +0.56 |
+| mechanisms base0:enzyme novel (circular) | -17.24 | +2.00 | +2.94 | +4.05 | +5.07 | +5.55 | +2.54 |
+| mechanisms base0:compartment all (circular) | -5.30 | +0.18 | +0.29 | +0.52 | +0.93 | +1.19 | +0.23 |
+| mechanisms base0:compartment novel (circular) | -10.23 | +0.95 | +1.23 | +1.63 | +2.09 | +2.30 | +1.10 |
+| mechanisms base0:temperature all (circular) | -27.08 | +19.06 | +19.93 | +20.97 | +21.99 | +22.49 | +19.56 |
+| mechanisms base0:temperature novel (circular) | -35.49 | +26.76 | +27.86 | +29.06 | +30.16 | +30.67 | +27.39 |
+| mechanisms base0:foraging all (circular) | -6.53 | +0.73 | +0.91 | +1.16 | +1.43 | +1.57 | +0.83 |
+| mechanisms base0:foraging novel (circular) | -25.55 | +5.14 | +6.21 | +7.40 | +8.48 | +8.99 | +5.76 |
 
 ## Lambda curves, pooled weighting, P_mech = A:hpy3_depth@base
 
 Mean log P_lambda per pair: the lambda = 0 column is P_lit alone; the others are differences from it (positive: the mechanism component helps). Mechanism-class rows are circular (see above).
 
-### P_lit = hpy3_depth (LOSO lambda 0.0660)
+### P_lit = hpy3_depth (LOSO lambda 0.0630)
 
 | set | lambda 0 | lambda 0.01 | lambda 0.03 | lambda 0.1 | lambda 0.3 | lambda 0.5 | at LOSO lambda |
 |---|---|---|---|---|---|---|---|
-| LOSO objective (all pairs) | -9.39 | +0.03 | +0.05 | +0.05 | -0.04 | -0.23 | +0.05 |
-| LOSO seen pairs | -6.07 | +0.03 | +0.04 | +0.06 | -0.01 | -0.18 |  |
-| LOSO novel pairs | -23.64 | +0.08 | +0.11 | +0.11 | -0.06 | -0.33 |  |
-| hold-out all all | -7.40 | +0.03 | +0.04 | +0.05 | +0.01 | -0.12 | +0.05 |
-| hold-out all seen | -5.67 | +0.04 | +0.05 | +0.07 | +0.05 | -0.06 | +0.06 |
-| hold-out all novel | -23.77 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.07 |
-| hold-out rnls all | -8.40 | +0.10 | +0.13 | +0.13 | +0.04 | -0.15 | +0.14 |
-| hold-out rnls seen | -6.68 | +0.12 | +0.15 | +0.17 | +0.10 | -0.07 | +0.17 |
-| hold-out rnls novel | -20.17 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.07 |
-| hold-out ratelaws all | -5.30 | +0.00 | +0.01 | +0.03 | +0.03 | -0.05 | +0.02 |
-| hold-out ratelaws seen | -5.19 | +0.00 | +0.01 | +0.03 | +0.03 | -0.05 | +0.02 |
-| hold-out ratelaws novel | -17.84 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.07 |
-| hold-out ecocat2 all | -14.27 | +0.04 | +0.06 | +0.04 | -0.09 | -0.32 | +0.05 |
-| hold-out ecocat2 seen | -6.86 | +0.08 | +0.11 | +0.14 | +0.08 | -0.08 | +0.13 |
-| hold-out ecocat2 novel | -25.71 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.07 |
-| temporal 2010 all | -10.98 | -0.00 | -0.01 | -0.05 | -0.23 | -0.49 | -0.03 |
-| temporal 2010 seen | -8.47 | +0.00 | -0.01 | -0.05 | -0.22 | -0.47 | -0.03 |
-| temporal 2010 novel | -31.70 | -0.00 | -0.02 | -0.09 | -0.33 | -0.66 | -0.06 |
-| temporal 2015 all | -11.67 | -0.00 | -0.01 | -0.06 | -0.25 | -0.52 | -0.04 |
-| temporal 2015 seen | -9.72 | -0.00 | -0.01 | -0.06 | -0.24 | -0.50 | -0.03 |
-| temporal 2015 novel | -34.74 | +0.00 | -0.01 | -0.08 | -0.32 | -0.65 | -0.05 |
-| temporal 2020 all | -12.10 | -0.00 | -0.01 | -0.07 | -0.26 | -0.54 | -0.04 |
-| temporal 2020 seen | -10.97 | -0.00 | -0.01 | -0.06 | -0.25 | -0.53 | -0.04 |
-| temporal 2020 novel | -34.79 | -0.00 | -0.02 | -0.09 | -0.34 | -0.67 | -0.05 |
-| mechanisms heldout:enzyme all (circular) | -7.70 | +0.46 | +0.86 | +1.45 | +2.10 | +2.44 | +1.23 |
-| mechanisms heldout:enzyme novel (circular) | -16.72 | +0.94 | +1.66 | +2.67 | +3.70 | +4.19 | +2.30 |
-| mechanisms heldout:compartment all (circular) | -6.42 | +0.30 | +0.52 | +0.90 | +1.45 | +1.79 | +0.74 |
-| mechanisms heldout:compartment novel (circular) | -13.20 | +1.29 | +1.90 | +2.70 | +3.54 | +3.95 | +2.40 |
-| mechanisms heldout:temperature all (circular) | -31.02 | +22.33 | +23.42 | +24.62 | +25.71 | +26.22 | +24.20 |
-| mechanisms heldout:temperature novel (circular) | -35.48 | +26.59 | +27.69 | +28.90 | +29.99 | +30.51 | +28.48 |
-| mechanisms heldout:foraging all (circular) | -10.02 | +0.99 | +1.29 | +1.69 | +2.13 | +2.36 | +1.54 |
-| mechanisms heldout:foraging novel (circular) | -28.78 | +3.96 | +4.97 | +6.14 | +7.22 | +7.73 | +5.73 |
-| mechanisms base0:enzyme all (circular) | -6.09 | +0.36 | +0.68 | +1.16 | +1.70 | +1.99 | +0.98 |
-| mechanisms base0:enzyme novel (circular) | -15.92 | +0.85 | +1.55 | +2.56 | +3.59 | +4.08 | +2.19 |
-| mechanisms base0:compartment all (circular) | -6.04 | +0.26 | +0.48 | +0.88 | +1.45 | +1.79 | +0.72 |
-| mechanisms base0:compartment novel (circular) | -11.75 | +0.94 | +1.48 | +2.22 | +3.02 | +3.41 | +1.94 |
-| mechanisms base0:temperature all (circular) | -28.94 | +20.43 | +21.51 | +22.71 | +23.81 | +24.32 | +22.30 |
-| mechanisms base0:temperature novel (circular) | -34.90 | +26.17 | +27.27 | +28.47 | +29.57 | +30.08 | +28.06 |
-| mechanisms base0:foraging all (circular) | -6.72 | +0.60 | +0.79 | +1.05 | +1.37 | +1.56 | +0.95 |
-| mechanisms base0:foraging novel (circular) | -24.60 | +4.29 | +5.28 | +6.44 | +7.53 | +8.03 | +6.03 |
+| LOSO objective (all pairs) | -8.44 | +0.03 | +0.04 | +0.04 | -0.05 | -0.24 | +0.05 |
+| LOSO seen pairs | -5.85 | +0.02 | +0.04 | +0.05 | -0.02 | -0.19 |  |
+| LOSO novel pairs | -21.88 | +0.08 | +0.12 | +0.12 | -0.04 | -0.30 |  |
+| hold-out all all | -6.43 | +0.03 | +0.04 | +0.06 | +0.02 | -0.10 | +0.05 |
+| hold-out all seen | -5.20 | +0.03 | +0.05 | +0.07 | +0.05 | -0.05 | +0.06 |
+| hold-out all novel | -20.92 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.07 |
+| hold-out rnls all | -7.89 | +0.09 | +0.11 | +0.12 | +0.02 | -0.17 | +0.12 |
+| hold-out rnls seen | -6.68 | +0.11 | +0.13 | +0.15 | +0.07 | -0.11 | +0.15 |
+| hold-out rnls novel | -17.80 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.06 |
+| hold-out ratelaws all | -4.52 | +0.01 | +0.02 | +0.04 | +0.05 | -0.01 | +0.03 |
+| hold-out ratelaws seen | -4.52 | +0.01 | +0.02 | +0.04 | +0.05 | -0.01 | +0.03 |
+| hold-out ratelaws novel |  |  |  |  |  |  |  |
+| hold-out ecocat2 all | -11.86 | +0.04 | +0.05 | +0.04 | -0.10 | -0.33 | +0.05 |
+| hold-out ecocat2 seen | -6.62 | +0.07 | +0.10 | +0.11 | +0.03 | -0.15 | +0.11 |
+| hold-out ecocat2 novel | -22.17 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.07 |
+| temporal 2010 all | -9.45 | -0.00 | -0.01 | -0.06 | -0.23 | -0.50 | -0.03 |
+| temporal 2010 seen | -7.48 | -0.00 | -0.01 | -0.05 | -0.22 | -0.48 | -0.03 |
+| temporal 2010 novel | -27.62 | -0.00 | -0.02 | -0.09 | -0.33 | -0.66 | -0.05 |
+| temporal 2015 all | -10.01 | -0.00 | -0.01 | -0.06 | -0.25 | -0.51 | -0.03 |
+| temporal 2015 seen | -8.43 | -0.00 | -0.01 | -0.06 | -0.24 | -0.50 | -0.03 |
+| temporal 2015 novel | -31.40 | +0.00 | -0.01 | -0.07 | -0.31 | -0.64 | -0.04 |
+| temporal 2020 all | -10.11 | -0.00 | -0.01 | -0.06 | -0.26 | -0.53 | -0.04 |
+| temporal 2020 seen | -9.16 | -0.00 | -0.01 | -0.06 | -0.25 | -0.53 | -0.04 |
+| temporal 2020 novel | -32.29 | -0.00 | -0.02 | -0.09 | -0.33 | -0.65 | -0.05 |
+| mechanisms heldout:enzyme all (circular) | -7.81 | +0.56 | +0.98 | +1.57 | +2.22 | +2.56 | +1.32 |
+| mechanisms heldout:enzyme novel (circular) | -16.34 | +0.76 | +1.39 | +2.33 | +3.33 | +3.82 | +1.94 |
+| mechanisms heldout:compartment all (circular) | -6.27 | +0.27 | +0.47 | +0.82 | +1.34 | +1.66 | +0.66 |
+| mechanisms heldout:compartment novel (circular) | -13.27 | +1.30 | +1.91 | +2.70 | +3.51 | +3.89 | +2.39 |
+| mechanisms heldout:temperature all (circular) | -30.34 | +21.65 | +22.74 | +23.94 | +25.04 | +25.55 | +23.48 |
+| mechanisms heldout:temperature novel (circular) | -34.71 | +25.83 | +26.93 | +28.13 | +29.23 | +29.74 | +27.67 |
+| mechanisms heldout:foraging all (circular) | -9.75 | +0.82 | +1.10 | +1.48 | +1.89 | +2.10 | +1.32 |
+| mechanisms heldout:foraging novel (circular) | -27.84 | +3.16 | +4.11 | +5.23 | +6.30 | +6.80 | +4.79 |
+| mechanisms base0:enzyme all (circular) | -6.22 | +0.46 | +0.80 | +1.29 | +1.83 | +2.12 | +1.09 |
+| mechanisms base0:enzyme novel (circular) | -15.55 | +0.70 | +1.31 | +2.23 | +3.23 | +3.72 | +1.85 |
+| mechanisms base0:compartment all (circular) | -5.87 | +0.22 | +0.41 | +0.78 | +1.32 | +1.65 | +0.62 |
+| mechanisms base0:compartment novel (circular) | -11.35 | +0.82 | +1.31 | +1.98 | +2.71 | +3.06 | +1.71 |
+| mechanisms base0:temperature all (circular) | -28.29 | +19.78 | +20.86 | +22.06 | +23.16 | +23.67 | +21.60 |
+| mechanisms base0:temperature novel (circular) | -34.17 | +25.43 | +26.53 | +27.74 | +28.83 | +29.35 | +27.27 |
+| mechanisms base0:foraging all (circular) | -6.55 | +0.53 | +0.71 | +0.95 | +1.24 | +1.41 | +0.85 |
+| mechanisms base0:foraging novel (circular) | -23.86 | +3.63 | +4.59 | +5.72 | +6.80 | +7.30 | +5.28 |
 
 ### P_lit = fnprior_kn (LOSO lambda 0.1750)
 
 | set | lambda 0 | lambda 0.01 | lambda 0.03 | lambda 0.1 | lambda 0.3 | lambda 0.5 | at LOSO lambda |
 |---|---|---|---|---|---|---|---|
-| LOSO objective (all pairs) | -10.14 | +0.10 | +0.16 | +0.24 | +0.22 | +0.07 | +0.25 |
-| LOSO seen pairs | -6.98 | +0.10 | +0.16 | +0.26 | +0.28 | +0.15 |  |
-| LOSO novel pairs | -24.06 | +0.28 | +0.32 | +0.33 | +0.16 | -0.11 |  |
-| hold-out all all | -8.26 | +0.07 | +0.12 | +0.21 | +0.27 | +0.20 | +0.25 |
-| hold-out all seen | -6.61 | +0.08 | +0.13 | +0.24 | +0.34 | +0.30 | +0.30 |
-| hold-out all novel | -23.80 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.19 |
-| hold-out rnls all | -9.29 | +0.20 | +0.27 | +0.34 | +0.33 | +0.17 | +0.36 |
-| hold-out rnls seen | -7.72 | +0.23 | +0.31 | +0.41 | +0.43 | +0.30 | +0.44 |
-| hold-out rnls novel | -20.07 | -0.01 | -0.03 | -0.10 | -0.36 | -0.69 | -0.19 |
-| hold-out ratelaws all | -6.17 | +0.03 | +0.07 | +0.18 | +0.31 | +0.30 | +0.25 |
-| hold-out ratelaws seen | -6.07 | +0.03 | +0.07 | +0.18 | +0.31 | +0.31 | +0.25 |
-| hold-out ratelaws novel | -17.25 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.19 |
-| hold-out ecocat2 all | -15.03 | +0.08 | +0.12 | +0.16 | +0.08 | -0.13 | +0.15 |
-| hold-out ecocat2 seen | -8.02 | +0.14 | +0.22 | +0.33 | +0.36 | +0.24 | +0.37 |
-| hold-out ecocat2 novel | -25.85 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.19 |
-| temporal 2010 all | -13.91 | +0.02 | +0.02 | +0.00 | -0.14 | -0.38 | -0.04 |
-| temporal 2010 seen | -11.25 | +0.02 | +0.03 | +0.01 | -0.12 | -0.35 | -0.03 |
-| temporal 2010 novel | -35.92 | +0.01 | -0.00 | -0.07 | -0.31 | -0.64 | -0.15 |
-| temporal 2015 all | -14.87 | +0.02 | +0.02 | -0.00 | -0.15 | -0.40 | -0.05 |
-| temporal 2015 seen | -12.81 | +0.02 | +0.02 | +0.00 | -0.14 | -0.38 | -0.04 |
-| temporal 2015 novel | -39.38 | +0.02 | +0.01 | -0.06 | -0.30 | -0.62 | -0.14 |
-| temporal 2020 all | -15.44 | +0.01 | +0.01 | -0.02 | -0.18 | -0.44 | -0.07 |
-| temporal 2020 seen | -14.29 | +0.01 | +0.01 | -0.02 | -0.18 | -0.43 | -0.07 |
-| temporal 2020 novel | -38.71 | +0.01 | -0.00 | -0.07 | -0.31 | -0.64 | -0.15 |
-| mechanisms heldout:enzyme all (circular) | -9.01 | +1.08 | +1.63 | +2.38 | +3.20 | +3.63 | +2.78 |
-| mechanisms heldout:enzyme novel (circular) | -17.54 | +1.42 | +2.31 | +3.43 | +4.50 | +5.01 | +3.97 |
-| mechanisms heldout:compartment all (circular) | -7.61 | +0.87 | +1.27 | +1.86 | +2.57 | +2.94 | +2.20 |
-| mechanisms heldout:compartment novel (circular) | -15.23 | +2.81 | +3.59 | +4.53 | +5.44 | +5.87 | +4.99 |
-| mechanisms heldout:temperature all (circular) | -31.94 | +23.25 | +24.34 | +25.54 | +26.64 | +27.15 | +26.10 |
-| mechanisms heldout:temperature novel (circular) | -36.19 | +27.30 | +28.40 | +29.60 | +30.70 | +31.21 | +30.16 |
-| mechanisms heldout:foraging all (circular) | -11.20 | +1.23 | +1.66 | +2.28 | +3.00 | +3.37 | +2.63 |
-| mechanisms heldout:foraging novel (circular) | -29.19 | +4.29 | +5.36 | +6.55 | +7.64 | +8.15 | +7.10 |
-| mechanisms base0:enzyme all (circular) | -7.55 | +0.93 | +1.40 | +2.08 | +2.86 | +3.28 | +2.45 |
-| mechanisms base0:enzyme novel (circular) | -16.74 | +1.33 | +2.21 | +3.32 | +4.39 | +4.89 | +3.86 |
-| mechanisms base0:compartment all (circular) | -7.39 | +0.99 | +1.41 | +2.01 | +2.72 | +3.10 | +2.36 |
-| mechanisms base0:compartment novel (circular) | -15.03 | +3.37 | +4.23 | +5.21 | +6.13 | +6.55 | +5.68 |
-| mechanisms base0:temperature all (circular) | -30.41 | +21.90 | +22.99 | +24.19 | +25.29 | +25.80 | +24.75 |
-| mechanisms base0:temperature novel (circular) | -36.09 | +27.36 | +28.45 | +29.66 | +30.76 | +31.27 | +30.22 |
-| mechanisms base0:foraging all (circular) | -8.12 | +0.81 | +1.14 | +1.68 | +2.36 | +2.73 | +2.00 |
-| mechanisms base0:foraging novel (circular) | -25.09 | +4.66 | +5.73 | +6.92 | +8.01 | +8.52 | +7.47 |
+| LOSO objective (all pairs) | -9.37 | +0.10 | +0.15 | +0.23 | +0.21 | +0.06 | +0.24 |
+| LOSO seen pairs | -6.85 | +0.08 | +0.15 | +0.24 | +0.25 | +0.12 |  |
+| LOSO novel pairs | -22.67 | +0.28 | +0.33 | +0.34 | +0.19 | -0.07 |  |
+| hold-out all all | -7.39 | +0.07 | +0.11 | +0.20 | +0.27 | +0.20 | +0.25 |
+| hold-out all seen | -6.26 | +0.07 | +0.13 | +0.23 | +0.32 | +0.28 | +0.28 |
+| hold-out all novel | -20.68 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.19 |
+| hold-out rnls all | -8.92 | +0.20 | +0.26 | +0.34 | +0.32 | +0.16 | +0.35 |
+| hold-out rnls seen | -7.85 | +0.22 | +0.30 | +0.39 | +0.40 | +0.26 | +0.42 |
+| hold-out rnls novel | -17.68 | -0.01 | -0.03 | -0.10 | -0.35 | -0.69 | -0.19 |
+| hold-out ratelaws all | -5.49 | +0.02 | +0.06 | +0.17 | +0.30 | +0.31 | +0.24 |
+| hold-out ratelaws seen | -5.49 | +0.02 | +0.06 | +0.17 | +0.30 | +0.31 | +0.24 |
+| hold-out ratelaws novel |  |  |  |  |  |  |  |
+| hold-out ecocat2 all | -12.71 | +0.08 | +0.12 | +0.15 | +0.08 | -0.13 | +0.14 |
+| hold-out ecocat2 seen | -8.05 | +0.12 | +0.19 | +0.29 | +0.29 | +0.16 | +0.31 |
+| hold-out ecocat2 novel | -21.88 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.19 |
+| temporal 2010 all | -12.35 | +0.02 | +0.02 | -0.01 | -0.15 | -0.39 | -0.05 |
+| temporal 2010 seen | -10.19 | +0.02 | +0.02 | +0.00 | -0.13 | -0.36 | -0.04 |
+| temporal 2010 novel | -32.24 | +0.01 | -0.00 | -0.07 | -0.31 | -0.63 | -0.15 |
+| temporal 2015 all | -13.23 | +0.02 | +0.02 | -0.01 | -0.16 | -0.40 | -0.05 |
+| temporal 2015 seen | -11.52 | +0.02 | +0.02 | -0.00 | -0.15 | -0.39 | -0.04 |
+| temporal 2015 novel | -36.49 | +0.03 | +0.02 | -0.05 | -0.29 | -0.61 | -0.13 |
+| temporal 2020 all | -13.34 | +0.01 | +0.01 | -0.02 | -0.18 | -0.44 | -0.07 |
+| temporal 2020 seen | -12.37 | +0.01 | +0.01 | -0.02 | -0.18 | -0.43 | -0.07 |
+| temporal 2020 novel | -35.84 | +0.02 | +0.00 | -0.06 | -0.30 | -0.63 | -0.15 |
+| mechanisms heldout:enzyme all (circular) | -8.59 | +0.79 | +1.29 | +2.00 | +2.80 | +3.22 | +2.39 |
+| mechanisms heldout:enzyme novel (circular) | -16.77 | +0.93 | +1.67 | +2.70 | +3.75 | +4.24 | +3.23 |
+| mechanisms heldout:compartment all (circular) | -7.53 | +0.81 | +1.20 | +1.80 | +2.50 | +2.87 | +2.14 |
+| mechanisms heldout:compartment novel (circular) | -15.74 | +2.97 | +3.82 | +4.81 | +5.74 | +6.17 | +5.28 |
+| mechanisms heldout:temperature all (circular) | -32.06 | +23.36 | +24.45 | +25.65 | +26.75 | +27.26 | +26.21 |
+| mechanisms heldout:temperature novel (circular) | -36.29 | +27.41 | +28.50 | +29.71 | +30.81 | +31.32 | +30.27 |
+| mechanisms heldout:foraging all (circular) | -10.77 | +0.92 | +1.31 | +1.90 | +2.59 | +2.96 | +2.23 |
+| mechanisms heldout:foraging novel (circular) | -28.07 | +3.25 | +4.26 | +5.43 | +6.52 | +7.02 | +5.98 |
+| mechanisms base0:enzyme all (circular) | -7.20 | +0.69 | +1.13 | +1.77 | +2.53 | +2.94 | +2.13 |
+| mechanisms base0:enzyme novel (circular) | -15.96 | +0.84 | +1.56 | +2.58 | +3.62 | +4.12 | +3.10 |
+| mechanisms base0:compartment all (circular) | -7.30 | +0.91 | +1.33 | +1.94 | +2.64 | +3.02 | +2.28 |
+| mechanisms base0:compartment novel (circular) | -15.27 | +3.43 | +4.35 | +5.38 | +6.31 | +6.73 | +5.86 |
+| mechanisms base0:temperature all (circular) | -30.56 | +22.04 | +23.13 | +24.34 | +25.43 | +25.94 | +24.89 |
+| mechanisms base0:temperature novel (circular) | -36.21 | +27.48 | +28.58 | +29.78 | +30.88 | +31.39 | +30.34 |
+| mechanisms base0:foraging all (circular) | -7.80 | +0.61 | +0.91 | +1.41 | +2.06 | +2.42 | +1.72 |
+| mechanisms base0:foraging novel (circular) | -23.92 | +3.57 | +4.59 | +5.76 | +6.85 | +7.36 | +6.31 |
 
-### P_lit = tree_ad3 (LOSO lambda 0.0293)
+### P_lit = tree_ad3 (LOSO lambda 0.0300)
 
 | set | lambda 0 | lambda 0.01 | lambda 0.03 | lambda 0.1 | lambda 0.3 | lambda 0.5 | at LOSO lambda |
 |---|---|---|---|---|---|---|---|
-| LOSO objective (all pairs) | -8.36 | +0.02 | +0.03 | +0.01 | -0.11 | -0.32 | +0.03 |
-| LOSO seen pairs | -4.95 | +0.02 | +0.02 | +0.01 | -0.09 | -0.28 |  |
-| LOSO novel pairs | -22.20 | +0.06 | +0.07 | +0.05 | -0.13 | -0.40 |  |
-| hold-out all all | -6.38 | +0.01 | +0.01 | -0.00 | -0.11 | -0.28 | +0.01 |
-| hold-out all seen | -4.53 | +0.01 | +0.02 | +0.01 | -0.08 | -0.24 | +0.02 |
-| hold-out all novel | -23.79 | -0.01 | -0.03 | -0.10 | -0.35 | -0.68 | -0.03 |
-| hold-out rnls all | -7.40 | +0.03 | +0.04 | +0.04 | -0.06 | -0.26 | +0.04 |
-| hold-out rnls seen | -5.70 | +0.04 | +0.05 | +0.06 | -0.02 | -0.20 | +0.05 |
-| hold-out rnls novel | -19.06 | -0.01 | -0.03 | -0.10 | -0.34 | -0.65 | -0.03 |
-| hold-out ratelaws all | -4.09 | -0.00 | -0.01 | -0.03 | -0.13 | -0.27 | -0.01 |
-| hold-out ratelaws seen | -3.96 | -0.00 | -0.01 | -0.03 | -0.13 | -0.27 | -0.01 |
-| hold-out ratelaws novel | -18.65 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.03 |
-| hold-out ecocat2 all | -13.96 | +0.05 | +0.06 | +0.05 | -0.08 | -0.32 | +0.06 |
-| hold-out ecocat2 seen | -6.07 | +0.09 | +0.12 | +0.15 | +0.10 | -0.07 | +0.12 |
-| hold-out ecocat2 novel | -26.13 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.03 |
-| temporal 2010 all | -7.42 | -0.00 | -0.01 | -0.06 | -0.25 | -0.52 | -0.01 |
-| temporal 2010 seen | -4.90 | -0.00 | -0.01 | -0.06 | -0.24 | -0.51 | -0.01 |
-| temporal 2010 novel | -28.22 | +0.00 | -0.01 | -0.08 | -0.32 | -0.65 | -0.01 |
-| temporal 2015 all | -7.17 | -0.00 | -0.01 | -0.06 | -0.25 | -0.53 | -0.01 |
-| temporal 2015 seen | -5.16 | -0.00 | -0.01 | -0.06 | -0.25 | -0.52 | -0.01 |
-| temporal 2015 novel | -31.01 | +0.02 | +0.00 | -0.07 | -0.31 | -0.64 | +0.00 |
-| temporal 2020 all | -6.61 | -0.01 | -0.02 | -0.07 | -0.27 | -0.56 | -0.02 |
-| temporal 2020 seen | -5.52 | -0.01 | -0.02 | -0.07 | -0.27 | -0.55 | -0.02 |
-| temporal 2020 novel | -28.58 | -0.01 | -0.03 | -0.10 | -0.35 | -0.68 | -0.03 |
-| mechanisms heldout:enzyme all (circular) | -7.08 | +0.37 | +0.67 | +1.13 | +1.66 | +1.94 | +0.66 |
-| mechanisms heldout:enzyme novel (circular) | -16.17 | +0.91 | +1.58 | +2.49 | +3.41 | +3.84 | +1.57 |
-| mechanisms heldout:compartment all (circular) | -6.42 | +0.28 | +0.46 | +0.84 | +1.42 | +1.77 | +0.46 |
-| mechanisms heldout:compartment novel (circular) | -12.71 | +1.26 | +1.76 | +2.41 | +3.13 | +3.49 | +1.74 |
-| mechanisms heldout:temperature all (circular) | -29.70 | +21.01 | +22.09 | +23.29 | +24.39 | +24.90 | +22.07 |
-| mechanisms heldout:temperature novel (circular) | -34.50 | +25.61 | +26.71 | +27.91 | +29.01 | +29.52 | +26.69 |
-| mechanisms heldout:foraging all (circular) | -8.86 | +0.83 | +1.05 | +1.36 | +1.66 | +1.78 | +1.05 |
-| mechanisms heldout:foraging novel (circular) | -24.88 | +3.19 | +3.81 | +4.53 | +5.16 | +5.41 | +3.80 |
-| mechanisms base0:enzyme all (circular) | -5.53 | +0.28 | +0.51 | +0.87 | +1.31 | +1.54 | +0.50 |
-| mechanisms base0:enzyme novel (circular) | -16.14 | +1.13 | +1.93 | +2.95 | +3.96 | +4.43 | +1.91 |
-| mechanisms base0:compartment all (circular) | -5.82 | +0.16 | +0.31 | +0.66 | +1.22 | +1.56 | +0.31 |
-| mechanisms base0:compartment novel (circular) | -10.80 | +0.72 | +1.06 | +1.56 | +2.17 | +2.50 | +1.05 |
-| mechanisms base0:temperature all (circular) | -27.50 | +18.99 | +20.08 | +21.28 | +22.37 | +22.88 | +20.05 |
-| mechanisms base0:temperature novel (circular) | -34.30 | +25.57 | +26.67 | +27.87 | +28.97 | +29.48 | +26.65 |
-| mechanisms base0:foraging all (circular) | -6.58 | +0.88 | +1.08 | +1.34 | +1.60 | +1.71 | +1.08 |
-| mechanisms base0:foraging novel (circular) | -26.66 | +6.32 | +7.36 | +8.53 | +9.62 | +10.12 | +7.34 |
+| LOSO objective (all pairs) | -7.61 | +0.03 | +0.03 | +0.01 | -0.11 | -0.32 | +0.03 |
+| LOSO seen pairs | -4.90 | +0.02 | +0.02 | +0.01 | -0.10 | -0.29 |  |
+| LOSO novel pairs | -20.55 | +0.07 | +0.08 | +0.06 | -0.10 | -0.38 |  |
+| hold-out all all | -5.71 | +0.01 | +0.01 | -0.00 | -0.10 | -0.27 | +0.01 |
+| hold-out all seen | -4.37 | +0.01 | +0.02 | +0.01 | -0.08 | -0.24 | +0.02 |
+| hold-out all novel | -21.58 | -0.01 | -0.03 | -0.10 | -0.35 | -0.68 | -0.03 |
+| hold-out rnls all | -6.96 | +0.03 | +0.04 | +0.04 | -0.06 | -0.26 | +0.04 |
+| hold-out rnls seen | -5.68 | +0.04 | +0.05 | +0.06 | -0.03 | -0.21 | +0.05 |
+| hold-out rnls novel | -17.39 | -0.01 | -0.03 | -0.10 | -0.34 | -0.66 | -0.03 |
+| hold-out ratelaws all | -3.69 | -0.00 | -0.01 | -0.03 | -0.12 | -0.26 | -0.01 |
+| hold-out ratelaws seen | -3.69 | -0.00 | -0.01 | -0.03 | -0.12 | -0.26 | -0.01 |
+| hold-out ratelaws novel |  |  |  |  |  |  |  |
+| hold-out ecocat2 all | -11.87 | +0.05 | +0.06 | +0.05 | -0.09 | -0.32 | +0.06 |
+| hold-out ecocat2 seen | -6.08 | +0.07 | +0.11 | +0.13 | +0.05 | -0.13 | +0.11 |
+| hold-out ecocat2 novel | -23.25 | -0.01 | -0.03 | -0.11 | -0.36 | -0.69 | -0.03 |
+| temporal 2010 all | -6.70 | -0.00 | -0.01 | -0.06 | -0.25 | -0.52 | -0.01 |
+| temporal 2010 seen | -4.78 | -0.00 | -0.01 | -0.06 | -0.24 | -0.51 | -0.01 |
+| temporal 2010 novel | -24.34 | -0.00 | -0.02 | -0.09 | -0.32 | -0.65 | -0.02 |
+| temporal 2015 all | -6.58 | -0.00 | -0.01 | -0.06 | -0.25 | -0.53 | -0.01 |
+| temporal 2015 seen | -5.03 | -0.00 | -0.01 | -0.06 | -0.25 | -0.52 | -0.01 |
+| temporal 2015 novel | -27.64 | +0.00 | -0.01 | -0.08 | -0.32 | -0.65 | -0.01 |
+| temporal 2020 all | -6.30 | -0.01 | -0.02 | -0.07 | -0.27 | -0.55 | -0.02 |
+| temporal 2020 seen | -5.35 | -0.01 | -0.02 | -0.07 | -0.27 | -0.55 | -0.02 |
+| temporal 2020 novel | -28.24 | -0.00 | -0.02 | -0.09 | -0.33 | -0.66 | -0.02 |
+| mechanisms heldout:enzyme all (circular) | -7.00 | +0.34 | +0.63 | +1.08 | +1.60 | +1.87 | +0.63 |
+| mechanisms heldout:enzyme novel (circular) | -15.90 | +0.75 | +1.37 | +2.24 | +3.14 | +3.57 | +1.37 |
+| mechanisms heldout:compartment all (circular) | -6.34 | +0.24 | +0.42 | +0.79 | +1.35 | +1.70 | +0.42 |
+| mechanisms heldout:compartment novel (circular) | -12.50 | +1.17 | +1.59 | +2.16 | +2.80 | +3.13 | +1.59 |
+| mechanisms heldout:temperature all (circular) | -28.65 | +19.96 | +21.05 | +22.25 | +23.35 | +23.86 | +21.05 |
+| mechanisms heldout:temperature novel (circular) | -33.21 | +24.32 | +25.42 | +26.62 | +27.72 | +28.23 | +25.42 |
+| mechanisms heldout:foraging all (circular) | -8.71 | +0.54 | +0.76 | +1.05 | +1.35 | +1.46 | +0.76 |
+| mechanisms heldout:foraging novel (circular) | -24.35 | +1.96 | +2.55 | +3.23 | +3.83 | +4.06 | +2.55 |
+| mechanisms base0:enzyme all (circular) | -5.48 | +0.26 | +0.48 | +0.84 | +1.27 | +1.49 | +0.48 |
+| mechanisms base0:enzyme novel (circular) | -15.82 | +0.94 | +1.67 | +2.66 | +3.65 | +4.12 | +1.67 |
+| mechanisms base0:compartment all (circular) | -5.75 | +0.14 | +0.28 | +0.61 | +1.16 | +1.50 | +0.28 |
+| mechanisms base0:compartment novel (circular) | -10.32 | +0.61 | +0.84 | +1.23 | +1.74 | +2.03 | +0.84 |
+| mechanisms base0:temperature all (circular) | -26.52 | +18.01 | +19.10 | +20.30 | +21.40 | +21.91 | +19.10 |
+| mechanisms base0:temperature novel (circular) | -32.96 | +24.22 | +25.32 | +26.53 | +27.63 | +28.14 | +25.32 |
+| mechanisms base0:foraging all (circular) | -6.17 | +0.51 | +0.70 | +0.95 | +1.21 | +1.32 | +0.70 |
+| mechanisms base0:foraging novel (circular) | -23.68 | +3.40 | +4.40 | +5.55 | +6.63 | +7.13 | +4.40 |
 
 ## P_mech variants at lambda = 0.1 (equal weighting)
 
@@ -325,30 +325,30 @@ Change in mean log P per pair from P_lit alone. LOSO: the objective; hold-out: a
 
 | P_lit | P_mech | LOSO | LOSO novel | hold-out seen | hold-out novel | ecocat2 novel | temporal 2015 seen | temporal 2015 novel | mechanisms heldout |
 |---|---|---|---|---|---|---|---|---|---|
-| hpy3_depth | A:hpy2@base | +0.09 | +0.25 | -0.04 | -0.08 | -0.11 | -0.06 | +0.01 | +0.76 |
-| hpy3_depth | A:hpy3_depth@base | +0.01 | +0.10 | +0.04 | -0.08 | -0.11 | -0.06 | -0.09 | +1.81 |
-| hpy3_depth | B | +0.42 | +1.61 | -0.03 | +2.54 | +3.35 | -0.02 | +0.96 | +0.05 |
-| hpy3_depth | Bref | +0.43 | +1.67 | -0.05 | +2.30 | +3.00 | -0.01 | +0.98 | -0.01 |
-| hpy3_depth | A:hpy2@small | +0.10 | +0.26 | -0.03 | -0.07 | -0.10 | -0.05 | +0.02 | +0.57 |
-| hpy3_depth | A:hpy3_depth@small | +0.02 | +0.05 | +0.08 | -0.10 | -0.11 | -0.05 | -0.09 | +1.40 |
-| hpy3_depth | A:hpy2@probs | +0.09 | +0.26 | -0.04 | -0.09 | -0.10 | -0.06 | +0.01 | +0.84 |
-| hpy3_depth | A:hpy3_depth@probs | +0.00 | +0.08 | +0.08 | -0.08 | -0.11 | -0.06 | -0.08 | +1.89 |
-| fnprior_kn | A:hpy2@base | +0.02 | +0.04 | +0.00 | +0.02 | -0.10 | -0.05 | -0.07 | +1.07 |
-| fnprior_kn | A:hpy3_depth@base | +0.16 | +0.27 | +0.24 | -0.11 | -0.11 | +0.01 | -0.06 | +2.71 |
-| fnprior_kn | B | +0.06 | +0.21 | +0.02 | +0.68 | +0.87 | -0.02 | +0.58 | +0.08 |
-| fnprior_kn | Bref | +0.05 | +0.24 | -0.01 | +0.55 | +0.71 | -0.02 | +0.55 | +0.00 |
-| fnprior_kn | A:hpy2@small | +0.04 | +0.04 | +0.03 | +0.05 | -0.10 | -0.04 | -0.06 | +0.94 |
-| fnprior_kn | A:hpy3_depth@small | +0.17 | +0.21 | +0.32 | -0.11 | -0.11 | +0.02 | -0.08 | +2.34 |
-| fnprior_kn | A:hpy2@probs | +0.02 | +0.05 | -0.00 | +0.01 | -0.10 | -0.05 | -0.07 | +1.17 |
-| fnprior_kn | A:hpy3_depth@probs | +0.16 | +0.27 | +0.30 | -0.10 | -0.11 | +0.01 | -0.06 | +2.81 |
-| tree_ad3 | A:hpy2@base | +0.11 | +0.61 | -0.05 | +0.11 | +0.01 | -0.06 | +0.02 | +1.37 |
-| tree_ad3 | A:hpy3_depth@base | -0.00 | +0.14 | -0.02 | -0.10 | -0.11 | -0.06 | -0.06 | +2.52 |
-| tree_ad3 | B | +0.44 | +2.10 | -0.04 | +2.60 | +3.01 | -0.04 | +0.94 | +0.49 |
-| tree_ad3 | Bref | +0.45 | +2.16 | -0.05 | +2.40 | +2.72 | -0.04 | +0.91 | +0.32 |
-| tree_ad3 | A:hpy2@small | +0.09 | +0.50 | -0.05 | +0.09 | +0.03 | -0.06 | +0.02 | +1.08 |
-| tree_ad3 | A:hpy3_depth@small | -0.00 | +0.05 | -0.00 | -0.09 | -0.11 | -0.05 | -0.08 | +1.96 |
-| tree_ad3 | A:hpy2@probs | +0.12 | +0.72 | -0.06 | +0.13 | +0.03 | -0.06 | +0.03 | +1.50 |
-| tree_ad3 | A:hpy3_depth@probs | -0.01 | +0.16 | -0.01 | -0.09 | -0.11 | -0.06 | -0.06 | +2.59 |
+| hpy3_depth | A:hpy2@base | +0.09 | +0.27 | -0.04 | -0.07 | -0.11 | -0.06 | +0.03 | +0.56 |
+| hpy3_depth | A:hpy3_depth@base | +0.01 | +0.08 | +0.04 | -0.10 | -0.11 | -0.06 | -0.08 | +1.61 |
+| hpy3_depth | B | +0.38 | +1.62 | -0.04 | +1.48 | +1.46 | -0.03 | +0.96 | -0.00 |
+| hpy3_depth | Bref | +0.36 | +1.62 | -0.03 | +1.45 | +1.36 | -0.03 | +1.10 | -0.03 |
+| hpy3_depth | A:hpy2@small | +0.09 | +0.28 | -0.03 | -0.07 | -0.11 | -0.06 | +0.03 | +0.50 |
+| hpy3_depth | A:hpy3_depth@small | +0.02 | +0.02 | +0.08 | -0.10 | -0.11 | -0.05 | -0.09 | +1.36 |
+| hpy3_depth | A:hpy2@probs | +0.08 | +0.27 | -0.04 | -0.08 | -0.11 | -0.06 | +0.02 | +0.62 |
+| hpy3_depth | A:hpy3_depth@probs | +0.00 | +0.06 | +0.08 | -0.09 | -0.11 | -0.06 | -0.08 | +1.68 |
+| fnprior_kn | A:hpy2@base | +0.02 | +0.05 | -0.01 | +0.02 | -0.11 | -0.05 | -0.06 | +0.91 |
+| fnprior_kn | A:hpy3_depth@base | +0.14 | +0.29 | +0.22 | -0.10 | -0.11 | +0.00 | -0.06 | +2.48 |
+| fnprior_kn | B | +0.06 | +0.30 | -0.00 | +0.04 | -0.00 | -0.01 | +0.56 | +0.06 |
+| fnprior_kn | Bref | +0.06 | +0.34 | +0.00 | +0.06 | +0.01 | -0.02 | +0.69 | +0.01 |
+| fnprior_kn | A:hpy2@small | +0.04 | +0.05 | +0.01 | +0.05 | -0.11 | -0.04 | -0.06 | +0.83 |
+| fnprior_kn | A:hpy3_depth@small | +0.16 | +0.21 | +0.30 | -0.11 | -0.11 | +0.02 | -0.08 | +2.20 |
+| fnprior_kn | A:hpy2@probs | +0.01 | +0.07 | -0.01 | +0.00 | -0.11 | -0.05 | -0.07 | +0.99 |
+| fnprior_kn | A:hpy3_depth@probs | +0.14 | +0.30 | +0.29 | -0.10 | -0.11 | +0.00 | -0.05 | +2.58 |
+| tree_ad3 | A:hpy2@base | +0.10 | +0.62 | -0.05 | +0.06 | -0.10 | -0.06 | +0.03 | +1.19 |
+| tree_ad3 | A:hpy3_depth@base | +0.00 | +0.16 | -0.02 | -0.10 | -0.11 | -0.07 | -0.07 | +2.27 |
+| tree_ad3 | B | +0.33 | +1.99 | -0.05 | +2.70 | +3.01 | -0.05 | +0.68 | +0.38 |
+| tree_ad3 | Bref | +0.32 | +1.95 | -0.05 | +2.47 | +2.66 | -0.05 | +0.75 | +0.19 |
+| tree_ad3 | A:hpy2@small | +0.09 | +0.53 | -0.05 | +0.03 | -0.11 | -0.06 | +0.03 | +0.96 |
+| tree_ad3 | A:hpy3_depth@small | +0.00 | +0.06 | -0.00 | -0.09 | -0.11 | -0.06 | -0.10 | +1.83 |
+| tree_ad3 | A:hpy2@probs | +0.11 | +0.73 | -0.06 | +0.06 | -0.10 | -0.06 | +0.03 | +1.30 |
+| tree_ad3 | A:hpy3_depth@probs | -0.00 | +0.18 | -0.01 | -0.09 | -0.11 | -0.07 | -0.07 | +2.34 |
 
 ## Variant B alone: hpy2_src with and without the mechanism source
 
@@ -358,43 +358,43 @@ Mean log P per pair, all / seen / novel. Bref is the reference refit on the same
 
 | set | B | Bref | B - Bref (all / seen / novel) | original fit |
 |---|---|---|---|---|
-| LOSO objective | -9.83 | -9.83 | +0.00 | |
-| holdout:all | -7.75 / -6.21 / -22.26 | -8.07 / -6.53 / -22.64 | +0.32 / +0.32 / +0.38 | -8.37 |
-| holdout:rnls | -8.71 / -7.32 / -18.27 | -8.88 / -7.44 / -18.75 | +0.16 / +0.12 / +0.49 | -9.92 |
-| holdout:ratelaws | -5.82 / -5.72 / -17.82 | -6.20 / -6.09 / -18.49 | +0.38 / +0.38 / +0.68 | -6.13 |
-| holdout:ecocat2 | -14.00 / -7.37 / -24.23 | -14.29 / -7.64 / -24.55 | +0.29 / +0.28 / +0.32 | -15.12 |
-| temporal:2010 | -15.50 / -12.69 / -38.71 | -15.22 / -12.50 / -37.59 | -0.29 / -0.19 / -1.12 | -15.94 |
-| temporal:2015 | -16.63 / -14.45 / -42.43 | -16.64 / -14.43 / -42.91 | +0.01 / -0.03 / +0.48 | -17.52 |
-| temporal:2020 | -17.77 / -16.40 / -45.28 | -17.66 / -16.33 / -44.35 | -0.11 / -0.07 / -0.93 | -18.42 |
-| mechtest:heldout:enzyme | -8.59 / -7.05 / -16.53 | -8.79 / -7.21 / -16.93 | +0.20 / +0.16 / +0.40 |  |
-| mechtest:heldout:compartment | -7.96 / -6.22 / -16.67 | -7.97 / -6.41 / -15.82 | +0.01 / +0.19 / -0.85 |  |
-| mechtest:heldout:temperature | -23.50 / -11.17 / -26.61 | -26.86 / -13.16 / -30.31 | +3.36 / +1.99 / +3.70 |  |
-| mechtest:heldout:foraging | -9.96 / -5.29 / -25.38 | -10.41 / -5.49 / -26.66 | +0.45 / +0.20 / +1.28 |  |
-| mechtest:base0:enzyme | -7.18 / -6.54 / -15.95 | -7.45 / -6.81 / -16.28 | +0.27 / +0.27 / +0.33 |  |
-| mechtest:base0:compartment | -7.62 / -6.29 / -16.06 | -7.75 / -6.51 / -15.60 | +0.13 / +0.22 / -0.46 |  |
-| mechtest:base0:temperature | -22.50 / -12.44 / -26.60 | -25.76 / -14.65 / -30.30 | +3.27 / +2.21 / +3.70 |  |
-| mechtest:base0:foraging | -7.32 / -5.12 / -22.23 | -7.73 / -5.44 / -23.21 | +0.41 / +0.32 / +0.99 |  |
+| LOSO objective | -8.96 | -8.98 | +0.02 | |
+| holdout:all | -7.18 / -6.07 / -20.24 | -7.15 / -6.04 / -20.26 | -0.03 / -0.03 / +0.02 | -7.71 |
+| holdout:rnls | -8.49 / -7.48 / -16.74 | -8.62 / -7.65 / -16.59 | +0.13 / +0.17 / -0.14 | -9.67 |
+| holdout:ratelaws | -5.39 / -5.39 /  | -5.31 / -5.31 /  | -0.08 / -0.08 /  | -5.51 |
+| holdout:ecocat2 | -12.36 / -7.64 / -21.64 | -12.33 / -7.55 / -21.72 | -0.03 / -0.09 / +0.09 | -13.69 |
+| temporal:2010 | -14.13 / -11.86 / -35.14 | -13.60 / -11.39 / -34.00 | -0.53 / -0.46 / -1.14 | -14.34 |
+| temporal:2015 | -14.79 / -13.00 / -39.06 | -15.06 / -13.28 / -39.25 | +0.28 / +0.28 / +0.18 | -15.77 |
+| temporal:2020 | -15.28 / -14.15 / -41.29 | -15.35 / -14.23 / -41.03 | +0.07 / +0.08 / -0.26 | -16.91 |
+| mechtest:heldout:enzyme | -8.14 / -6.79 / -15.09 | -8.19 / -6.76 / -15.52 | +0.05 / -0.02 / +0.43 |  |
+| mechtest:heldout:compartment | -7.80 / -6.40 / -16.07 | -8.02 / -6.48 / -17.02 | +0.21 / +0.09 / +0.95 |  |
+| mechtest:heldout:temperature | -24.33 / -11.56 / -27.54 | -27.61 / -13.17 / -31.25 | +3.28 / +1.61 / +3.70 |  |
+| mechtest:heldout:foraging | -9.42 / -5.02 / -23.91 | -9.91 / -5.17 / -25.55 | +0.49 / +0.15 / +1.64 |  |
+| mechtest:base0:enzyme | -6.87 / -6.31 / -14.56 | -6.94 / -6.36 / -14.84 | +0.07 / +0.06 / +0.29 |  |
+| mechtest:base0:compartment | -7.44 / -6.34 / -15.20 | -7.69 / -6.48 / -16.23 | +0.25 / +0.14 / +1.03 |  |
+| mechtest:base0:temperature | -23.30 / -12.85 / -27.56 | -26.45 / -14.77 / -31.21 | +3.15 / +1.92 / +3.65 |  |
+| mechtest:base0:foraging | -6.97 / -4.89 / -21.06 | -7.24 / -5.09 / -21.78 | +0.27 / +0.20 / +0.72 |  |
 
 ### pooled weighting
 
 | set | B | Bref | B - Bref (all / seen / novel) | original fit |
 |---|---|---|---|---|
-| LOSO objective | -9.77 | -9.94 | +0.17 | |
-| holdout:all | -7.96 / -6.54 / -21.42 | -8.09 / -6.69 / -21.28 | +0.13 / +0.16 / -0.13 | -8.37 |
-| holdout:rnls | -8.96 / -7.68 / -17.76 | -8.95 / -7.64 / -17.89 | -0.02 / -0.04 / +0.13 | -9.82 |
-| holdout:ratelaws | -6.13 / -6.01 / -20.07 | -6.31 / -6.21 / -17.59 | +0.18 / +0.20 / -2.48 | -6.30 |
-| holdout:ecocat2 | -13.78 / -7.81 / -22.99 | -13.90 / -8.04 / -22.96 | +0.12 / +0.23 / -0.04 | -14.59 |
-| temporal:2010 | -14.78 / -12.12 / -36.73 | -14.73 / -12.16 / -35.88 | -0.05 / +0.04 / -0.85 | -15.08 |
-| temporal:2015 | -16.13 / -14.14 / -39.70 | -16.62 / -14.58 / -40.87 | +0.49 / +0.43 / +1.17 | -16.60 |
-| temporal:2020 | -17.17 / -16.00 / -40.59 | -17.16 / -15.98 / -40.85 | -0.01 / -0.02 / +0.25 | -17.15 |
-| mechtest:heldout:enzyme | -7.98 / -6.57 / -15.21 | -8.82 / -7.25 / -16.84 | +0.84 / +0.69 / +1.63 |  |
-| mechtest:heldout:compartment | -8.60 / -7.02 / -16.50 | -8.06 / -6.45 / -16.13 | -0.54 / -0.58 / -0.37 |  |
-| mechtest:heldout:temperature | -22.01 / -10.48 / -24.92 | -31.17 / -15.34 / -35.16 | +9.15 / +4.86 / +10.24 |  |
-| mechtest:heldout:foraging | -9.64 / -5.19 / -24.32 | -10.45 / -5.51 / -26.76 | +0.81 / +0.32 / +2.44 |  |
-| mechtest:base0:enzyme | -6.77 / -6.19 / -14.62 | -7.54 / -6.92 / -16.13 | +0.78 / +0.73 / +1.51 |  |
-| mechtest:base0:compartment | -8.35 / -7.08 / -16.40 | -7.72 / -6.48 / -15.59 | -0.63 / -0.61 / -0.80 |  |
-| mechtest:base0:temperature | -21.03 / -11.73 / -24.82 | -29.93 / -17.08 / -35.18 | +8.90 / +5.35 / +10.35 |  |
-| mechtest:base0:foraging | -7.15 / -5.09 / -21.06 | -7.73 / -5.47 / -22.95 | +0.58 / +0.38 / +1.89 |  |
+| LOSO objective | -9.06 | -9.23 | +0.17 | |
+| holdout:all | -7.15 / -6.11 / -19.40 | -7.51 / -6.42 / -20.24 | +0.35 / +0.31 / +0.84 | -7.64 |
+| holdout:rnls | -8.50 / -7.59 / -15.97 | -8.99 / -8.03 / -16.81 | +0.49 / +0.44 / +0.84 | -9.13 |
+| holdout:ratelaws | -5.38 / -5.38 /  | -5.63 / -5.63 /  | +0.25 / +0.25 /  | -5.78 |
+| holdout:ecocat2 | -12.22 / -7.87 / -20.77 | -12.81 / -8.33 / -21.61 | +0.59 / +0.46 / +0.84 | -12.86 |
+| temporal:2010 | -13.10 / -11.04 / -32.03 | -13.46 / -11.40 / -32.46 | +0.36 / +0.36 / +0.43 | -13.55 |
+| temporal:2015 | -14.45 / -12.81 / -36.65 | -14.16 / -12.56 / -35.79 | -0.29 / -0.25 / -0.86 | -15.09 |
+| temporal:2020 | -15.53 / -14.50 / -39.32 | -15.12 / -14.12 / -38.20 | -0.41 / -0.38 / -1.12 | -15.51 |
+| mechtest:heldout:enzyme | -8.16 / -6.88 / -14.72 | -8.44 / -6.98 / -15.92 | +0.28 / +0.10 / +1.20 |  |
+| mechtest:heldout:compartment | -8.03 / -6.65 / -16.19 | -9.62 / -8.05 / -18.80 | +1.58 / +1.41 / +2.61 |  |
+| mechtest:heldout:temperature | -25.44 / -12.48 / -28.70 | -29.72 / -14.43 / -33.57 | +4.28 / +1.95 / +4.87 |  |
+| mechtest:heldout:foraging | -9.63 / -5.51 / -23.23 | -10.01 / -5.22 / -25.83 | +0.38 / -0.29 / +2.59 |  |
+| mechtest:base0:enzyme | -7.05 / -6.54 / -14.13 | -7.19 / -6.60 / -15.23 | +0.14 / +0.07 / +1.10 |  |
+| mechtest:base0:compartment | -7.82 / -6.67 / -15.96 | -9.42 / -8.10 / -18.77 | +1.60 / +1.43 / +2.81 |  |
+| mechtest:base0:temperature | -24.36 / -13.73 / -28.70 | -28.39 / -15.79 / -33.54 | +4.03 / +2.05 / +4.84 |  |
+| mechtest:base0:foraging | -7.30 / -5.42 / -19.96 | -7.31 / -5.16 / -21.90 | +0.02 / -0.26 / +1.94 |  |
 
 ## Mechanism corpora
 
@@ -403,23 +403,23 @@ Per generator setting and class: mechanisms generated, kept (dropped by reason),
 | setting | class | x1 | mechanisms | kept | dropped | distinct forms | seen distinct | mechanisms with a seen form | distinct in `base` | mechanisms with a form in `base` |
 |---|---|---|---|---|---|---|---|---|---|---|
 | base | enzyme | ligand concentration | 20000 | 19999 | no_x 1 | 22 | 9 | 18514 (93%) | 22 | 19999 (100%) |
-| base | compartment | time | 20000 | 19012 | oscillatory 846, too_many_consts 142 | 30 | 6 | 16356 (86%) | 30 | 19012 (100%) |
+| base | compartment | time | 20000 | 19012 | oscillatory 846, too_many_consts 142 | 30 | 7 | 16580 (87%) | 30 | 19012 (100%) |
 | base | temperature | absolute temperature | 20000 | 5464 | too_many_terms 7808, zero_at_saturation 5078, too_many_consts 1650 | 8 | 2 | 1536 (28%) | 8 | 5464 (100%) |
 | base | foraging | prey or predator density | 20000 | 18231 | no_x 1758, too_many_consts 11 | 28 | 10 | 16054 (88%) | 28 | 18231 (100%) |
 | small | enzyme | ligand concentration | 20000 | 20000 | none | 15 | 8 | 19588 (98%) | 15 | 20000 (100%) |
-| small | compartment | time | 20000 | 19713 | oscillatory 287 | 14 | 6 | 18290 (93%) | 14 | 19713 (100%) |
+| small | compartment | time | 20000 | 19713 | oscillatory 287 | 14 | 7 | 18507 (94%) | 14 | 19713 (100%) |
 | small | temperature | absolute temperature | 20000 | 8008 | too_many_terms 5625, zero_at_saturation 4543, too_many_consts 1824 | 8 | 2 | 2310 (29%) | 8 | 8008 (100%) |
 | small | foraging | prey or predator density | 20000 | 18182 | no_x 1818 | 21 | 10 | 17598 (97%) | 21 | 18182 (100%) |
 | probs | enzyme | ligand concentration | 20000 | 20000 | none | 22 | 9 | 19267 (96%) | 21 | 19996 (100%) |
-| probs | compartment | time | 20000 | 18216 | oscillatory 1404, too_many_consts 380 | 31 | 6 | 13681 (75%) | 30 | 18214 (100%) |
+| probs | compartment | time | 20000 | 18216 | oscillatory 1404, too_many_consts 380 | 31 | 7 | 14367 (79%) | 30 | 18214 (100%) |
 | probs | temperature | absolute temperature | 20000 | 3803 | too_many_terms 11250, zero_at_saturation 3135, too_many_consts 1812 | 8 | 2 | 455 (12%) | 8 | 3803 (100%) |
 | probs | foraging | prey or predator density | 20000 | 17813 | no_x 2022, too_many_consts 165 | 28 | 10 | 13937 (78%) | 28 | 17813 (100%) |
 | heldout | enzyme | ligand concentration | 4000 | 4000 | none | 26 | 9 | 3348 (84%) | 22 | 3990 (100%) |
-| heldout | compartment | time | 4000 | 3672 | oscillatory 250, too_many_consts 78 | 38 | 6 | 3061 (83%) | 28 | 3643 (99%) |
+| heldout | compartment | time | 4000 | 3672 | oscillatory 250, too_many_consts 78 | 38 | 7 | 3138 (85%) | 28 | 3643 (99%) |
 | heldout | temperature | absolute temperature | 4000 | 591 | too_many_terms 2385, zero_at_saturation 806, too_many_consts 218 | 8 | 2 | 119 (20%) | 8 | 591 (100%) |
 | heldout | foraging | prey or predator density | 4000 | 3673 | no_x 284, too_many_consts 43 | 33 | 10 | 2819 (77%) | 28 | 3353 (91%) |
 | base0 | enzyme | ligand concentration | 1000 | 1000 | none | 17 | 8 | 932 (93%) | 17 | 1000 (100%) |
-| base0 | compartment | time | 1000 | 947 | oscillatory 45, too_many_consts 8 | 22 | 6 | 818 (86%) | 22 | 947 (100%) |
+| base0 | compartment | time | 1000 | 947 | oscillatory 45, too_many_consts 8 | 22 | 7 | 830 (88%) | 22 | 947 (100%) |
 | base0 | temperature | absolute temperature | 1000 | 283 | too_many_terms 413, zero_at_saturation 235, too_many_consts 69 | 8 | 2 | 82 (29%) | 8 | 283 (100%) |
 | base0 | foraging | prey or predator density | 1000 | 908 | no_x 92 | 24 | 10 | 791 (87%) | 24 | 908 (100%) |
 
@@ -531,7 +531,7 @@ Generator settings (keyword arguments of each class's random generator; {} = its
 
 ### Coverage of the ecocat2 hold-out's novel forms
 
-32 distinct novel ecocat2 forms (absent from the 12 training sources); 0 of them occur among the forms of any mechanism class and setting.
+27 distinct novel ecocat2 forms (absent from the 12 training sources); 0 of them occur among the forms of any mechanism class and setting.
 
 ## Sensitivity of P_mech to the generator settings
 
@@ -539,24 +539,24 @@ Variant A trained on each setting (`base` is the main one); P_lit = each literat
 
 | P_lit | P_mech | distinct training forms | LOSO lambda | LOSO change | hold-out novel | temporal 2010 / 2015 / 2020 novel | mechanisms heldout |
 |---|---|---|---|---|---|---|---|
-| hpy3_depth | A:hpy2@base | 80 | 0.0431 | +0.09 | -0.08 | -0.04 / +0.01 / +0.30 | +0.76 |
-| hpy3_depth | A:hpy3_depth@base | 80 | 0.0400 | +0.01 | -0.08 | -0.09 / -0.09 / -0.10 | +1.81 |
-| hpy3_depth | A:hpy2@small | 50 | 0.0474 | +0.10 | -0.07 | -0.04 / +0.02 / +0.32 | +0.57 |
-| hpy3_depth | A:hpy3_depth@small | 50 | 0.0573 | +0.02 | -0.10 | -0.09 / -0.09 / -0.10 | +1.40 |
-| hpy3_depth | A:hpy2@probs | 81 | 0.0431 | +0.09 | -0.09 | -0.04 / +0.01 / +0.28 | +0.84 |
-| hpy3_depth | A:hpy3_depth@probs | 81 | 0.0339 | +0.00 | -0.08 | -0.09 / -0.08 / -0.09 | +1.89 |
-| fnprior_kn | A:hpy2@base | 80 | 0.0350 | +0.02 | +0.02 | -0.08 / -0.07 / +0.01 | +1.07 |
-| fnprior_kn | A:hpy3_depth@base | 80 | 0.1550 | +0.16 | -0.11 | -0.08 / -0.06 / -0.06 | +2.71 |
-| fnprior_kn | A:hpy2@small | 50 | 0.0600 | +0.04 | +0.05 | -0.08 / -0.06 / +0.03 | +0.94 |
-| fnprior_kn | A:hpy3_depth@small | 50 | 0.1680 | +0.17 | -0.11 | -0.09 / -0.08 / -0.07 | +2.34 |
-| fnprior_kn | A:hpy2@probs | 81 | 0.0323 | +0.02 | +0.01 | -0.07 / -0.07 / -0.01 | +1.17 |
-| fnprior_kn | A:hpy3_depth@probs | 81 | 0.1611 | +0.16 | -0.10 | -0.07 / -0.06 / -0.05 | +2.81 |
-| tree_ad3 | A:hpy2@base | 80 | 0.0522 | +0.11 | +0.11 | +0.01 / +0.02 / +0.20 | +1.37 |
-| tree_ad3 | A:hpy3_depth@base | 80 | 0.0171 | -0.00 | -0.10 | -0.07 / -0.06 / -0.10 | +2.52 |
-| tree_ad3 | A:hpy2@small | 50 | 0.0431 | +0.09 | +0.09 | +0.00 / +0.02 / +0.22 | +1.08 |
-| tree_ad3 | A:hpy3_depth@small | 50 | 0.0189 | -0.00 | -0.09 | -0.08 / -0.08 / -0.10 | +1.96 |
-| tree_ad3 | A:hpy2@probs | 81 | 0.0573 | +0.12 | +0.13 | +0.02 / +0.03 / +0.17 | +1.50 |
-| tree_ad3 | A:hpy3_depth@probs | 81 | 0.0141 | -0.01 | -0.09 | -0.06 / -0.06 / -0.10 | +2.59 |
+| hpy3_depth | A:hpy2@base | 80 | 0.0452 | +0.09 | -0.07 | -0.03 / +0.03 / +0.34 | +0.56 |
+| hpy3_depth | A:hpy3_depth@base | 80 | 0.0373 | +0.01 | -0.10 | -0.09 / -0.08 / -0.08 | +1.61 |
+| hpy3_depth | A:hpy2@small | 50 | 0.0497 | +0.09 | -0.07 | -0.03 / +0.03 / +0.35 | +0.50 |
+| hpy3_depth | A:hpy3_depth@small | 50 | 0.0550 | +0.02 | -0.10 | -0.09 / -0.09 / -0.09 | +1.36 |
+| hpy3_depth | A:hpy2@probs | 81 | 0.0450 | +0.08 | -0.08 | -0.03 / +0.02 / +0.31 | +0.62 |
+| hpy3_depth | A:hpy3_depth@probs | 81 | 0.0308 | +0.00 | -0.09 | -0.08 / -0.08 / -0.08 | +1.68 |
+| fnprior_kn | A:hpy2@base | 80 | 0.0308 | +0.02 | +0.02 | -0.08 / -0.06 / +0.02 | +0.91 |
+| fnprior_kn | A:hpy3_depth@base | 80 | 0.1480 | +0.14 | -0.10 | -0.08 / -0.06 / -0.06 | +2.48 |
+| fnprior_kn | A:hpy2@small | 50 | 0.0474 | +0.04 | +0.05 | -0.07 / -0.06 / +0.05 | +0.83 |
+| fnprior_kn | A:hpy3_depth@small | 50 | 0.1611 | +0.16 | -0.11 | -0.09 / -0.08 / -0.07 | +2.20 |
+| fnprior_kn | A:hpy2@probs | 81 | 0.0300 | +0.01 | +0.00 | -0.07 / -0.07 / -0.00 | +0.99 |
+| fnprior_kn | A:hpy3_depth@probs | 81 | 0.1550 | +0.14 | -0.10 | -0.07 / -0.05 / -0.05 | +2.58 |
+| tree_ad3 | A:hpy2@base | 80 | 0.0522 | +0.10 | +0.06 | +0.01 / +0.03 / +0.26 | +1.19 |
+| tree_ad3 | A:hpy3_depth@base | 80 | 0.0189 | +0.00 | -0.10 | -0.07 / -0.07 / -0.08 | +2.27 |
+| tree_ad3 | A:hpy2@small | 50 | 0.0450 | +0.09 | +0.03 | +0.01 / +0.03 / +0.29 | +0.96 |
+| tree_ad3 | A:hpy3_depth@small | 50 | 0.0208 | +0.00 | -0.09 | -0.08 / -0.10 / -0.08 | +1.83 |
+| tree_ad3 | A:hpy2@probs | 81 | 0.0600 | +0.11 | +0.06 | +0.02 / +0.03 / +0.24 | +1.30 |
+| tree_ad3 | A:hpy3_depth@probs | 81 | 0.0155 | -0.00 | -0.09 | -0.06 / -0.07 / -0.07 | +2.34 |
 
 ## Properness
 
@@ -564,8 +564,8 @@ P(finite tree) of the predictive of every P_mech and refit (hsr.treecheck.termin
 
 ## Notes
 
-* **Canonicaliser fix (branch `canon`, not merged).** Every key here, literature and mechanism, is canonicalised by the
-  canonicaliser on `themes`. The fix on `canon` removes redundant constants in rank-deficient forms, re-canonicalises
+* **Canonicaliser fix (branch `canon`, merged into `themes` on 2026-12-01; this report uses the canon-mapped corpora).**
+  Every key here, literature and mechanism, is canonicalised by the canonicaliser on `themes`. The fix on `canon` removes redundant constants in rank-deficient forms, re-canonicalises
   keys to a fixed point and replaces the wall-clock limit by a CPU-time limit. Where it would change these results:
   (i) literature keys with redundant constants would merge with their identifiable family, so some mechanism forms
   now counted novel could become seen, and the seen / novel split of every test set shifts; (ii) the mechanism forms

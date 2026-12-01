@@ -1,4 +1,4 @@
-# Handoff: where paper-1 work stands (2026-11-26)
+# Handoff: where paper-1 work stands (2026-12-01)
 
 This file is for an agent picking up the work. It records state that is not obvious from the code.
 Read `docs/paper1_outline.tex` (the paper plan, with current numbers in blue and to-dos in red) and
@@ -52,13 +52,43 @@ it is on hold until the paper-1 prior is chosen.
 
 | branch | head | status |
 |---|---|---|
-| `themes` (= `paper1`) | 224dd8f | integrated: hold-outs, temporal, decomposition and mechanisms, blend, look-alike, CI fix, paper-1 outline |
-| `canon` | 0370eaf (on bea2b95, **not** rebased onto `themes`) | canonicaliser fix; code done, corpora **not rebuilt**; awaiting user review |
-| `mechprior` | (see `git log`) | on `themes`: mechanism-derived prior component P_mech, foraging mechanism class, `mechprior.md`; not merged |
+| `themes` (= `paper1` = `canon-adopt`) | see `git log` | integrated: everything below, plus the `canon` canonicaliser (adopted 2026-12-01) with every downstream result rerun |
+| `canon` | 8280189 | merged (via `canon-adopt`) |
 | `prototype` | — | default branch; do not commit |
 
 The worktrees under `.claude/worktrees/` (`holdouts`, `temporal`, `blend`, `lookalike`, `canon`, …) are
-earlier agents' checkouts. Their branches are already merged into `themes`, except `canon`.
+earlier agents' checkouts. Their branches are all merged into `themes`.
+
+## Canon adoption (2026-12-01): every number below was rerun
+
+The `canon` branch (deterministic, redundancy-free canonicalisation; corpora rewritten by a key map,
+`results/grammar/canon_map.json`, `canon_changes.md`) was merged through branch `canon-adopt` and every downstream
+result was rerun on GitHub Actions. The reports in `results/grammar/` are the post-canon numbers; where a bullet in
+"Results so far" quotes a number, the report is authoritative.
+
+- **ModelDB 125857**: its one key damaged by the old `_normalise_denominator` bug was re-reduced with the fixed
+  canonicaliser (note in `canon_map.json` under `post_map_patches`).
+- **New workflows.** `core.yml` (`.github/core-trigger`): the generalised map in 24 shards with per-key CPU limits
+  (new rules `generalised_keys/_shard/generalised`, config `generalised`; status in
+  `results/grammar/generalised_status.json`: 5,820 of 5,821 keys reduced, one BioModels curated key dropped after a
+  generalise time-out), folds, every prior's scores on the 34 runs (24 LOSO, 2 hold-out, 2 mechanism hold-out, 6
+  temporal) plus calibration, and the reports and committed inputs built from them (look-alike, learncurve and
+  subfield designs, propprior inputs, mechprior `lit.json.gz`, `results/paper1/data`). `reports.yml`
+  (`.github/reports-trigger`, last line `[core=ID lookalike=ID lookalike_c7=ID propprior=ID]`): look-alike,
+  tempering, propprior and paper-1 tables/figures from those runs' artifacts. `equivtrees.yml` now takes the map
+  and folds from a core run (`[core=ID]` in its trigger). The run directories are no longer needed locally: they
+  are the `core-run-*` artifacts of the core run.
+- **Workflow fix.** `mechprior.yml` jobs used to upload the committed fits alongside their own, so the merged
+  artifact mixed stale and fresh fits (run 46439398367 is invalid); each job now removes the committed files first.
+- **Runs (all on `canon-adopt`).** core 46403442553; equivtrees 46439680842; look-alike A 46439398082, B 46439519095;
+  learncurve 46439398216; subfield 46439398128; propprior 46439398280; mechprior 46513913375; reports 46513537587.
+- **Main changes.** Every learned prior gains about 0.8-0.9 nats on LOSO and 0.7-1.0 on the hold-outs; rankings are
+  unchanged. Novel sets shrank (hold-out 52 -> 42 novel pairs, ratelaws none; temporal 2015 1,170 -> 1,017).
+  Equivtrees: the leak falls (tree_ad3 9% -> 7%, hpy3_depth 23% -> 18%); under fix (ii) tree_ad3 now gains on the
+  temporal split. Subfield: gains nearly unchanged, but the report's automatic verdict flipped to "does not help
+  enough to matter" (its rule needs every LOSO gain > 0.25; fnprior_kn is 0.23). Look-alike: on seen truths the
+  learned priors no longer beat `sym0` on P(true). Mechprior B: the B - Bref effect on literature tests is within about ±0.5 nats (LOSO +0.02, hold-out -0.03).
+- **Stale:** `results/grammar/hpy_variants.md` (needs the seed and transfer runs, which have no Actions workflow).
 
 ## Results so far (all in `results/grammar/`)
 
@@ -210,28 +240,8 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
 
 ## Open work, in rough priority order
 
-1. **Finish `canon` (needs the user's go-ahead to run).** The code is done and its tests pass. Still to do:
-   - **Rebuild the corpora:** about 3–4 h at 1 core, locally (BioModels), with no network. The script is
-     `scratchpad/canon/smk.sh`. Scratchpad files may be gone; it ran
-     `snakemake --cores 1 --rerun-triggers mtime --config biomodels_offline=true` over the 16 corpus and
-     generalisation rules.
-   - **Write the change report:** `snakemake --cores 1 canon_changes` produces
-     `results/grammar/canon_changes.md/json`. Commit it with the rebuilt corpora on `canon`, then **report
-     to the user and do not merge**.
-   - **What changed:**
-     - The time limit is now CPU time (`ITIMER_PROF`) instead of wall-clock time; wall-clock limits were the
-       cause of the nondeterminism.
-     - `reduce_key` re-canonicalises each key until it stops changing; 305 of 2,368 old keys were not stable.
-     - Redundant constants are removed, but only in rank-deficient forms.
-     - Each identity rewrite is checked numerically.
-     - A row-scaled `is_redundant` fixes the false positives in `hsr/gap_diagnostics.py::redundant`.
-   - **Known gaps left:**
-     - Sign-flipped Hill forms are not merged, e.g. `c0/(c1 + x1**c2)` and `c0*x1**c1/(c2 + x1**c1)`.
-     - Neither are `c0/(c1 + x1) + c2` and `(c0 + c1*x1)/(c2 + x1)`.
-     - Fixing a scaling constant at 1 assumes it is positive.
-   - **If adopted:** rebase onto `themes`, use the new redundancy test in `gap_diagnostics.py`, and rerun
-     everything downstream on Actions (generalised map → folds/scores → LOSO, hold-out, temporal, blend,
-     mechanisms, look-alike → reports).
+1. **`canon` is adopted** (see the section above). Known gaps left in the canonicaliser: sign-flipped Hill forms and
+   `c0/(c1 + x1) + c2` vs `(c0 + c1*x1)/(c2 + x1)` are not merged; fixing a scaling constant at 1 assumes it is positive.
 2. **Look-alike follow-ups:** pooled weighting, the larger cap and tempering are done (branch `lookalike2`).
    Left: a more accurate evidence than Laplace; deciding whether a tempered prior (τ from LOTO) is used in
    paper 1.

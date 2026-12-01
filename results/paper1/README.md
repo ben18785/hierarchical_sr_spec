@@ -7,7 +7,7 @@ Section names refer to `docs/paper1_outline.tex`.
 ## Main text
 
 - `tab_corpus.tex` (Corpus: sources). The 12 training and 3 hold-out sources: models, model-form pairs, distinct forms, licence and extraction route (details in `hsr/data/sources/README.md`).
-- `fig_source_overlap.pdf` (Corpus: overlap). Distinct forms shared between sources (upset plot; the 25 largest of 154 intersections; 2185 distinct training forms).
+- `fig_source_overlap.pdf` (Corpus: overlap). Distinct forms shared between sources (upset plot; the 25 largest of 153 intersections; 1942 distinct training forms).
 - `fig_form_sizes.pdf` (Corpus: size distribution). Node count of each distinct form, per source (median and interquartile range; distinct forms in brackets).
 - `tab_loso_main.tex` (Results, learned priors beat the baseline: LOSO). Leave one source out: mean over left-out sources of log P per pair, all, seen and novel pairs.
 - `tab_holdout_main.tex` (Results, learned priors beat the baseline: hold-out sources). Hold-out sources: log P per pair by source, seen and novel pairs, and the novelty penalty at fixed node count.
@@ -41,5 +41,4 @@ Section names refer to `docs/paper1_outline.tex`.
 
 ## Notes
 
-- The LOSO runs predate the current corpus files: their test sets differ from the corpus table by CellML (PMR) -1, ModelDB +1, JWS Online +3 pairs. Rerunning the LOSO fits (on Actions) removes the difference.
 - fnprior's properness row is from the calibration fit on curated BioModels only (rule `hpyv_calib`); the 12-source fits of fnprior do not save a termination check.
