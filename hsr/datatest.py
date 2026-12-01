@@ -475,10 +475,11 @@ def prior_logp(name, idx, S, subfield, alpha):
 def bma_heldout(lt, Ztr, elpd):
     """Held-out log score of the BMA with prior lt (renormalised) over candidates."""
     w = lt + Ztr
-    good = np.isfinite(w) & np.isfinite(elpd)
+    good = np.isfinite(w)
     if not good.any():
         return np.nan
-    return lse(w[good] + elpd[good]) - lse(w[good])
+    el = np.where(np.isnan(elpd[good]), -np.inf, elpd[good])   # no held-out density: contributes nothing
+    return lse(w[good] + el) - lse(w[good])
 
 
 def adjud_metrics(lt, Z, ev, kstar, kcv):
