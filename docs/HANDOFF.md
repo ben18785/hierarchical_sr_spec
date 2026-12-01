@@ -188,6 +188,26 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
     The hold-out sources cover only biochemistry, ecology and pharmacology, and temporal is about 95% systems
     (modeldb).
 
+- **Prior wash-out** (`washout.md/json/pdf/png`, branch `washout` off `canon-adopt`; fits in Actions run
+  46654198519, 16 CPU h; report rebuilt by report-only runs with `[reuse=46654198519]` in
+  `.github/washout-trigger`). How many observations until data overrule the prior?
+  - **Design:** 40 real corpus forms in tree_ad3 quantile bands of the 687 eligible: low (bottom 20%, 9 of 18 novel),
+    mid (40–60%) and high (top 20%). Noise 0.02 / 0.1 / 0.3, with 3 replicates. Nested data, n = 5 … 500. The candidate
+    set is look-alike design A (5,134 forms) with Laplace evidence. All candidates are fitted at n ≤ 50; at n ≥ 100
+    only the screened ones are (the cap of 1,000 per form was binding).
+  - **Main metric (pairwise):** the truth against its conventional look-alike. That is tree_ad3's favourite among
+    the candidates within 2 nats of the truth's evidence at n = 10, which is adversarial to the learned prior.
+    n_pair is the n from which the truth's posterior odds against it stay > 1.
+    - The evidence gap grows to about 1.5 nats by n = 20, 9 by n = 50, 20 by n = 100 and 110 by n = 500.
+    - Low-prior truths (tree_ad3 log-odds about 11 against them): median n_pair is 58 under tree_ad3, against 53
+      for sym0 and 13 flat. The cost against sym0 is +3 observations (log2 ratio 0.11). The truth beats the
+      look-alike by n = 500 in 84% (tree_ad3), 87% (sym0) and 95% (flat) of trajectories.
+    - High-prior truths: 19 (tree_ad3), 31 (sym0), 12 (flat), so the prior saves about 6 observations against sym0.
+    - About 0.1 log2 units of n per nat of prior log-odds.
+    - Tempering at tau = 0.5 roughly halves the extra cost for low-prior truths (n_pair 34).
+  - **Whole candidate set:** the truth rarely gets P > 0.5 by n = 500, even under a flat prior (15%), because
+    nested look-alikes lose only an Occam factor. P(true) at n ≥ 100 is an upper bound because of the screen cap.
+
 ## Open work, in rough priority order
 
 1. **Finish `canon` (needs the user's go-ahead to run).** The code is done and its tests pass. Still to do:
