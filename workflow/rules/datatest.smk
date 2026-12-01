@@ -59,6 +59,16 @@ rule datatest_cfg:
             json.dump({**DT, "variants": config["hpyv"]["variants"]}, fh, indent=1)
 
 
+rule datatest_vcfg:
+    """Settings of the robustness variants (report only; kept apart from cfg.json so that a report
+    on an earlier run's artifacts uses the current settings)."""
+    output:
+        f"{DT_DIR}/vcfg.json",
+    run:
+        with open(output[0], "w") as fh:
+            json.dump(DT["variants"], fh, indent=1)
+
+
 rule datatest_fetch:
     """Pinned CRAN source tarballs (config datatest.cran; sha256 checked)."""
     input:
@@ -259,6 +269,7 @@ rule datatest_report:
         inv=f"{DT_DIR}/invariant.json",
         sub=DT_SUBSCORES,
         sfj="results/grammar/subfield.json",
+        vcfg=f"{DT_DIR}/vcfg.json",
         cfg=f"{DT_DIR}/cfg.json",
         ev=[f"{DT_DIR}/evidence/{i}of{DT_NE}.npz" for i in range(DT_NE)],
         scores=[f"{DT_DIR}/scores/{s}.npz" for s in sorted(DT_SETS)],
@@ -273,4 +284,4 @@ rule datatest_report:
     shell:
         "PYTHONPATH={ROOT} python workflow/scripts/datatest_steps.py report {input.design} {input.cands} {input.inv} "
         "{output.md} {output.js} {DT_DIR}/RUN_ID {input.cfg} {DT_DIR}/evidence {DT_DIR}/scores {DT_DIR}/pysr "
-        "{DT_DIR}/priors {DT_DIR}/subscores {input.sfj}"
+        "{DT_DIR}/priors {DT_DIR}/subscores {input.sfj} {input.vcfg}"

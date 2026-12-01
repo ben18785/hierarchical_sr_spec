@@ -711,8 +711,10 @@ def _restrict(C, keep):
 
 
 def report(design_path, cands_path, inv_path, out_md, out_json, run_id_path, cfg_json, ev_dir, scores_dir,
-           pysr_dir, priors_dir, sub_dir=None, subfield_json=None):
+           pysr_dir, priors_dir, sub_dir=None, subfield_json=None, vcfg=None):
     cfg = _cfg(cfg_json)
+    if vcfg is not None:
+        cfg["variants"] = _cfg(vcfg)
     D = _load(design_path)
     C0 = _load(cands_path)
     INV = _load(inv_path)

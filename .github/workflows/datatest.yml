@@ -493,7 +493,7 @@ jobs:
             echo "${{ github.run_id }}" > results/datatest/RUN_ID
           fi
           snakemake --use-conda --cores 2 --rerun-triggers=mtime datatest \
-            --allowed-rules datatest datatest_report ${{ needs.plan.outputs.smk }}
+            --allowed-rules datatest datatest_report datatest_vcfg ${{ needs.plan.outputs.smk }}
           cat results/grammar/datatest.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
