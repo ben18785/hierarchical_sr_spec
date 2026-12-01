@@ -24,7 +24,7 @@ if config.get("datatest_pilot"):
         DT[_k] = {**DT[_k], **_v} if isinstance(_v, dict) and isinstance(DT.get(_k), dict) else _v
 DT_DIR = "results/datatest"
 DT_RAW = f"{DT_DIR}/raw"
-DT_CODE = ["hsr/datatest.py", "workflow/scripts/datatest_steps.py"]
+DT_CODE = ["hsr/datatest.py", "workflow/scripts/datatest_steps.py", "workflow/scripts/datatest_variants.py"]
 DT_NP = DT["pysr"]["shards"]
 DT_NE = DT["evidence_shards"]
 
@@ -39,6 +39,8 @@ def _dt_sets():
 
 
 DT_SETS = _dt_sets()
+DT_SUBPAIRS = sorted({("L1-" + "+".join(sorted(F["provenance"])), F["subfield"]) for F in DT["families"].values()})
+DT_SUBSCORES = [f"{DT_DIR}/subscores/{s}/{f}/{p}.npz" for s, f in DT_SUBPAIRS for p in DT["variants"]["subfield_priors"]]
 DT_SAMPLES = [f"{DT_DIR}/priors/{s}/{p}.json" for s, lev in sorted(DT_SETS.items())
               for p in DT["samples"].get(f"priors_{lev}", [])]
 
@@ -182,6 +184,26 @@ rule datatest_candidates:
         "{input.pkeys} -- {input.samples}"
 
 
+rule datatest_subprior:
+    """P_f of the subfield experiment on an L1 prior set: one prior trained on the set's models of one
+    subfield; raw log P of every candidate."""
+    input:
+        design=f"{DT_DIR}/design.json",
+        cands=f"{DT_DIR}/candidates.json.xz",
+        sf="results/subfield/design.json.xz",
+        cfg=f"{DT_DIR}/cfg.json",
+        code=DT_CODE,
+    output:
+        f"{DT_DIR}/subscores/{{set}}/{{subfield}}/{{prior}}.npz",
+    resources:
+        mem_mb=lambda wc: DT["mem_mb"][wc.prior],
+    conda:
+        "../envs/fnprior.yaml"
+    shell:
+        "PYTHONPATH={ROOT} python workflow/scripts/datatest_steps.py subprior {input.design} {input.cands} {input.sf} "
+        "'{wildcards.set}' {wildcards.subfield} {wildcards.prior} {output} {input.cfg}"
+
+
 rule datatest_invariance:
     """Units filter: scale invariance of every candidate (hsr.properties; applied in the report)."""
     input:
@@ -235,6 +257,8 @@ rule datatest_report:
         design=f"{DT_DIR}/design.json",
         cands=f"{DT_DIR}/candidates.json.xz",
         inv=f"{DT_DIR}/invariant.json",
+        sub=DT_SUBSCORES,
+        sfj="results/grammar/subfield.json",
         cfg=f"{DT_DIR}/cfg.json",
         ev=[f"{DT_DIR}/evidence/{i}of{DT_NE}.npz" for i in range(DT_NE)],
         scores=[f"{DT_DIR}/scores/{s}.npz" for s in sorted(DT_SETS)],
@@ -249,4 +273,4 @@ rule datatest_report:
     shell:
         "PYTHONPATH={ROOT} python workflow/scripts/datatest_steps.py report {input.design} {input.cands} {input.inv} "
         "{output.md} {output.js} {DT_DIR}/RUN_ID {input.cfg} {DT_DIR}/evidence {DT_DIR}/scores {DT_DIR}/pysr "
-        "{DT_DIR}/priors"
+        "{DT_DIR}/priors {DT_DIR}/subscores {input.sfj}"

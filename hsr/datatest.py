@@ -348,6 +348,22 @@ def training(D, setdef, weighting="equal"):
     return [D["support"][i] for i in idx], labels
 
 
+def training_label(D, setdef, label, weighting="equal"):
+    """(form strings, source labels) of the set's models labelled ``label`` (P_f of hsr.subfield)."""
+    from .learncurve import weight
+    parts = {}
+    for n, S in D["sources"].items():
+        if n in setdef["drop_sources"]:
+            continue
+        ks = []
+        for forms, lab in zip(S["forms"], S["labels"]):
+            if lab == label and not (setdef["drop_label"] is not None and lab == setdef["drop_label"]):
+                ks += forms
+        parts[n] = ks
+    idx, labels = weight(parts, weighting)
+    return [D["support"][i] for i in idx], labels
+
+
 def field_counts(D, setdef, subfield):
     """{form: number of kept models of the subfield that use it} (all kept models if the set keeps none)."""
     def count(label):

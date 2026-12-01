@@ -1,2 +1,2 @@
-Data-adjudicated prior test: units filter (scale-invariant candidates only) and report on the artifacts of run 46672586130
-[reuse=46672586130]
+Data-adjudicated prior test: robustness variants (tempered, subfield-conditioned, flat mixture) and the BMA-score fix, on the artifacts of run 46672586130
+[reuse=46672586130 inv=committed]

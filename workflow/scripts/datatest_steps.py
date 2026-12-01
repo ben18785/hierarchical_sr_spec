@@ -28,6 +28,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 from hsr import datatest as dt  # noqa: E402
+import datatest_variants as dv  # noqa: E402
 
 SPEC_ARGS = ("n", "drop_L", "drop_R", "graph", "depth_cap", "source")
 PRIORS_ALL = ["flat", "pub", "sym0", "hpy2", "hpy3_depth", "tree_ad3", "form_ad3_depth", "fnprior_kn"]
@@ -284,6 +285,52 @@ def candidates(design_path, out, cfg_json, *files):
     print(f"{len(keys)} candidates ({len(allk)} raw; dropped {dict(drop)}), {C['n_fits']} (candidate, row) fits, "
           f"mean |A_j| {np.mean([len(v) for v in adjud.values()]):.0f}", flush=True)
     _dump(C, out)
+
+
+# ------------------------------------------------------- subfield-only fits
+def subprior(design_path, cands_path, sf_design, set_id, subfield, name, out, cfg_json):
+    """P_f of the subfield experiment on one L1 prior set: trained on the set's models labelled
+    ``subfield`` (equal source weighting, sampler seed 0 as its r0), raw log P of every candidate."""
+    from hsr import treecheck
+    from hsr import treecode as tc
+    from hsr import equivtrees as eq
+    cfg = _cfg(cfg_json)
+    D = _load(design_path)
+    C = _load(cands_path)
+    S = _load(sf_design)
+    setdef = dict(D["sets"][set_id])
+    keys, labels = dt.training_label(S, setdef, subfield, cfg["weighting"])
+    trees = dict(zip(S["support"], S["trees"]))
+    t0 = time.time()
+    diag = {"set": set_id, "subfield": subfield, "prior": name, "n_train": len(keys),
+            "n_train_distinct": len(set(keys)), "train_sources": sorted(set(labels))}
+    if name.startswith("fnprior"):
+        from hsr.fnprior_tools import train
+        with tempfile.TemporaryDirectory() as tmp:
+            kp = train(keys, False, 2, tmp, "dtsub")
+            pr = eq.Prior.from_fnprior(name, kp)
+    else:
+        from hsr.adaptor import TreeAdaptor
+        from hsr.pyp import ContextSpec, TreeHPY
+        var = cfg["variants"][name]
+        spec_ = ContextSpec(**{k: var[k] for k in SPEC_ARGS if k in var})
+        pairs = [(tc.from_prefix(trees[k].split(" ")), s) for k, s in zip(keys, labels) if trees.get(k)]
+        trs, srcs = [p[0] for p in pairs], [p[1] for p in pairs]
+        if var.get("model", "hpy") == "adaptor":
+            m = TreeAdaptor(spec_, mode=var["mode"], seed=0).fit(trs, srcs, cfg["sweeps"], cfg["keep"])
+        else:
+            m = TreeHPY(spec_, seed=0).fit(trs, srcs, cfg["sweeps"], cfg["keep"])
+        pr = eq.Prior.from_model(name, m)
+    diag["fit_seconds"] = time.time() - t0
+    diag["termination"] = [treecheck.termination(pr.node_dist(i), pr.key)["p_finite"]
+                           for i in sorted({0, len(pr.snaps) - 1})]
+    pr.clear_memo()
+    lp = np.array([pr.logp(tc.from_prefix(t.split(" "))) for t in C["trees"]], float)
+    diag["seconds"] = time.time() - t0
+    diag["peak_mb"] = _peak_mb()
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    np.savez_compressed(out, logp=lp, diag=np.array(json.dumps(diag)))
+    print(set_id, subfield, name, json.dumps({k: v for k, v in diag.items() if k != "train_sources"}), flush=True)
 
 
 # ------------------------------------------------------------ units filter
@@ -664,7 +711,7 @@ def _restrict(C, keep):
 
 
 def report(design_path, cands_path, inv_path, out_md, out_json, run_id_path, cfg_json, ev_dir, scores_dir,
-           pysr_dir, priors_dir):
+           pysr_dir, priors_dir, sub_dir=None, subfield_json=None):
     cfg = _cfg(cfg_json)
     D = _load(design_path)
     C0 = _load(cands_path)
@@ -836,6 +883,10 @@ def report(design_path, cands_path, inv_path, out_md, out_json, run_id_path, cfg
         L += [f"Split {s}:", ""] + lines + [""]
         J["sr"][s] = o
     J["sr_rows"] = res
+    if sub_dir is not None:
+        lines, JV = _variants_section(D, C, ev, scores, cfg, sub_dir, subfield_json)
+        L += lines
+        J["variants"] = JV
     L += ["## Caveats", "",
           "- Evidence is a Laplace approximation (hsr.likelihood); held-out densities are floored at "
           "LPD_FLOOR per point.",
@@ -853,7 +904,179 @@ def report(design_path, cands_path, inv_path, out_md, out_json, run_id_path, cfg
 LEVELS_ORDER = ("L1", "L2", "L0")
 
 
+# ------------------------------------------------------- robustness variants
+def _load_sub(sub_dir):
+    """{(set, subfield): {prior: log P array}} of the subfield-only fits (rule datatest_subprior)."""
+    out = {}
+    for root, _, files in os.walk(sub_dir):
+        for f in files:
+            if f.endswith(".npz"):
+                z = np.load(os.path.join(root, f))
+                d = json.loads(str(z["diag"]))
+                out.setdefault((d["set"], d["subfield"]), {})[d["prior"]] = z["logp"]
+    return out
+
+
+def _vsum(V, ref, fam_of, fams=None):
+    """Summary of one evaluated variant against the reference evaluations ref {name: eval}."""
+    a = V["adj"]
+    ds = [d for d in a if fams is None or fam_of[d] in fams]
+    out = {}
+    for m in ("log_bf_flat", "heldout_cv", "heldout_hi", "heldout_lo"):
+        out[m] = _ms([a[d][m] for d in ds])
+    for r in ("sym0", "pub"):
+        out[f"bf_minus_{r}"] = _ms([a[d]["log_bf_flat"] - ref[r]["adj"][d]["log_bf_flat"] for d in ds])
+    out["bf_family_balanced"] = dv.family_balanced(a, fam_of, "log_bf_flat", fams)
+    out["seen"] = _ms([a[d]["logp_kstar"] for d in ds if V["seen"][d]])
+    out["novel"] = _ms([a[d]["logp_kstar"] for d in ds if not V["seen"][d]])
+    sr = {}
+    for s in ("cv0", "hi", "lo"):
+        ks = [k for k in V["sr"] if k[1] == s and (fams is None or fam_of[k[0]] in fams)]
+        bd = [V["sr"][k]["bma"] - ref["sym0"]["sr"][k]["bma"] for k in ks]
+        md = [V["sr"][k]["map"] - ref["sym0"]["sr"][k]["map"] for k in ks]
+        bf = [V["sr"][k]["bma"] - ref["flat"]["sr"][k]["bma"] for k in ks]
+        sr[s] = {"bma": _ms([V["sr"][k]["bma"] for k in ks]), "bma_minus_sym0": _ms(bd), "map_minus_sym0": _ms(md),
+                 "bma_minus_flat": _ms(bf), "map_win": int(sum(x > 1e-9 for x in md)),
+                 "map_loss": int(sum(x < -1e-9 for x in md))}
+    out["sr"] = sr
+    return out
+
+
+def _vrow(name, S):
+    f = lambda t: _fmt(t[0], t[1])          # noqa: E731
+    return (f"| {name} | {f(S['log_bf_flat'])} | {f(S['bf_minus_sym0'])} | {f(S['bf_minus_pub'])} | "
+            f"{_fmt(S['bf_family_balanced'])} | {f(S['seen'])} | {f(S['novel'])} | {f(S['heldout_cv'])} | "
+            f"{f(S['heldout_hi'])} | {f(S['heldout_lo'])} |")
+
+
+def _srrow(name, S):
+    cells = []
+    for s in ("cv0", "hi", "lo"):
+        x = S["sr"][s]
+        cells += [_fmt(*x["bma_minus_sym0"][:2]), _fmt(*x["bma_minus_flat"][:2]), _fmt(*x["map_minus_sym0"][:2]),
+                  f"{x['map_win']}/{x['map_loss']}"]
+    return f"| {name} | " + " | ".join(cells) + " |"
+
+
+VHEAD = ["| prior | log BF vs flat | − sym0 | − pub | family-balanced | log P(K*) seen | log P(K*) novel | "
+         "held-out folds | extrap. hi | extrap. lo |", "|---|---|---|---|---|---|---|---|---|---|"]
+SRHEAD = ["| prior | " + " | ".join(f"{s}: BMA − sym0 | {s}: BMA − flat | {s}: MAP − sym0 | {s}: MAP win/loss"
+                                    for s in ("interp.", "top", "bottom")) + " |",
+          "|---|" + "---|" * 12]
+
+
+def _variants_section(D, C, ev, scores, cfg, sub_dir, subfield_json):
+    VC = cfg["variants"]
+    sub = _load_sub(sub_dir)
+    with open(subfield_json) as fh:
+        SFJ = json.load(fh)
+    w_sub = {p: SFJ["results"][f"r0/equal/{p}"]["loso"]["weights"]["w"] for p in VC["subfield_priors"]}
+    cache = dv.Cache(D, C, ev, scores, cfg)
+    fam_of = {d["id"]: d["family"] for d in D["datasets"]}
+    amb = set(VC["ambiguous_families"])
+    clear = sorted({f for f in fam_of.values() if f not in amb})
+    alpha = cfg["pub_alpha"]
+    tgrid = sorted(set(VC["tau_curve"]) | set(VC["tau_lofo"]) | set(VC["tau_prespecified"].values()))
+    out_lines = ["## Robustness variants: tempered, subfield-conditioned and flat-mixture priors", "",
+                 "No refitting of candidates: the saved evidence and held-out densities of the run above. Each variant "
+                 "is renormalised over the candidate set (adjudication) or the pool (SR benchmark). Pre-specified tau "
+                 "(results/grammar/lookalike_tempering.md, design A, equal weighting, leave-one-truth-form-out median): "
+                 + ", ".join(f"{p} {t}" for p, t in VC["tau_prespecified"].items()) + ". LOFO: the parameter "
+                 "maximising the family-balanced mean log BF against flat on the other 12 families, applied to the "
+                 f"held-out family (tau grid {VC['tau_lofo']}; mixture weight grid {VC['w_mix']}). Subfield prior: "
+                 "w P_f + (1 - w) P_pooled as hsr.subfield.mix, P_f trained on the L1 set's models of the data's "
+                 "subfield (seed 0, equal weighting, as the subfield experiment's r0), shared w from "
+                 "results/grammar/subfield.json: " + ", ".join(f"{p} {w}" for p, w in w_sub.items()) + ". Subfield of "
+                 "each family: config datatest.families.*.subfield; ambiguous families (left out in the sensitivity "
+                 "rows): " + ", ".join(f"{f} ({VC['ambiguous_why'][f]})" for f in sorted(amb)) + ".", ""]
+    JV = {"tau_prespecified": VC["tau_prespecified"], "w_sub": w_sub, "ambiguous": sorted(amb), "levels": {}}
+    for level in ("L1", "L2"):
+        def base(p):
+            def fn(ds, idx):
+                S = scores[D["families"][ds["family"]]["sets"][level]]
+                return dt.prior_logp(p, idx, S, ds["subfield"], alpha)
+            return fn
+        R = {}
+
+        def run(name, fn):
+            ev_ = dv.evaluate(cache, fn)
+            R[name] = ev_
+        for p in ["flat", "pub"] + [q for q in VC["priors"]]:
+            run(p, base(p))
+        for p in VC["priors"]:
+            for t in tgrid:
+                run(f"{p}^{t}", (lambda b, t: lambda ds, idx: dv.temper(b(ds, idx), t))(base(p), t))
+            for w in VC["w_mix"]:
+                run(f"mix({p},{w})", (lambda b, w: lambda ds, idx: dv.mix_flat(b(ds, idx), w))(base(p), w))
+        if level == "L1":
+            for p in VC["subfield_priors"]:
+                def sfn(ds, idx, p=p):
+                    st = D["families"][ds["family"]]["sets"]["L1"]
+                    S = scores[st]
+                    lf = sub[(st, ds["subfield"])][p][idx]
+                    return dv.mix_sub(lf, dt.prior_logp(p, idx, S, ds["subfield"], alpha), w_sub[p])
+                run(f"sub({p})", sfn)
+                for t in VC["tau_lofo"]:
+                    run(f"sub({p})^{t}", (lambda b, t: lambda ds, idx: dv.temper(b(ds, idx), t))(sfn, t))
+        # seen flags of K* at this level
+        seen = {}
+        for a in cache.adj:
+            S = scores[D["families"][a["ds"]["family"]]["sets"][level]]
+            seen[a["ds"]["id"]] = bool(S["seen"][a["A"][a["kstar"]]])
+        for v in R.values():
+            v["seen"] = seen
+        choices = {}
+        heads = []
+        for p in VC["priors"]:
+            names = [f"{p}^{t}" for t in VC["tau_lofo"]]
+            R[f"{p}^LOFO"], choices[f"{p}^LOFO"] = dv.lofo(R, names, fam_of)
+            R[f"{p}^LOFO"]["seen"] = seen
+            names = [f"mix({p},{w})" for w in VC["w_mix"]]
+            R[f"mix({p},LOFO)"], choices[f"mix({p},LOFO)"] = dv.lofo(R, names, fam_of)
+            R[f"mix({p},LOFO)"]["seen"] = seen
+            heads += [p, f"{p}^{VC['tau_prespecified'][p]}", f"{p}^LOFO", f"mix({p},LOFO)"]
+            if level == "L1" and p in VC["subfield_priors"]:
+                names = [f"sub({p})^{t}" for t in VC["tau_lofo"]]
+                R[f"sub({p})^LOFO"], choices[f"sub({p})^LOFO"] = dv.lofo(R, names, fam_of)
+                R[f"sub({p})^LOFO"]["seen"] = seen
+                heads += [f"sub({p})", f"sub({p})^LOFO"]
+        summ = {n: _vsum(R[n], R, fam_of) for n in ["flat", "pub"] + heads}
+        JL = JV["levels"][level] = {"summary": summ,
+                                    "choices": {k: {f: c for f, c in v.items()} for k, v in choices.items()}}
+        out_lines += [f"### {level}: adjudication", ""] + VHEAD
+        out_lines += [_vrow(n, summ[n]) for n in ["flat", "pub"] + heads] + [""]
+        out_lines += ["LOFO choices (held-out family: parameter): " + "; ".join(
+            f"{k} " + ", ".join(f"{f}: {c.split('^')[-1] if '^' in c else c.split(',')[-1].rstrip(')')}"
+                                for f, c in sorted(v.items())) for k, v in choices.items()) + ".", ""]
+        out_lines += [f"### {level}: SR benchmark (held-out log density per point; pools as above)", ""] + SRHEAD
+        out_lines += [_srrow(n, summ[n]) for n in ["flat", "pub"] + heads] + [""]
+        # tempering curve
+        out_lines += [f"### {level}: tempering curve (sensitivity; mean log BF vs flat / family-balanced)", "",
+                      "| prior | " + " | ".join(f"tau {t}" for t in VC["tau_curve"]) + " |",
+                      "|---|" + "---|" * len(VC["tau_curve"])]
+        JL["tau_curve"] = {}
+        for p in VC["priors"]:
+            cells = []
+            JL["tau_curve"][p] = {}
+            for t in VC["tau_curve"]:
+                m = _ms([v["log_bf_flat"] for v in R[f"{p}^{t}"]["adj"].values()])[0]
+                fb = dv.family_balanced(R[f"{p}^{t}"]["adj"], fam_of, "log_bf_flat")
+                JL["tau_curve"][p][str(t)] = {"mean": m, "family_balanced": fb,
+                                              "bma_minus_sym0_hi": _vsum(R[f"{p}^{t}"], R, fam_of)["sr"]["hi"][
+                                                  "bma_minus_sym0"][0]}
+                cells.append(f"{m:.2f} / {fb:.2f}")
+            out_lines.append(f"| {p} | " + " | ".join(cells) + " |")
+        out_lines += [""]
+        if level == "L1":
+            names = ["flat", "pub"] + [n for n in heads if n.startswith("sub(") or n in VC["subfield_priors"]]
+            sc = {n: _vsum(R[n], R, fam_of, clear) for n in names}
+            JL["unambiguous_families"] = sc
+            out_lines += [f"### L1, unambiguous families only ({', '.join(clear)})", ""] + VHEAD
+            out_lines += [_vrow(n, sc[n]) for n in names] + [""]
+    return out_lines, JV
+
+
 if __name__ == "__main__":
     cmd, args = sys.argv[1], sys.argv[2:]
     {"fetch": fetch, "spec": spec, "design": design, "pysr": pysr, "pysr_keys": pysr_keys, "prior": prior,
-     "candidates": candidates, "invariance": invariance, "evidence": evidence, "score": score, "report": report}[cmd](*args)
+     "candidates": candidates, "invariance": invariance, "subprior": subprior, "evidence": evidence, "score": score, "report": report}[cmd](*args)

@@ -10,8 +10,9 @@
 #
 # Started by a push that changes .github/datatest-trigger (workflow_dispatch needs the file
 # on the default branch). A last line containing [pilot] runs the pilot settings
-# (config datatest.pilot); [reuse=<run id>] reruns only the units filter and the report on the
-# artifacts of that earlier run.
+# (config datatest.pilot); [reuse=<run id>] reruns only the units filter, the subfield-only fits and the
+# report on that run's artifacts; adding inv=committed uses the committed units filter, sub=<run id> the
+# subfield-only fits of that run (e.g. [reuse=46672586130 inv=committed sub=<id>]).
 name: datatest
 on:
   push:
@@ -38,6 +39,10 @@ jobs:
     outputs:
       smk: ${{ steps.mk.outputs.smk }}
       reuse: ${{ steps.mk.outputs.reuse }}
+      inv: ${{ steps.mk.outputs.inv }}
+      subpairs: ${{ steps.mk.outputs.subpairs }}
+      sub: ${{ steps.mk.outputs.sub }}
+      subpriors: ${{ steps.mk.outputs.subpriors }}
       sets: ${{ steps.mk.outputs.sets }}
       priors: ${{ steps.mk.outputs.priors }}
       pysr_shards: ${{ steps.mk.outputs.pysr_shards }}
@@ -61,7 +66,9 @@ jobs:
             echo "smk=" >> "$GITHUB_OUTPUT"
             python3 workflow/scripts/datatest_plan.py >> "$GITHUB_OUTPUT"
           fi
-          echo "reuse=$(tail -n 1 .github/datatest-trigger | sed -n 's/.*\[reuse=\([0-9]*\)\].*/\1/p')" >> "$GITHUB_OUTPUT"
+          echo "reuse=$(tail -n 1 .github/datatest-trigger | sed -n 's/.*\[reuse=\([0-9]*\).*/\1/p')" >> "$GITHUB_OUTPUT"
+          echo "inv=$(tail -n 1 .github/datatest-trigger | sed -n 's/.*\[.*inv=\(committed\).*\].*/\1/p')" >> "$GITHUB_OUTPUT"
+          echo "sub=$(tail -n 1 .github/datatest-trigger | sed -n 's/.*\[.*sub=\([0-9]*\).*/\1/p')" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
   data:
@@ -337,9 +344,61 @@ jobs:
           name: datatest-scores-${{ matrix.set }}
           path: results/datatest/scores/
 
+  subprior:
+    needs: [plan, candidates]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.sub == '' && (needs.candidates.result == 'success' || needs.candidates.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        pair: ${{ fromJson(needs.plan.outputs.subpairs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.plan.outputs.reuse || github.run_id }}
+          github-token: ${{ github.token }}
+          name: datatest-data
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.plan.outputs.reuse || github.run_id }}
+          github-token: ${{ github.token }}
+          name: datatest-cands
+          path: results/datatest
+      - run: bash workflow/scripts/datatest_mtimes.sh
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: true
+          activate-environment: ""
+          python-version: "3.12"
+      - run: pip install "snakemake==9.27.2"
+      - name: subfield-only priors
+        env:
+          SET: ${{ matrix.pair.set }}
+          F: ${{ matrix.pair.f }}
+          PRIORS: ${{ needs.plan.outputs.subpriors }}
+        run: |
+          T=""
+          for p in $(python -c "import json, os; print(' '.join(json.loads(os.environ['PRIORS'])))"); do
+            T="$T results/datatest/subscores/$SET/$F/$p.npz"
+          done
+          echo "targets:$T"
+          snakemake --use-conda --cores 2 --resources mem_mb=14000 --rerun-triggers=mtime $T \
+            --allowed-rules datatest_subprior datatest_cfg ${{ needs.plan.outputs.smk }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: datatest-sub-${{ matrix.pair.i }}
+          path: |
+            results/datatest/subscores/**/*.npz
+            results/datatest/cfg.json
+
   invariance:
     needs: [plan, candidates]
-    if: always() && needs.plan.result == 'success' && (needs.candidates.result == 'success' || needs.candidates.result == 'skipped')
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.inv == '' && (needs.candidates.result == 'success' || needs.candidates.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -374,8 +433,8 @@ jobs:
           path: results/datatest/invariant.json
 
   report:
-    needs: [plan, evidence, score, invariance]
-    if: always() && needs.invariance.result == 'success'
+    needs: [plan, evidence, score, invariance, subprior]
+    if: always() && (needs.invariance.result == 'success' || needs.plan.outputs.inv == 'committed') && (needs.subprior.result == 'success' || needs.plan.outputs.sub != '')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -407,10 +466,18 @@ jobs:
           path: results/datatest/scores
           merge-multiple: true
       - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.inv == ''
         with:
           name: datatest-inv
           path: results/datatest
-      - run: bash workflow/scripts/datatest_mtimes.sh && touch results/datatest/invariant.json
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.plan.outputs.sub || github.run_id }}
+          github-token: ${{ github.token }}
+          pattern: datatest-sub-*
+          path: results/datatest
+          merge-multiple: true
+      - run: bash workflow/scripts/datatest_mtimes.sh
       - uses: conda-incubator/setup-miniconda@v3
         with:
           miniforge-version: latest
@@ -420,7 +487,11 @@ jobs:
       - run: pip install "snakemake==9.27.2"
       - name: report
         run: |
-          echo "${{ needs.plan.outputs.reuse || github.run_id }}" > results/datatest/RUN_ID
+          if [ -n "${{ needs.plan.outputs.reuse }}" ]; then
+            echo "${{ needs.plan.outputs.reuse }} (fits and evidence; units filter, subfield-only fits and report: ${{ github.run_id }})" > results/datatest/RUN_ID
+          else
+            echo "${{ github.run_id }}" > results/datatest/RUN_ID
+          fi
           snakemake --use-conda --cores 2 --rerun-triggers=mtime datatest \
             --allowed-rules datatest datatest_report ${{ needs.plan.outputs.smk }}
           cat results/grammar/datatest.md >> "$GITHUB_STEP_SUMMARY"
@@ -434,6 +505,7 @@ jobs:
             results/datatest/design.json
             results/datatest/candidates.json.xz
             results/datatest/invariant.json
+            results/datatest/subscores/**/*.npz
             results/datatest/RUN_ID
             results/datatest/pysr/*.json
             results/datatest/priors/*/*.json

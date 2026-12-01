@@ -10,7 +10,7 @@ groups=(
   "results/datatest/pysr/raw_* results/datatest/priors/*/*"
   "results/datatest/pysr/keys_*"
   "results/datatest/candidates.json.xz"
-  "results/datatest/evidence/* results/datatest/scores/*"
+  "results/datatest/evidence/* results/datatest/scores/* results/datatest/subscores/*/*/* results/datatest/invariant.json"
 )
 for g in "${groups[@]}"; do
   for f in $g; do [ -e "$f" ] && touch "$f"; done

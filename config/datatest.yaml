@@ -179,6 +179,23 @@ datatest:
   n_draws: 64            # Laplace posterior draws for the held-out predictive
   evidence_shards: 40
   sr_splits: [cv0, hi, lo]
+  # ---------------------------------------------- robustness variants (report)
+  variants:
+    priors: [sym0, hpy2, hpy3_depth, tree_ad3, form_ad3_depth, fnprior_kn]
+    tau_curve: [0, 0.1, 0.2, 0.3, 0.5, 0.75, 1]
+    tau_lofo: [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 0.75, 1]
+    # look-alike tempering report (results/grammar/lookalike_tempering.md), design A, equal weighting,
+    # leave-one-truth-form-out tau (median); fixed before this test was run on the data
+    tau_prespecified: {sym0: 0.1, hpy2: 0.2, hpy3_depth: 0.2, tree_ad3: 0.15, form_ad3_depth: 0.15, fnprior_kn: 0.2}
+    w_mix: [0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 1]
+    # priors of the subfield experiment (results/grammar/subfield.json, r0 equal: shared LOSO w)
+    subfield_priors: [hpy3_depth, fnprior_kn, tree_ad3, hpy2]
+    ambiguous_families: [r_assay, drc, bactgrowth, microbio]
+    ambiguous_why:
+      r_assay: "DNase ELISA calibration: a biochemical assay fitted with a dose-response (four-parameter logistic) curve; labelled pharmacology, could be biochemistry"
+      drc: "ecotoxicology dose-response (herbicides, metals on plants, algae, fish); labelled pharmacology as drc:: in the subfield labels, but bayesnec's ecotoxicology models are labelled ecology"
+      bactgrowth: "bacterial growth curves; biocat labels microbial growth biochemistry, but the ecocurves growth models (growthrates) are labelled ecology"
+      microbio: "predictive microbiology growth and survival curves; labelled biochemistry as biocat's microbial growth, ecocurves (nlsMicrobio) is labelled ecology"
   # pilot run (trigger line [pilot]; --config datatest_pilot=1): these settings replace the above
   pilot:
     pilot_cap: 2         # datasets per family
