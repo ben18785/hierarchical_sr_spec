@@ -1,0 +1,447 @@
+[
+ {
+  "family": "r_pk",
+  "pkg": "datasets",
+  "object": "Indometh",
+  "x": "time",
+  "y": "conc",
+  "group": [
+   "Subject"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "r_pk",
+  "pkg": "datasets",
+  "object": "Theoph",
+  "x": "Time",
+  "y": "conc",
+  "group": [
+   "Subject"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "r_growth",
+  "pkg": "datasets",
+  "object": "Orange",
+  "x": "age",
+  "y": "circumference",
+  "group": [
+   "Tree"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "r_growth",
+  "pkg": "datasets",
+  "object": "Loblolly",
+  "x": "age",
+  "y": "height",
+  "group": [
+   "Seed"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "r_co2",
+  "pkg": "datasets",
+  "object": "CO2",
+  "x": "conc",
+  "y": "uptake",
+  "group": [
+   "Plant"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "r_assay",
+  "pkg": "datasets",
+  "object": "DNase",
+  "x": "conc",
+  "y": "density",
+  "group": [
+   "Run"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "r_enzyme",
+  "pkg": "datasets",
+  "object": "Puromycin",
+  "x": "conc",
+  "y": "rate",
+  "group": [
+   "state"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "tpc",
+  "pkg": "rTPC",
+  "object": "chlorella_tpc",
+  "x": "temp",
+  "y": "rate",
+  "group": [
+   "curve_id"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "tpc",
+  "pkg": "rTPC",
+  "object": "bacteria_tpc",
+  "x": "temp",
+  "y": "rate",
+  "group": [
+   "phage"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "algae",
+  "x": "conc",
+  "y": "vol",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "heartrate",
+  "x": "pressure",
+  "y": "rate",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "leaflength",
+  "x": "Dose",
+  "y": "DW",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "lepidium",
+  "x": "conc",
+  "y": "weight",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "lettuce",
+  "x": "conc",
+  "y": "weight",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "M.bahia",
+  "x": "conc",
+  "y": "dryweight",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "nasturtium",
+  "x": "conc",
+  "y": "weight",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "O.mykiss",
+  "x": "conc",
+  "y": "weight",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "P.promelas",
+  "x": "conc",
+  "y": "dryweight",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "ryegrass",
+  "x": "conc",
+  "y": "rootl",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "S.capricornutum",
+  "x": "conc",
+  "y": "count",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "secalonic",
+  "x": "dose",
+  "y": "rootl",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "terbuthylazin",
+  "x": "dose",
+  "y": "rgr",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "S.alba",
+  "x": "Dose",
+  "y": "DryMatter",
+  "group": [
+   "Herbicide"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "spinach",
+  "x": "DOSE",
+  "y": "SLOPE",
+  "group": [
+   "CURVE"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "vinclozolin",
+  "x": "conc",
+  "y": "effect",
+  "group": [
+   "exper"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "metals",
+  "x": "conc",
+  "y": "BIF",
+  "group": [
+   "metal"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "drc",
+  "pkg": "drc",
+  "object": "G.aparine",
+  "x": "dose",
+  "y": "drymatter",
+  "group": [
+   "treatment"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "bactgrowth",
+  "pkg": "growthrates",
+  "object": "bactgrowth",
+  "x": "time",
+  "y": "value",
+  "group": [
+   "strain",
+   "conc"
+  ],
+  "filter": "replicate == 1"
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "growthcurve1",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "growthcurve2",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "growthcurve3",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "growthcurve4",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "survivalcurve1",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "survivalcurve2",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "survivalcurve3",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "competition1",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [
+   "flora"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "microbio",
+  "pkg": "nlsMicrobio",
+  "object": "competition2",
+  "x": "t",
+  "y": "LOG10N",
+  "group": [
+   "flora"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "sar",
+  "pkg": "sars",
+  "object": "aegean",
+  "x": "a",
+  "y": "s",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "sar",
+  "pkg": "sars",
+  "object": "aegean2",
+  "x": "a",
+  "y": "s",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "sar",
+  "pkg": "sars",
+  "object": "galap",
+  "x": "a",
+  "y": "s",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "sar",
+  "pkg": "sars",
+  "object": "niering",
+  "x": "a",
+  "y": "s",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "agro",
+  "pkg": "nlraa",
+  "object": "sm",
+  "x": "DOY",
+  "y": "Yield",
+  "group": [
+   "Crop",
+   "Input"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "agro",
+  "pkg": "nlraa",
+  "object": "swpg",
+  "x": "ftsw",
+  "y": "lfgr",
+  "group": [],
+  "filter": ""
+ },
+ {
+  "family": "agro",
+  "pkg": "nlraa",
+  "object": "barley",
+  "x": "NF",
+  "y": "yield",
+  "group": [
+   "year"
+  ],
+  "filter": ""
+ },
+ {
+  "family": "agro_thermal",
+  "pkg": "nlraa",
+  "object": "maizeleafext",
+  "x": "temp",
+  "y": "rate",
+  "group": [],
+  "filter": ""
+ }
+]

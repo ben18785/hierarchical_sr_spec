@@ -1,0 +1,1 @@
+{"diag":{"set":"L2-biochemistry","prior":"tree_ad3","n_train":176534,"n_train_distinct":1815,"train_sources":["allodb","biocat","biomodels","biomodels_nc","cellml","jws","modeldb","nlmixr2lib","thermal"],"n_train_trees":176534,"fit_seconds":1087.6303555965424,"termination":[0.9999999999999852,1.0000000000000024],"seconds":1089.3293294906616,"peak_mb":237.9921875},"forms":{}}

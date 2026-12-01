@@ -188,6 +188,26 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
     The hold-out sources cover only biochemistry, ecology and pharmacology, and temporal is about 95% systems
     (modeldb).
 
+- **Data-adjudicated test** (`datatest.md/json`, branch `datatest` off `canon-adopt`; Actions runs 46672586130 (fits,
+  50.3 CPU h) and 46705855139 (units filter and report, 4.3 CPU h); `.github/workflows/datatest.yml`,
+  `workflow/rules/datatest.smk`, `config/datatest.yaml`, `hsr/datatest.py`). Reviewer critique: the prior learns
+  what people publish, not what describes data.
+  - 233 raw x-y datasets (13 families: FoRAGE, R datasets Indometh/Theoph/Orange/Loblolly/CO2/DNase/Puromycin,
+    rTPC, drc, growthrates, nlsMicrobio, sars, nlraa), committed in `hsr/data/datatest/` with a manifest
+    (CRAN tarballs sha256-pinned, licences).
+  - Candidates without the literature: PySR (no prior) hall-of-fame forms and sym0 samples, plus the published forms;
+    units filter (scale-invariant forms only; without it `x1`, `sqrt(x1)` win 86% of datasets through the RMS
+    scaling). Priors retrained with the analysing sources left out (L1) and with the whole subfield left out (L2).
+  - **Result (L1):** the learned priors beat sym0 (log BF vs flat −2.0 to −2.3 vs −4.2) but lose to a flat prior
+    over the candidate set and to the most-published baseline (−0.6). K* is novel to the training set in 68% of
+    datasets and gets log P ≈ −25 (seen K*: ≈ −5, as good as flat). Same with the published forms only (−0.9 to
+    −1.1 vs 0) and with them removed. Calibration: forms with mass > 0.01 are chosen 5-10x less often than the
+    prior says (`c0*x1`, `c0*x1**2`, `c0*x1**3`, power laws); data mass sits on forms with mass < 1e-6.
+  - SR benchmark: the learned priors improve BMA held-out density over sym0 (+0.2 to +0.5 nats per point) but a
+    flat prior does better still (+0.4 to +0.75); MAP choices are about even.
+  - Caveat: the adjudication sets contain PySR forms fitted to all points of the same data (selection bias toward
+    them in evidence and CV); Laplace evidence only.
+
 ## Open work, in rough priority order
 
 1. **Finish `canon` (needs the user's go-ahead to run).** The code is done and its tests pass. Still to do:
