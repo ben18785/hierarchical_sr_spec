@@ -660,11 +660,11 @@ def _figure(stem, J, P2, ns, strata, cfg, plo, npp, pv, base, taus, CAP):
     a = ax[2]
     for p in ["flat", base, ref]:
         o = P2["by_stratum"][p]["0" if p == "flat" else "1"]
-        a.plot(range(len(strata)), [o[s]["overturned_500"] for s in strata], color=col[p], lw=2, marker="o", ms=5,
+        a.plot(range(len(strata)), [o[s]["n_pair_median"] for s in strata], color=col[p], lw=2, marker="o", ms=5,
                label=p)
     a.set_xticks(range(len(strata)), [f"{s} prior" for s in strata])
-    a.set_ylim(0, 1)
-    a.set_ylabel(f"share: truth beats look-alike by n = {ns[-1]}")
+    a.set_yscale("log")
+    a.set_ylabel("median n for the truth to beat its look-alike")
     a.set_title("(c) by prior stratum of the truth")
     a.legend(fontsize=7, frameon=False)
     a = ax[3]
@@ -672,11 +672,11 @@ def _figure(stem, J, P2, ns, strata, cfg, plo, npp, pv, base, taus, CAP):
         v = []
         for tau in taus:
             o = P2["by_stratum"]["flat"]["0"] if tau == 0 else P2["by_stratum"][ref][f"{tau:g}"]
-            v.append(o[s]["overturned_500"])
+            v.append(o[s]["n_pair_median"])
         a.plot(taus, v, color=scol[s], ls=ls.get(s, "-"), marker="o", ms=4, lw=2, label=s)
-    a.set_ylim(0, 1)
+    a.set_yscale("log")
     a.set_xlabel("tau (tempered prior P^tau / Z)")
-    a.set_ylabel(f"share: truth beats look-alike by n = {ns[-1]}")
+    a.set_ylabel("median n for the truth to beat its look-alike")
     a.set_title(f"(d) tempering {ref}")
     a.legend(fontsize=7, frameon=False, title="stratum", title_fontsize=7)
     for a in ax:
