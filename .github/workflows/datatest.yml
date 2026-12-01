@@ -72,8 +72,8 @@ jobs:
       - name: fetch, extract, design
         run: |
           rm -f hsr/data/datatest/datasets.csv hsr/data/datatest/manifest.json results/datatest/design.json
-          snakemake --use-conda --cores 2 --rerun-triggers=mtime ${{ needs.plan.outputs.smk }} \
-            results/datatest/design.json hsr/data/datatest/manifest.json --allowed-rules $ALLOWED
+          snakemake --use-conda --cores 2 --rerun-triggers=mtime \
+            results/datatest/design.json hsr/data/datatest/manifest.json --allowed-rules $ALLOWED ${{ needs.plan.outputs.smk }}
       - uses: actions/upload-artifact@v4
         with:
           name: datatest-data
@@ -120,12 +120,12 @@ jobs:
             T="$T results/datatest/pysr/keys_${i}of${N}.json"
           done
           echo "targets:$T"
-          snakemake --use-conda --conda-create-envs-only --cores 1 ${{ needs.plan.outputs.smk }} $T --allowed-rules $ALLOWED
+          snakemake --use-conda --conda-create-envs-only --cores 1 $T --allowed-rules $ALLOWED ${{ needs.plan.outputs.smk }}
           # install Julia and precompile SymbolicRegression.jl once, before the parallel shards
           ENV=$(dirname $(grep -l "pysr==" .snakemake/conda/*.yaml | head -n 1))/$(basename $(grep -l "pysr==" .snakemake/conda/*.yaml | head -n 1) .yaml)
           echo "pysr env: $ENV"
           conda run -p "$ENV" python -c "import numpy as np; from pysr import PySRRegressor; m = PySRRegressor(niterations=2, populations=2, verbosity=0, progress=False, temp_equation_file=True); x = np.linspace(1, 2, 10); m.fit(x.reshape(-1, 1), 2 * x); print(m.sympy())"
-          snakemake --use-conda --cores 4 --rerun-triggers=mtime ${{ needs.plan.outputs.smk }} $T --allowed-rules $ALLOWED
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $T --allowed-rules $ALLOWED ${{ needs.plan.outputs.smk }}
       - uses: actions/upload-artifact@v4
         with:
           name: datatest-pysr-${{ matrix.job }}
@@ -165,7 +165,7 @@ jobs:
           done
           echo "targets:$T"
           snakemake --use-conda --cores 2 --resources mem_mb=14000 --rerun-triggers=mtime \
-            ${{ needs.plan.outputs.smk }} $T --allowed-rules $ALLOWED
+            $T --allowed-rules $ALLOWED ${{ needs.plan.outputs.smk }}
       - uses: actions/upload-artifact@v4
         with:
           name: datatest-pkl-${{ matrix.set }}
@@ -209,8 +209,8 @@ jobs:
       - run: pip install "snakemake==9.27.2"
       - name: candidates
         run: |
-          snakemake --use-conda --cores 1 --rerun-triggers=mtime ${{ needs.plan.outputs.smk }} \
-            results/datatest/candidates.json.xz --allowed-rules $ALLOWED
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime \
+            results/datatest/candidates.json.xz --allowed-rules $ALLOWED ${{ needs.plan.outputs.smk }}
       - uses: actions/upload-artifact@v4
         with:
           name: datatest-cands
@@ -254,8 +254,8 @@ jobs:
             T="$T results/datatest/evidence/${i}of${N}.npz"
           done
           echo "targets:$T"
-          snakemake --use-conda --cores 4 --rerun-triggers=mtime ${{ needs.plan.outputs.smk }} $T \
-            --allowed-rules datatest_evidence datatest_cfg
+          snakemake --use-conda --cores 4 --rerun-triggers=mtime $T \
+            --allowed-rules datatest_evidence datatest_cfg ${{ needs.plan.outputs.smk }}
       - uses: actions/upload-artifact@v4
         with:
           name: datatest-ev-${{ matrix.job }}
@@ -296,8 +296,8 @@ jobs:
         env:
           SET: ${{ matrix.set }}
         run: |
-          snakemake --use-conda --cores 1 --rerun-triggers=mtime ${{ needs.plan.outputs.smk }} \
-            "results/datatest/scores/$SET.npz" --allowed-rules datatest_score datatest_cfg
+          snakemake --use-conda --cores 1 --rerun-triggers=mtime \
+            "results/datatest/scores/$SET.npz" --allowed-rules datatest_score datatest_cfg ${{ needs.plan.outputs.smk }}
       - uses: actions/upload-artifact@v4
         with:
           name: datatest-scores-${{ matrix.set }}
@@ -339,8 +339,8 @@ jobs:
       - name: report
         run: |
           echo "${{ github.run_id }}" > results/datatest/RUN_ID
-          snakemake --use-conda --cores 2 --rerun-triggers=mtime ${{ needs.plan.outputs.smk }} datatest \
-            --allowed-rules datatest datatest_report
+          snakemake --use-conda --cores 2 --rerun-triggers=mtime datatest \
+            --allowed-rules datatest datatest_report ${{ needs.plan.outputs.smk }}
           cat results/grammar/datatest.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
