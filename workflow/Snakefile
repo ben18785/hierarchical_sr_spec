@@ -1642,3 +1642,5 @@ include: "rules/subfield.smk"
 
 # prior wash-out test (config washout)
 include: "rules/washout.smk"
+# data-adjudicated test of the priors (workflow/rules/datatest.smk; config/datatest.yaml)
+include: "rules/datatest.smk"

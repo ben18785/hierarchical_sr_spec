@@ -1,0 +1,16 @@
+# PySR (non-hierarchical symbolic regression; rule datatest_pysr). Julia and
+# SymbolicRegression.jl are installed by juliacall/juliapkg on first import, at
+# the versions pinned by PySR 1.5.10.
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - pysr==1.5.10
+      - juliacall==0.9.26
+      - numpy==2.5.5
+      - scipy==1.18.1
+      - sympy==1.14.0
+      - pandas==3.1.1
+      - scikit-learn==1.7.2

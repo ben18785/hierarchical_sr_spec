@@ -46,3 +46,7 @@ results/subfield/scores/
 
 results/canon/
 results/grammar/generalised/
+# datatest (workflow/rules/datatest.smk): raw downloads, pickled priors, evidence shards (Actions artifacts)
+results/datatest/raw/
+results/datatest/priors/*/*.pkl
+results/datatest/evidence/

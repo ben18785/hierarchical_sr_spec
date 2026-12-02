@@ -1,0 +1,1 @@
+{"diag":{"set":"L2-pharmacology","prior":"fnprior_kn","n_train":192561,"n_train_distinct":1919,"train_sources":["allodb","biocat","biomodels","biomodels_nc","cellml","ecocurves","jws","modeldb","sabiork","thermal"],"fit_seconds":490.7979302406311,"termination":[0.9999996912941345],"seconds":490.95558309555054,"peak_mb":470.59375},"forms":{}}

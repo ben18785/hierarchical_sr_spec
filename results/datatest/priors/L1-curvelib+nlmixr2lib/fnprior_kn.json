@@ -1,0 +1,1 @@
+{"diag":{"set":"L1-curvelib+nlmixr2lib","prior":"fnprior_kn","n_train":192530,"n_train_distinct":1921,"train_sources":["allodb","biocat","biomodels","biomodels_nc","cellml","ecocurves","jws","modeldb","sabiork","thermal"],"fit_seconds":498.7269723415375,"termination":[0.9999996912426411],"seconds":498.88265562057495,"peak_mb":472.0390625},"forms":{}}

@@ -1,0 +1,393 @@
+{
+ "tarballs": {
+  "source": "CRAN source tarballs (config datatest.cran)",
+  "date": "2026-12-01",
+  "files": [
+   {
+    "file": "drc_4.0-0.tar.gz",
+    "package": "drc",
+    "version": "4.0-0",
+    "url": "https://cloud.r-project.org/src/contrib/drc_4.0-0.tar.gz",
+    "sha256": "4fec25ca2d44dbb69259051a18c7323def632976e78998eb950f1e93c23a552b",
+    "license": "GPL-2",
+    "bytes": 231618
+   },
+   {
+    "file": "growthrates_0.8.5.tar.gz",
+    "package": "growthrates",
+    "version": "0.8.5",
+    "url": "https://cloud.r-project.org/src/contrib/growthrates_0.8.5.tar.gz",
+    "sha256": "f7177564a6eae4eb479f433131d8b9b2da004a3054d4e89055b7baf366f8d617",
+    "license": "GPL (>= 2)",
+    "bytes": 320402
+   },
+   {
+    "file": "nlraa_1.9.10.tar.gz",
+    "package": "nlraa",
+    "version": "1.9.10",
+    "url": "https://cloud.r-project.org/src/contrib/nlraa_1.9.10.tar.gz",
+    "sha256": "61c7cecbf7ecfe0a66df5fbb12daf68d892ab01bd7b4da31b13ee7c50d50f5e2",
+    "license": "GPL-3",
+    "bytes": 2825107
+   },
+   {
+    "file": "nlsMicrobio_1.0-0.tar.gz",
+    "package": "nlsMicrobio",
+    "version": "1.0-0",
+    "url": "https://cloud.r-project.org/src/contrib/nlsMicrobio_1.0-0.tar.gz",
+    "sha256": "d41dc6e922aabbf92ba41b40bf2a70d3a37ec7e0ac5eb48ae0f74eecb5c2b3c3",
+    "license": "GPL-3",
+    "bytes": 632174
+   },
+   {
+    "file": "rTPC_1.1.0.tar.gz",
+    "package": "rTPC",
+    "version": "1.1.0",
+    "url": "https://cloud.r-project.org/src/contrib/rTPC_1.1.0.tar.gz",
+    "sha256": "8602ec19973e0dc218a2b60b7b31b9c7fdb1a83981dfef26490ece34ae406c70",
+    "license": "GPL (>= 3)",
+    "bytes": 3787973
+   },
+   {
+    "file": "sars_2.1.1.tar.gz",
+    "package": "sars",
+    "version": "2.1.1",
+    "url": "https://cloud.r-project.org/src/contrib/sars_2.1.1.tar.gz",
+    "sha256": "29b6cbb17965ab3dccd2bd96e98874628590d1885c9e24763eff54bc4574df19",
+    "license": "GPL-3",
+    "bytes": 430865
+   }
+  ]
+ },
+ "families": {
+  "forage": {
+   "subfield": "ecology",
+   "provenance": [
+    "biocat"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-biocat",
+    "L2": "L2-ecology"
+   },
+   "selectors": [
+    "biocat:functional response"
+   ],
+   "citation": "FoRAGE v2021.2 (Uiterwaal et al. 2022 Ecology 103:e3706), experiments with prey replaced",
+   "license": "CC-BY-NC-SA 4.0",
+   "n_eligible": 133,
+   "n_datasets": 40,
+   "objects": [
+    "hsr/data/real/forage_replaced.csv"
+   ],
+   "n_published": 7
+  },
+  "r_pk": {
+   "subfield": "pharmacology",
+   "provenance": [
+    "curvelib",
+    "nlmixr2lib"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-curvelib+nlmixr2lib",
+    "L2": "L2-pharmacology"
+   },
+   "selectors": [
+    "curvelib:stats::",
+    "c0*exp(c1*x1) + c2*exp(c3*x1)",
+    "c0*(exp(c1*x1) - exp(c2*x1))"
+   ],
+   "citation": "R datasets Indometh, Theoph (Pinheiro & Bates 2000)",
+   "license": "R datasets package (GPL-2 | GPL-3)",
+   "n_eligible": 18,
+   "n_datasets": 18,
+   "objects": [
+    "Indometh",
+    "Theoph"
+   ],
+   "n_published": 9
+  },
+  "r_growth": {
+   "subfield": "ecology",
+   "provenance": [
+    "curvelib"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-curvelib",
+    "L2": "L2-ecology"
+   },
+   "selectors": [
+    "curvelib:stats::",
+    "c0/(1 + c1*exp(c2*x1))",
+    "c0*exp(c1*x1) + c2"
+   ],
+   "citation": "R datasets Orange, Loblolly (Pinheiro & Bates 2000)",
+   "license": "R datasets package (GPL-2 | GPL-3)",
+   "n_eligible": 19,
+   "n_datasets": 19,
+   "objects": [
+    "Loblolly",
+    "Orange"
+   ],
+   "n_published": 9
+  },
+  "r_co2": {
+   "subfield": "ecology",
+   "provenance": [
+    "curvelib"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-curvelib",
+    "L2": "L2-ecology"
+   },
+   "selectors": [
+    "curvelib:stats::",
+    "c0*exp(c1*x1) + c2"
+   ],
+   "citation": "R datasets CO2 (Potvin et al. 1990; Pinheiro & Bates 2000)",
+   "license": "R datasets package (GPL-2 | GPL-3)",
+   "n_eligible": 12,
+   "n_datasets": 12,
+   "objects": [
+    "CO2"
+   ],
+   "n_published": 9
+  },
+  "r_assay": {
+   "subfield": "pharmacology",
+   "provenance": [
+    "curvelib"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-curvelib",
+    "L2": "L2-pharmacology"
+   },
+   "selectors": [
+    "curvelib:stats::",
+    "c0*x1**c1/(c2 + x1**c1)"
+   ],
+   "citation": "R datasets DNase (Davidian & Giltinan 1995)",
+   "license": "R datasets package (GPL-2 | GPL-3)",
+   "n_eligible": 11,
+   "n_datasets": 11,
+   "objects": [
+    "DNase"
+   ],
+   "n_published": 10
+  },
+  "r_enzyme": {
+   "subfield": "biochemistry",
+   "provenance": [
+    "curvelib"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-curvelib",
+    "L2": "L2-biochemistry"
+   },
+   "selectors": [
+    "curvelib:stats::",
+    "c0*x1/(c1 + x1)"
+   ],
+   "citation": "R datasets Puromycin (Treloar 1974; Bates & Watts 1988)",
+   "license": "R datasets package (GPL-2 | GPL-3)",
+   "n_eligible": 2,
+   "n_datasets": 2,
+   "objects": [
+    "Puromycin"
+   ],
+   "n_published": 9
+  },
+  "tpc": {
+   "subfield": "thermal",
+   "provenance": [
+    "thermal"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-thermal",
+    "L2": "L2-thermal"
+   },
+   "selectors": [
+    "thermal:rTPC"
+   ],
+   "citation": "rTPC 1.1.0 (Padfield et al. 2021); chlorella_tpc from Padfield et al. 2016 Ecol Lett",
+   "license": "GPL (>= 3)",
+   "n_eligible": 62,
+   "n_datasets": 30,
+   "objects": [
+    "bacteria_tpc",
+    "chlorella_tpc"
+   ],
+   "n_published": 48
+  },
+  "drc": {
+   "subfield": "pharmacology",
+   "provenance": [
+    "curvelib"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-curvelib",
+    "L2": "L2-pharmacology"
+   },
+   "selectors": [
+    "curvelib:drc::"
+   ],
+   "citation": "drc 4.0-0 (Ritz et al. 2015 PLoS ONE) example datasets",
+   "license": "GPL-2",
+   "n_eligible": 48,
+   "n_datasets": 48,
+   "objects": [
+    "G.aparine",
+    "M.bahia",
+    "O.mykiss",
+    "P.promelas",
+    "S.alba",
+    "S.capricornutum",
+    "algae",
+    "heartrate",
+    "leaflength",
+    "lepidium",
+    "lettuce",
+    "metals",
+    "nasturtium",
+    "ryegrass",
+    "secalonic",
+    "spinach",
+    "terbuthylazin",
+    "vinclozolin"
+   ],
+   "n_published": 9
+  },
+  "bactgrowth": {
+   "subfield": "biochemistry",
+   "provenance": [
+    "ecocurves"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-ecocurves",
+    "L2": "L2-biochemistry"
+   },
+   "selectors": [
+    "ecocurves:growthrates"
+   ],
+   "citation": "growthrates 0.8.5 (Petzoldt) bactgrowth",
+   "license": "GPL (>= 2)",
+   "n_eligible": 36,
+   "n_datasets": 30,
+   "objects": [
+    "bactgrowth"
+   ],
+   "n_published": 14
+  },
+  "microbio": {
+   "subfield": "biochemistry",
+   "provenance": [
+    "ecocurves"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-ecocurves",
+    "L2": "L2-biochemistry"
+   },
+   "selectors": [
+    "ecocurves:nlsMicrobio"
+   ],
+   "citation": "nlsMicrobio 1.0-0 (Baty & Delignette-Muller) example datasets",
+   "license": "GPL-3",
+   "n_eligible": 11,
+   "n_datasets": 11,
+   "objects": [
+    "competition1",
+    "competition2",
+    "growthcurve1",
+    "growthcurve2",
+    "growthcurve3",
+    "growthcurve4",
+    "survivalcurve1",
+    "survivalcurve2",
+    "survivalcurve3"
+   ],
+   "n_published": 14
+  },
+  "sar": {
+   "subfield": "ecology",
+   "provenance": [
+    "ecocurves"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-ecocurves",
+    "L2": "L2-ecology"
+   },
+   "selectors": [
+    "ecocurves:sars"
+   ],
+   "citation": "sars 2.1.1 (Matthews et al. 2019 Ecography) species-area datasets",
+   "license": "GPL-3",
+   "n_eligible": 4,
+   "n_datasets": 4,
+   "objects": [
+    "aegean",
+    "aegean2",
+    "galap",
+    "niering"
+   ],
+   "n_published": 20
+  },
+  "agro": {
+   "subfield": "ecology",
+   "provenance": [
+    "curvelib"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-curvelib",
+    "L2": "L2-ecology"
+   },
+   "selectors": [
+    "curvelib:nlraa::"
+   ],
+   "citation": "nlraa 1.9.10 (Miguez) example datasets",
+   "license": "GPL-3",
+   "n_eligible": 7,
+   "n_datasets": 7,
+   "objects": [
+    "barley",
+    "sm",
+    "swpg"
+   ],
+   "n_published": 17
+  },
+  "agro_thermal": {
+   "subfield": "thermal",
+   "provenance": [
+    "curvelib"
+   ],
+   "sets": {
+    "L0": "L0",
+    "L1": "L1-curvelib",
+    "L2": "L2-thermal"
+   },
+   "selectors": [
+    "curvelib:nlraa::"
+   ],
+   "citation": "nlraa 1.9.10 (Miguez) maizeleafext",
+   "license": "GPL-3",
+   "n_eligible": 1,
+   "n_datasets": 1,
+   "objects": [
+    "maizeleafext"
+   ],
+   "n_published": 17
+  }
+ },
+ "n_datasets": 233,
+ "n_points": 4680
+}

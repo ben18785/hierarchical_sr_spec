@@ -1,0 +1,1 @@
+{"diag":{"set":"L2-ecology","prior":"hpy2","n_train":153262,"n_train_distinct":1891,"train_sources":["biomodels","biomodels_nc","cellml","jws","modeldb","nlmixr2lib","sabiork","thermal"],"n_train_trees":153262,"fit_seconds":265.9087641239166,"termination":[0.9999999999979111,0.9999999999983409],"seconds":266.04228615760803,"peak_mb":905.90234375},"forms":{}}

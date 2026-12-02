@@ -237,6 +237,32 @@ Scores are raw log P per test model-form pair, in nats. They are not renormalise
     - Tempering at tau = 0.5 roughly halves the extra cost for low-prior truths (n_pair 34).
   - **Whole candidate set:** the truth rarely gets P > 0.5 by n = 500, even under a flat prior (15%), because
     nested look-alikes lose only an Occam factor. P(true) at n ≥ 100 is an upper bound because of the screen cap.
+- **Data-adjudicated test** (`datatest.md/json`, branch `datatest` off `canon-adopt`; Actions runs 46672586130 (fits,
+  50.3 CPU h) and 46705855139 (units filter and report, 4.3 CPU h); `.github/workflows/datatest.yml`,
+  `workflow/rules/datatest.smk`, `config/datatest.yaml`, `hsr/datatest.py`). Reviewer critique: the prior learns
+  what people publish, not what describes data.
+  - 233 raw x-y datasets (13 families: FoRAGE, R datasets Indometh/Theoph/Orange/Loblolly/CO2/DNase/Puromycin,
+    rTPC, drc, growthrates, nlsMicrobio, sars, nlraa), committed in `hsr/data/datatest/` with a manifest
+    (CRAN tarballs sha256-pinned, licences).
+  - Candidates without the literature: PySR (no prior) hall-of-fame forms and sym0 samples, plus the published forms;
+    units filter (scale-invariant forms only; without it `x1`, `sqrt(x1)` win 86% of datasets through the RMS
+    scaling). Priors retrained with the analysing sources left out (L1) and with the whole subfield left out (L2).
+  - **Result (L1):** the learned priors beat sym0 (log BF vs flat −2.0 to −2.3 vs −4.2) but lose to a flat prior
+    over the candidate set and to the most-published baseline (−0.6). K* is novel to the training set in 68% of
+    datasets and gets log P ≈ −25 (seen K*: ≈ −5, as good as flat). Same with the published forms only (−0.9 to
+    −1.1 vs 0) and with them removed. Calibration: forms with mass > 0.01 are chosen 5-10x less often than the
+    prior says (`c0*x1`, `c0*x1**2`, `c0*x1**3`, power laws); data mass sits on forms with mass < 1e-6.
+  - SR benchmark: the learned priors improve BMA held-out density over sym0 (+0.2 to +0.5 nats per point) but a
+    flat prior does better still (+0.4 to +0.75); MAP choices are about even.
+  - Caveat: the adjudication sets contain PySR forms fitted to all points of the same data (selection bias toward
+    them in evidence and CV); Laplace evidence only.
+  - **Robustness variants** (report run 46747185908 on the same artifacts; subfield-only fits 0.14 CPU h in run
+    46743038511): tempering P^tau with tau pre-specified from the look-alike report (0.15-0.2) brings the learned priors
+    to -0.25 to -0.41 log BF vs flat (L1) and makes them beat pub by +0.2 to +0.35, but not flat; leave-one-family-out
+    picks tau = 0 (= flat) for every family for hpy2/hpy3_depth/fnprior_kn and 0-0.05 for the adaptors. The
+    subfield-conditioned prior (shared w 0.40-0.47) changes little (-2.1 to -2.4 vs flat). A LOFO mixture with flat
+    (w 0.1-0.3) reaches 0.00 to +0.01 (L1) and +0.03/+0.04 (L2). SR benchmark: all tempered/mixed variants are within
+    0.03 nats per point of flat (BMA).
 
 ## Open work, in rough priority order
 
