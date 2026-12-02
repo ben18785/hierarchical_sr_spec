@@ -27,7 +27,10 @@ Sections~\ref{sec:smoothing}--\ref{sec:hpy} build the hierarchical Pitman--Yor m
 of the priors; Sections~\ref{sec:variants}--\ref{sec:pcfg} describe each prior;
 Section~\ref{sec:combine} describes ways of combining and adjusting them (mixtures, including
 conditioning on the user's subfield; tempering; tilting towards chosen properties; and scoring forms
-rather than trees); and Section~\ref{sec:evaluation} says how they are compared.
+rather than trees); and Section~\ref{sec:evaluation} says how they are compared. The comparison asks
+three questions: whether a prior describes practice (the probability it gives to published forms it was
+not trained on), whether it helps on real data compared with a generic prior, and how quickly data
+overrule it when it is wrong. A test on near-equivalent forms is a robustness check.
 
 %=========================================================================
 \section{The problem}\label{sec:setup}
@@ -43,6 +46,31 @@ $c_0, c_1, \dots$ in order of appearance), so that each form has one string, its
 literals are also replaced by free constants (so $2x$ and $0.693x$ are both the form $c_0 x$), except
 integer and half-integer exponents, which are part of the structure (so $x^2$ and $\sqrt{x}$ stay as
 they are).
+
+\paragraph{Redundant constants.} Simplification alone does not give one key per form. Many published
+expressions have more constants than their family has dimensions: $c_0x/(c_0x+c_1)$ depends on its
+constants only through $c_1/c_0$, so it is the one-constant form $x/(x+c_0)$. A form is
+\emph{redundant} if the Jacobian of $f(x;c)$ with respect to the constants $c$ is rank deficient at
+generic values of $c$. For a redundant form the canonicaliser looks for symmetries of the constants:
+directions in constant space along which $f$ does not change. It first tries symmetries with constant
+coefficients (shifting or rescaling some constants while compensating with others), and failing those,
+bilinear ones, whose components are linear in the constants (for example a shift inside
+$\exp(c(k+x))$ compensated by rescalings at a rate set by $c$). Each symmetry lets one constant be
+fixed: at $0$ if the symmetry shifts it, at $1$ if it rescales it. Fixing a constant at $1$ is exact
+only if that constant is positive (otherwise it would be fixed at $-1$). We therefore use a
+\emph{positive-constant convention}: free constants are taken to be positive, as they are when the
+corpus expressions are parsed, and signs are carried by the structure of the form. Every symmetry is
+checked numerically at fresh constants, and a reduction is kept only if it has strictly fewer constants.
+A related fix concerns one rewriting rule, which divides a denominator through by the coefficient of
+its first variable term ($x/(ax+b) \to dx/(x+e)$). It now does so only when that coefficient appears
+nowhere else in the expression: substituting it in one term alone had turned a shared constant into
+two free ones, which enlarges the family.
+
+Over all fifteen sources (Section~\ref{sec:evaluation}), these changes reduce the number of distinct
+forms from 2,230 to 1,986 and the number of redundant forms from 1,060 to 262. Every changed form was
+checked by fitting it to curves of the old form and the old form to curves of the new one; with positive
+constants, 1,010 of the 1,019 changed forms agree to a relative misfit below $10^{-4}$. A few
+equivalences are still not merged (for example some sign-flipped Hill forms).
 
 A \emph{prior over model forms} is a probability distribution $P$ over the (infinite) set of all forms.
 We want $P$ to put high probability on the forms that biologists and ecologists actually write down, so
@@ -381,7 +409,8 @@ $\log P(T) = -4.43$};
 \caption{Generating the Michaelis--Menten tree $a\cdot x/(a+x)$ one symbol at a time, in prefix order.
 At each step the new symbol (red) fills the leftmost open slot (dashed, ``?''), and its probability is
 read off the distribution for its context ($n=2$). Here, for illustration, each probability is the
-plain relative frequency in the training corpus (all 12 sources pooled, 41\,983 model--form pairs):
+plain relative frequency in the training corpus as it was before the redundant constants were removed
+(all 12 sources pooled, 41\,983 model--form pairs):
 for example, at step 5, of the 8\,160 times a second child had parent \texttt{/} and left sibling
 \texttt{x}, 8\,125 were \texttt{+}. The priors actually used smooth these frequencies
 (Sections~\ref{sec:smoothing}--\ref{sec:hpy}), which matters for contexts that are rare or unseen. The
@@ -392,14 +421,14 @@ tree's probability is the product of the seven factors.}
 
 \subsection{When is a tree prior proper?}\label{sec:proper}
 
-Equation~\eqref{eq:product} defines a probability for every finite tree, but the total over all finite
+The product, eq.~\eqref{eq:product}, defines a probability for every finite tree, but the total over all finite
 trees need not be one: the generating process can, with positive probability, go on forever. A useful
 way to see this is through the theory of branching processes. Each node ``gives birth'' to $0$, $1$ or
 $2$ children according to its symbol. If the expected number of children per node is above one, the
 tree grows without end with positive probability, and that probability is missing from the finite
 trees. For example, choosing every symbol uniformly at random (probability $1/13$ each) gives an
-expected $(2\cdot 0 + 6\cdot 1 + 5\cdot 2)/13 = 16/13 > 1$ children per node; we found that only about
-60\% of this process's mass is on finite trees, so it is \emph{not} a proper prior. A prior learned from
+expected $(2\cdot 0 + 6\cdot 1 + 5\cdot 2)/13 = 16/13 > 1$ children per node; only 40\% of this
+process's mass is on finite trees, so it is \emph{not} a proper prior. A prior learned from
 a corpus of finite trees puts enough mass on leaves that its expected number of children is below one,
 and we check numerically, for every prior and every training set, that its mass on finite trees is one
 (to six decimal places).
@@ -411,7 +440,7 @@ Fix one context $u$. In the training corpus, nodes with context $u$ have symbols
 $c_{w}$ ($w$ one of the 13 symbols), $c = \sum_w c_w$ in total. How should we estimate $G_u$?
 
 \paragraph{Maximum likelihood.} $\hat G_u(w) = c_w/c$. This gives probability zero to every symbol not
-seen in context $u$, and so (by the product~\eqref{eq:product}) probability zero to every tree that
+seen in context $u$, and so (by the product, eq.~\eqref{eq:product}) probability zero to every tree that
 uses an unseen (context, symbol) pair.
 
 \paragraph{Dirichlet prior.} Put a Dirichlet prior on $G_u$ with mean $H$ (itself a simplex, representing a valid probability distribution over the finite symbol set) and total concentration $\theta>0$, i.e.\ $G_u \sim \mathrm{Dirichlet}(\theta H)$. The
@@ -423,12 +452,12 @@ This is a weighted average of the observed frequencies $c_w/c$ and the prior mea
 $c/(c+\theta)$ and $\theta/(c+\theta)$. Every symbol now has positive probability. A small $\theta$ trusts
 the counts; a large $\theta$ trusts $H$.
 
-\paragraph{The Chinese restaurant picture.} Equation~\eqref{eq:dirichlet} has a well-known sequential
+\paragraph{The Chinese restaurant picture.} The predictive probability, eq.~\eqref{eq:dirichlet}, has a well-known sequential
 description. Picture a restaurant whose customers are the training observations, seated in order. Each
 table serves one dish (a symbol). A new customer joins an existing table with probability proportional
 to the number of people already at it, or opens a new table with probability proportional to $\theta$,
 in which case the new table's dish is drawn from $H$. Summing over tables, the probability that the next
-customer eats $w$ is exactly~\eqref{eq:dirichlet}.
+customer eats $w$ is exactly eq.~\eqref{eq:dirichlet}.
 
 \paragraph{An unusual use of the restaurant.} The Chinese restaurant is usually met with a
 \emph{continuous} base distribution $H$, for example in Dirichlet process mixture models, where $H$ is a
@@ -437,7 +466,7 @@ table has its own dish and tables and distinct values are the same thing. Here $
 distribution over just 13 symbols, so several tables can serve the same dish (Figure~\ref{fig:crp}).
 The count $c_w$ for a symbol is then split over $t_w$ tables, and the seating carries information
 that the counts alone do not. For the Dirichlet case this does not matter: the predictive
-probability~\eqref{eq:dirichlet} depends only on the counts $c_w$, so the restaurant is just a way of
+probability, eq.~\eqref{eq:dirichlet}, depends only on the counts $c_w$, so the restaurant is just a way of
 picturing it. In the Pitman--Yor and hierarchical models below it does matter: the number of tables
 $t_w$ serving each symbol sets how much probability is discounted (Section~\ref{sec:py}) and how many
 observations are passed up to the shorter context (Section~\ref{sec:hpy}). The seating is therefore an
@@ -491,7 +520,7 @@ With $t_w$ the number of tables serving $w$ (and $t = \sum_w t_w$), the predicti
 \begin{equation}\label{eq:py}
   P(w \mid \text{seating}) = \frac{c_w - d\,t_w + (\theta + d\,t)\, H(w)}{\theta + c}.
 \end{equation}
-With $d=0$ this is the Dirichlet case~\eqref{eq:dirichlet}. With $d>0$, a fixed amount $d$ is taken from
+With $d=0$ this is the Dirichlet case, eq.~\eqref{eq:dirichlet}. With $d>0$, a fixed amount $d$ is taken from
 every table and given to the base $H$; the more distinct tables there are, the more mass goes to $H$.
 This matches a pattern seen in language and in our corpus alike: many symbols (or forms) are rare, and
 a discount moves mass from the frequently counted ones to the unseen ones more effectively than a
@@ -641,13 +670,13 @@ seats its own customers in the same way, here at three tables.}
 \label{fig:hcrp}
 \end{figure}
 
-The predictive probability is~\eqref{eq:py} applied recursively, with $H = $ the parent's predictive:
+The predictive probability is eq.~\eqref{eq:py} applied recursively, with $H = $ the parent's predictive:
 \begin{equation}\label{eq:hpy-pred}
   P(w \mid u) = \frac{c_{uw} - d\, t_{uw} + (\theta + d\, t_{u})\, P(w \mid \pi(u))}{\theta + c_u},
 \end{equation}
 ending in the uniform distribution. If no training node had context $u$ ($c_u=0$), this is simply the
 parent's prediction. So a tree whose contexts were never seen still gets a positive probability: each
-factor of~\eqref{eq:product} is then taken from shorter and shorter contexts, and in the end from the
+factor of eq.~\eqref{eq:product} is then taken from shorter and shorter contexts, and in the end from the
 symbol frequencies of the empty context.
 
 \paragraph{Why table counts in the parent matter.} Suppose the symbol \texttt{x} appears 500 times, but
@@ -683,7 +712,7 @@ are the $d$'s and $\theta$'s. We sample them by MCMC:
   probability of the current seating.
 \end{itemize}
 We run 20 sweeps, discard the first 10, and keep a snapshot of the seating and hyperparameters after each
-of the last 10. The prior probability of a tree is the average of~\eqref{eq:product} over the 10
+of the last 10. The prior probability of a tree is the average of eq.~\eqref{eq:product} over the 10
 snapshots, which approximates the posterior predictive probability given the corpus.
 
 %=========================================================================
@@ -725,7 +754,7 @@ smoothing}:
 \]
 where $N_{1+}(u)$ is the number of distinct symbols seen in context $u$, $D=0.8$, and the lower-order
 distributions are estimated from ``continuation counts'' (the number of distinct longer contexts a
-symbol appears in) rather than raw counts. Comparing with~\eqref{eq:hpy-pred}: Kneser--Ney is exactly
+symbol appears in) rather than raw counts. Comparing with eq.~\eqref{eq:hpy-pred}: Kneser--Ney is exactly
 the hierarchical Pitman--Yor predictive with $\theta = 0$, $d = D$ fixed, and exactly one table per
 distinct (context, symbol) pair ($t_{uw} = 1$ whenever $c_{uw}>0$); the continuation counts are the
 table counts. So \texttt{fnprior} is a fixed-parameter, single-seating approximation to
@@ -815,7 +844,7 @@ a Pitman--Yor process whose base is the build-from-scratch distribution $B_u$. I
 picture (Figure~\ref{fig:adaptor-rest}) there is one restaurant per adapted position, its customers are
 the training subtrees found at that position, and each table serves a whole subtree. A new subtree
 either joins a table already serving that exact subtree, reusing it whole, or opens a new table, whose
-subtree is built from scratch with probability~\eqref{eq:base}. So $P_u = H_u$ at an adapted position
+subtree is built from scratch with probability given by eq.~\eqref{eq:base}. So $P_u = H_u$ at an adapted position
 and $P_u = B_u$ at any other.
 
 \begin{figure}[ht]
@@ -857,7 +886,7 @@ form never seen at the root ($n_T = K_T = 0$) gets $0.16\,B_{\text{root}}(T)$: i
 probability, multiplied by the share $(b+aK)/(b+n)$ kept for new tables.
 \end{example}
 
-The two terms of~\eqref{eq:adaptor} explain the behaviour we see in the results. A form seen often gets
+The two terms of eq.~\eqref{eq:adaptor} explain the behaviour we see in the results. A form seen often gets
 roughly its corpus frequency, far more than the base alone would give. A form never seen gets only the
 base probability multiplied by $(b + aK)/(b + n)$, which is well below one when the corpus repeats a
 modest number of forms many times. So adaptors win on familiar forms and pay a fixed toll on new ones.
@@ -932,7 +961,7 @@ probabilities of the options chosen. Each form is scored by one canonical deriva
 For each nonterminal $N$ and context $u$ the option probabilities have a Dirichlet prior,
 $p_{u,N} \sim \mathrm{Dirichlet}(\alpha_N)$, with fixed $\alpha$ (e.g.\ $\alpha_E = (1,1,4)$, favouring
 $E \to F$). Given the counts of each option in the training derivations, the posterior mean probability
-is~\eqref{eq:dirichlet}. The schemes differ only in the context $u$:
+is given by eq.~\eqref{eq:dirichlet}. The schemes differ only in the context $u$:
 \begin{itemize}
   \item \texttt{default\_prior}: no training at all; the prior mean of the Dirichlet, no context;
   \item \texttt{cf}: context-free (one distribution per nonterminal), trained;
@@ -1043,7 +1072,7 @@ subfield, or the source, is to give each one its own restaurants below the share
 $G_{s,u} \sim \PY(d,\theta,G_u)$, in the notation of Section~\ref{sec:hpy}. We tried this for sources
 (\texttt{hpy2\_src}), and it did not help. The shared level then sees only the subfield restaurants'
 tables (Section~\ref{sec:hpy}), not their customers, so it becomes flatter than a prior trained on the
-pooled data. The mixture~\eqref{eq:subfield} keeps the pooled prior intact and learns how much to trust
+pooled data. The mixture in eq.~\eqref{eq:subfield} keeps the pooled prior intact and learns how much to trust
 the subfield.
 
 \subsection{Tempering}\label{sec:tempering}
@@ -1057,8 +1086,16 @@ candidate forms $\mathcal{C}$, as in the look-alike test (Section~\ref{sec:evalu
 This is proper on $\mathcal{C}$ for every $\tau$. $\tau = 0$ is the flat prior over $\mathcal{C}$,
 and $\tau = 1$ is the prior renormalised over $\mathcal{C}$. For example, two candidates with prior
 probabilities $0.09$ and $0.01$ have renormalised probabilities $0.9$ and $0.1$ at $\tau=1$, but $0.75$
-and $0.25$ at $\tau = 1/2$, since their square roots are $0.3$ and $0.1$. We chose $\tau$ by leaving one
-true form out at a time in the look-alike test.
+and $0.25$ at $\tau = 1/2$, since their square roots are $0.3$ and $0.1$. Tempering keeps the prior's
+ranking of the candidates but multiplies every prior log-odds by $\tau$. We chose $\tau$ by leaving one
+true form out at a time in the look-alike test (Section~\ref{sec:eval-lookalike}).
+
+\paragraph{Recommendation.} In use, we recommend the learned prior tempered at a pre-specified
+$\tau \approx 0.15$, rather than the prior itself ($\tau = 1$) or a $\tau$ tuned on the data being
+analysed. Leaving one true form out in the look-alike test selects $\tau$ between $0.1$ and $0.2$ for
+every learned prior. These values were fixed before the data-adjudicated test
+(Section~\ref{sec:eval-datatest}) and used there unchanged. At $\tau = 0.15$ a prior preference of
+10 nats becomes 1.5 nats, which a few observations can overturn (Section~\ref{sec:eval-washout}).
 
 \subsection{Tilting towards forms with chosen properties}\label{sec:tilt}
 
@@ -1161,22 +1198,37 @@ is not counted in its score. We measured how much leaks and tried three ways of 
   over forms and costs one canonicalisation per test form.
   \item \textbf{Local constraints:} forbid every local configuration (a symbol with its parent and left
   sibling) that never occurs in a canonical tree, and renormalise $G_u$ at each node over the symbols
-  still allowed. The result is still of the form~\eqref{eq:product}, so it is proper if its branching
+  still allowed. The result is still of the form of eq.~\eqref{eq:product}, so it is proper if its branching
   process terminates (Section~\ref{sec:proper}). It did not help: the forbidden configurations carry
   almost none of the leaked probability, and some test forms got probability zero.
 \end{enumerate}
-The main lesson was about the codes, not the priors. A quarter or more of the test codes were not
-canonical trees at all, for two reasons. First, the coding gives every constant leaf its own free
-constant, so it cannot express a key in which one constant appears twice. Second, some keys were not
-fully simplified. Fixing this is a job for the canonicaliser.
+The main lesson was about the codes, not the priors. Even with redundant constants removed
+(Section~\ref{sec:setup}), 18\% of the distinct hold-out codes and 38\% of the distinct temporal test
+codes are not canonical trees, for two reasons. First, the coding gives every constant leaf its own
+free constant, so it cannot express a key in which one constant appears twice; the code then denotes a
+more general form, whose canonical tree is smaller. Second, a few keys are still not fully reduced.
+Conditioning on canonical trees (fix~2) scores each test form by the canonical tree of the form its code
+denotes, so it handles both cases; it is the headline score of the equivalent-trees analysis in the
+companion write-up.
 
 %=========================================================================
 \section{Training data and how the priors are compared}\label{sec:evaluation}
 
-\paragraph{Training data.} Each source is a list of (model, form) pairs, each model contributing each
-of its distinct forms once. Sources differ greatly in size, so we train in two ways: \emph{pooled}
-(every pair counts once, so large sources dominate) and \emph{equal} (each source is replicated to the
-size of the largest, so each source carries the same total weight).
+We ask three questions of each prior. (i) Does it describe practice: does it give high probability to
+forms that modellers write down but that it was not trained on (Section~\ref{sec:eval-practice})?
+(ii) Does it help on real data, compared with a generic prior that knows only the symbols
+(Section~\ref{sec:eval-datatest})? (iii) When it is wrong, how quickly do data overrule it
+(Section~\ref{sec:eval-washout})? A test on forms that the data cannot tell apart is a robustness
+check (Section~\ref{sec:eval-lookalike}).
+
+\paragraph{Training data.} There are twelve training sources and three hold-out sources, which are
+never used for training. Each source is a list of (model, form) pairs, each model contributing each
+of its distinct forms once, and every form is canonicalised as in Section~\ref{sec:setup}. Sources
+differ greatly in size, so we train in two ways: \emph{pooled} (every pair counts once, so large sources
+dominate) and \emph{equal} (each source is replicated to the size of the largest, so each source carries
+the same total weight).
+
+\subsection{Describing practice: held-out log probability}\label{sec:eval-practice}
 
 \paragraph{Score.} A prior is scored on test forms it was not trained on by its own log probability
 $\log P(\text{form})$, averaged over test (model, form) pairs; higher is better and the unit is nats.
@@ -1203,21 +1255,6 @@ novel forms are made relative to \texttt{sym0} or at fixed tree size.
   covers.
 \end{itemize}
 
-\paragraph{The look-alike test.} The scores above measure probability, but what matters in practice is
-whether the prior helps pick the right form when the data cannot. The look-alike test checks this
-directly.
-\begin{enumerate}
-  \item Take a true form $f^*$ from the hold-out sources, the mechanism classes or the temporal test set.
-  \item Simulate noisy data from $f^*$ with random constants.
-  \item Compute the marginal likelihood (evidence) $p(y \mid c)$ of every candidate form $c$ in a list
-  of several thousand, using a Laplace approximation.
-\end{enumerate}
-The posterior over candidates is $p(c \mid y) \propto p(y\mid c)\,P(c)$, with the prior renormalised
-over the list. A good prior should give the true form a high posterior probability, especially when
-many candidates fit the data about equally well. We report this posterior probability of the true form
-and how often the truth is the posterior mode. Both are compared with a flat prior and split into seen
-and novel true forms.
-
 \paragraph{Learning curves.} To ask whether more data would help, each prior is retrained on nested
 subsamples of its training data.
 \begin{itemize}
@@ -1228,6 +1265,124 @@ subsamples of its training data.
 Each subsample is scored on the fixed test sets above. The novel set is held fixed (forms novel with
 respect to the full training set), so that a curve shows the prior improving rather than the novel set
 changing. Each curve is summarised by its slope over the last doubling of the data.
+
+\subsection{Helping on real data: the data-adjudicated test}\label{sec:eval-datatest}
+
+The scores above measure how well a prior predicts what modellers write. A prior learned from the
+literature might still put its mass on forms that are conventional rather than forms that describe
+data. The data-adjudicated test lets real data decide between candidate forms and asks where each prior
+puts its mass.
+
+\paragraph{Data.} 233 real $x$--$y$ datasets (4,680 points) in 13 families: functional responses
+(FoRAGE), pharmacokinetics, tree growth, CO$_2$ uptake, an enzyme assay and a DNase assay (R's
+\texttt{datasets}), thermal performance curves (\texttt{rTPC}), dose--response
+(\texttt{drc}), bacterial growth (\texttt{growthrates}), predictive microbiology
+(\texttt{nlsMicrobio}), species--area curves (\texttt{sars}) and agronomy (\texttt{nlraa}). Each
+dataset has at least 6 points and 5 distinct $x$ values; $x$ and $y$ are each divided by their
+root-mean-square.
+
+\paragraph{Candidates.} The candidate forms for a dataset are generated without the literature:
+every form in the hall of fame of a symbolic regression (PySR, which uses no prior over forms) run on
+the dataset and on the training part of each split below, and forward samples of \texttt{sym0}. The
+forms published for that family of data are added. All candidates are canonicalised, and those with
+more than 6 constants or 25 nodes are dropped. A \emph{units filter} then keeps only forms whose
+constants can absorb a change of the units of $x$ or $y$. Without it, forms such as $x$ or $\sqrt{x}$,
+which have no constant to set the scale, get an amplitude and a rate for free from the root-mean-square
+scaling and are the best-supported form in most datasets. The filtered candidate set of a dataset has
+258--315 forms.
+
+\paragraph{Evidence and held-out fit.} Each candidate is fitted by a Laplace approximation to its
+marginal likelihood (Gaussian noise, $\mathcal N(0, 3^2)$ priors on the constants). The data posterior
+$p_D(K) \propto p(y \mid K)$ is the posterior under a flat prior over the candidate set, and $K^*$, the
+\emph{data-preferred} form, is its mode. Each candidate is also scored by its held-out log predictive
+density on five interpolation folds (distinct $x$ values dealt into folds by rank) and on two
+extrapolation splits (the top or the bottom 20\% of distinct $x$ values held out).
+
+\paragraph{Training levels.} To avoid circularity, each prior is retrained without the sources that
+analysed the data: level L1 leaves out the sources from which the family's published forms come (the
+main analysis), level L2 also leaves out every model of the family's subfield, and level L0 (all twelve
+sources) is reported only as a circular reference.
+
+\paragraph{Scores.} Each prior is renormalised over the candidate set. Its main score is the log Bayes
+factor against the flat prior over the set,
+\[
+  \log \textstyle\sum_K P(K)\, p(y\mid K) - \log \big(\sum_K p(y \mid K)/|\mathcal C|\big),
+\]
+the log evidence of the data under the prior's model average minus that under the flat prior. Two
+baselines use the same set: \texttt{sym0}, and a \emph{most-published} prior \texttt{pub},
+$P(K) \propto$ (number of training models of the data's subfield that use $K$) $+\, 0.5$.
+
+The flat prior over the candidate set is \emph{not} a pre-data prior: the set was built by symbolic
+regression on the same data, so a flat prior over it already contains what the search found. The
+proper pre-data comparator for a learned prior is \texttt{sym0}, a prior over all trees that knows only
+the symbol frequencies. The flat prior is reported as a reference point.
+
+\paragraph{Checks.} (a) Circularity: the scores are repeated with the candidate set restricted to the
+published forms, and with the published forms removed. (b) Calibration: every (dataset, candidate) pair
+is binned by its prior mass; if the data were drawn from the prior, the mean data posterior in each bin
+would equal the mean prior mass.
+
+\paragraph{Symbolic-regression benchmark.} For each split, a proposal pool is built from the
+\emph{training} points only: PySR on the training part, plus forward samples of \texttt{sym0},
+\texttt{tree\_ad3} and \texttt{hpy3\_depth} (L1). Each prior picks the MAP form (log prior plus Laplace
+log evidence of the training points) and also averages over the pool (BMA). Both are scored by the
+held-out log predictive density per held-out point.
+
+\paragraph{Variants.} Four modifications of each learned prior are scored on the saved evidence:
+(1) tempered, $P^\tau$, with $\tau$ fixed in advance from the look-alike test
+(Section~\ref{sec:tempering}: 0.1 for \texttt{sym0}, 0.15 for the adaptors, 0.2 for the context
+models); (2) tempered with $\tau$ chosen by leaving one family out (LOFO), i.e. the $\tau$ that
+maximises the family-balanced mean log Bayes factor on the other 12 families; (3) conditioned on the
+subfield of the data, eq.~\eqref{eq:subfield}, with the weight $w$ from the subfield experiment; and
+(4) a mixture with the flat prior, with the weight chosen by LOFO.
+
+\subsection{How quickly do data overrule the prior? The wash-out test}\label{sec:eval-washout}
+
+A prior trained on published forms encodes convention. The wash-out test measures the cost of that
+convention in observations: when the truth is a form the prior dislikes, how many more data points are
+needed before the posterior prefers it, and how many does the prior save when the truth is a form it
+likes?
+
+\paragraph{Design.} The candidate set is that of the look-alike test (design A, 5,134 forms;
+Section~\ref{sec:eval-lookalike}). True forms are real corpus forms in the candidate set with at least
+one constant, 687 in all, split by their probability under \texttt{tree\_ad3} into a low band (the
+bottom 20\%), a middle band (40--60\%) and a high band (the top 20\%). From these we take 40 true forms:
+18 low (9 of them novel test forms, chosen first), 8 middle and 14 high. For each, constants are drawn,
+$x$ is uniform on $[0.1, 5]$, and Gaussian noise with standard deviation $0.02$, $0.1$ or $0.3$ times
+the range of the curve is added, with 3 replicates: 360 trajectories in all. The data are nested: the
+dataset of size $n$ is the first $n$ points, for $n = 5, 10, 20, 50, 100, 200, 500$, as in one
+experiment that keeps collecting data. Every candidate is scored by its Laplace log evidence at each
+$n \le 50$; at $n \ge 100$ only candidates with log posterior at least $-30$ at $n = 50$ under some
+prior are refitted (at most 1,000 per true form). Each prior is renormalised over the candidate set.
+
+\paragraph{The truth against its conventional look-alike.} For each trajectory, the
+\emph{conventional look-alike} is, among the candidates whose log evidence at $n = 10$ is within 2 nats
+of the truth's or better, the one that \texttt{tree\_ad3} likes best. This choice is adversarial to the
+learned prior: it picks the conventional form that the data cannot yet tell from the truth. Write
+$k = \log P(\text{look-alike}) - \log P(\text{truth})$ for a prior's log-odds against the truth and
+$d(n)$ for the difference in log evidence between the truth and the look-alike at size $n$. The
+posterior prefers the truth once $d(n) > k$. We define $n_{\text{pair}}$ as the sample size from which
+the truth's posterior odds against the look-alike stay above one (interpolated in $\log n$). It is
+compared between priors on the same data: each learned prior against \texttt{sym0} and against the flat
+prior. Because tempering multiplies $k$ by $\tau$, the same quantities are computed for tempered
+priors.
+
+\subsection{Robustness: near-equivalent forms (the look-alike test)}\label{sec:eval-lookalike}
+
+When several forms fit the data almost equally well, the prior decides between them. The look-alike test
+measures how strongly it does so.
+\begin{enumerate}
+  \item Take a true form $f^*$ from the hold-out sources, the mechanism classes or the temporal test set.
+  \item Simulate noisy data from $f^*$ with random constants.
+  \item Compute the marginal likelihood (evidence) $p(y \mid c)$ of every candidate form $c$ in a list
+  of several thousand, using a Laplace approximation.
+\end{enumerate}
+The posterior over candidates is $p(c \mid y) \propto p(y\mid c)\,P(c)$, with the prior renormalised
+over the list. We report the posterior probability of the true form and how often the truth is the
+posterior mode, compared with a flat prior and split into seen and novel true forms. Near-equivalent
+forms are exactly where we do \emph{not} want a prior to have a strong effect on the result, so this
+test is read as a check that the prior's influence there is modest, and it is used to choose the
+tempering $\tau$ (Section~\ref{sec:tempering}).
 
 %=========================================================================
 \section*{References}

@@ -1,0 +1,726 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+
+% generated table fragments live in results_priors/ (copied from results/paper1/ of the hsr repo)
+\newcommand{\gtab}[1]{\begin{adjustbox}{max width=\textwidth}\input{results_priors/#1}\end{adjustbox}}
+
+\title{Priors over model forms: results so far}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent This note collects the results so far for the priors over model forms described in
+\texttt{prior\_models.tex}. The generated tables and figures come from the Snakemake target
+\texttt{paper1} in the \texttt{hsr} repository (branch \texttt{paper1}, commit \texttt{f6f2f27}) and
+are copied into \texttt{results\_priors/}; the other numbers are taken from the reports in
+\texttt{results/grammar/} of the same commit. All results use the canonicalised corpus, in which
+redundant constants have been removed (\texttt{prior\_models.tex}, Section~1).
+
+The evidence is organised around three questions.
+\begin{enumerate}
+  \item \emph{Does the prior describe practice?} Learned priors give forms that modellers write, but
+  that the priors were not trained on, far more probability than a symbol-frequency baseline
+  (Sections~\ref{sec:loso}--\ref{sec:mech}).
+  \item \emph{Does it help on real data compared with a generic prior?} On 233 real datasets the
+  learned priors put more mass on the forms the data prefer than the baseline does
+  (Section~\ref{sec:datatest}).
+  \item \emph{Do data overrule it quickly when it is wrong?} The cost of convention is a few
+  observations (Section~\ref{sec:washout}).
+\end{enumerate}
+Section~\ref{sec:lookalike} is a robustness check on near-equivalent forms, Section~\ref{sec:gaps}
+reports attempts to improve the priors, and Section~\ref{sec:summary} summarises.
+
+%=========================================================================
+\section{Set-up}
+
+\paragraph{Corpus.} Table~\ref{tab:corpus} lists the 12 training sources (41\,474 model--form pairs,
+1\,942 distinct forms) and the 3 hold-out sources (537 pairs, 129 distinct forms), which are never used
+for training.
+
+\begin{table}[ht]
+\centering
+\gtab{tab_corpus.tex}
+\caption{Sources. A model--form pair is one distinct form used in one model.}
+\label{tab:corpus}
+\end{table}
+
+\paragraph{Priors compared.} All tree priors share the coding of \texttt{prior\_models.tex} and give
+proper probabilities to the same set of trees, so their log probabilities can be compared directly.
+\begin{itemize}
+  \item \texttt{sym0}: symbol frequencies only (order $n=0$), the baseline.
+  \item \texttt{fnprior\_kn}: Kneser--Ney smoothing at order 2 (Bartlett et al.); \texttt{hpy2} is its
+  fully Bayesian counterpart and gives almost identical numbers.
+  \item \texttt{hpy3\_depth}: hierarchical Pitman--Yor at order 3, with the node's depth in the context.
+  \item \texttt{hpy2\_src}: as \texttt{hpy2}, with the corpus source as an extra context component.
+  \item Adaptor priors, which can reuse whole forms or subtrees: \texttt{form\_ad} and
+  \texttt{form\_ad3\_depth} (whole forms) and \texttt{tree\_ad3} (subtrees at every position).
+  \item Grammar priors (PCFGs), in the full tables only; none beats \texttt{sym0}.
+\end{itemize}
+Training uses \emph{equal} weighting (each source counts equally) unless stated; \emph{pooled}
+weighting (each model--form pair counts equally) is in the full tables and changes little.
+
+\paragraph{Score.} For each test model--form pair, the log probability of its form under the prior,
+$\log P(\text{form})$, in nats, averaged over pairs. Higher is better; a difference of 1 nat is a factor
+of $e \approx 2.7$ in probability. Scores are not renormalised over any candidate list. A test form is
+\emph{seen} if it occurs in the training data and \emph{novel} otherwise.
+
+%=========================================================================
+\section{Leave one source out}\label{sec:loso}
+
+Each of the 12 training sources is left out in turn, the priors are trained on the other 11, and the
+left-out source is scored (Table~\ref{tab:loso}).
+
+\begin{table}[ht]
+\centering
+\gtab{tab_loso_main.tex}
+\caption{Leave one source out: mean over the 12 left-out sources of the mean log $P$ per pair.}
+\label{tab:loso}
+\end{table}
+
+\begin{itemize}
+  \item Every learned prior beats \texttt{sym0} by 7.7--8.9 nats per pair.
+  \item The adaptors are best overall ($-7.7$) and on seen forms ($-4.7$). On novel forms
+  \texttt{fnprior\_kn} is best under equal weighting ($-23.9$); under pooled weighting
+  \texttt{tree\_ad3} is ($-23.5$).
+\end{itemize}
+
+%=========================================================================
+\section{Hold-out sources}\label{sec:holdout}
+
+The priors are trained on all 12 sources and scored on three sources that were never used for
+training (Table~\ref{tab:holdout}).
+
+\begin{table}[ht]
+\centering
+\gtab{tab_holdout_main.tex}
+\caption{Hold-out sources: mean log $P$ per pair, by source and overall; seen and novel pairs; and the
+novelty penalty at fixed size (see Section~\ref{sec:gap}).}
+\label{tab:holdout}
+\end{table}
+
+\begin{itemize}
+  \item The adaptors are best overall ($-5.5$ to $-5.6$), then \texttt{hpy3\_depth} ($-6.0$),
+  \texttt{fnprior\_kn} ($-7.0$) and \texttt{sym0} ($-14.5$).
+  \item On the 42 novel pairs the ranking reverses: \texttt{fnprior\_kn} is best ($-19.6$) and the
+  adaptors are worst of the learned priors ($-23.0$ to $-23.5$).
+\end{itemize}
+
+\subsection{Why novel forms score so much lower}\label{sec:gap}
+
+Novel forms score 14--20 nats lower than seen forms under every prior, including \texttt{sym0}. Three
+diagnostics separate the reasons (Table~\ref{tab:gap}, Figure~\ref{fig:size}):
+\begin{itemize}
+  \item \emph{Size.} Every prior pays roughly a fixed amount per node, and novel forms are much larger.
+  Most of the gap is this.
+  \item \emph{Novelty at fixed size.} The coefficient $g$ in the regression
+  $\log P = a + b\cdot\text{nodes} + g\cdot\text{novel}$: how much lower a novel form scores than a seen
+  form with the same number of nodes. It is $-1.6$ for \texttt{sym0}, $-5.1$ for \texttt{fnprior\_kn},
+  $-8.5$ for \texttt{hpy3\_depth} and $-13$ to $-15$ for the adaptors, which bet most heavily on
+  familiar structure.
+  \item \emph{Gain over \texttt{sym0}.} \texttt{fnprior\_kn} gains more over the baseline on novel forms
+  (12.1 nats) than on seen ones (7.1): it generalises rather than memorises. The adaptors gain more on
+  seen forms (9.0) than on novel ones (7.6--8.6).
+\end{itemize}
+Only 2 of the 42 novel pairs have redundant (non-identifiable) constants; leaving them out changes the
+novel scores by at most 0.4 nats and no ranking.
+
+\begin{table}[ht]
+\centering
+\gtab{tab_holdout_gap.tex}
+\caption{Hold-out sources: seen and novel mean log $P$, the gap between them, the slope per node, the
+novelty penalty at fixed size, the gain over \texttt{sym0} on seen and novel pairs, and the novel score
+without forms that have redundant constants.}
+\label{tab:gap}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{results_priors/fig_logp_size.pdf}
+\caption{Log $P$ against node count for seen and novel pairs: hold-out sources and the temporal split
+at $Y=2015$. Means and 95\% intervals per size bin.}
+\label{fig:size}
+\end{figure}
+
+%=========================================================================
+\section{Predicting later literature: the temporal split}\label{sec:temporal}
+
+The priors are trained on models published before a cutoff year $Y$ and scored on models published
+from $Y$ on, for $Y = 2010, 2015, 2020$ (Table~\ref{tab:temporal}).
+
+\begin{table}[ht]
+\centering
+\gtab{tab_temporal_main.tex}
+\caption{Temporal split: mean log $P$ per test pair, by cutoff year.}
+\label{tab:temporal}
+\end{table}
+
+\begin{itemize}
+  \item \texttt{tree\_ad3} is best on all pairs and on novel pairs at every cutoff, under both
+  weightings; on seen pairs it ties with \texttt{form\_ad3\_depth}. Unlike the hold-out catalogues,
+  forms adopted later in the literature are largely recombinations of subtrees already in use, which is
+  what the adaptors reward.
+  \item ModelDB supplies 66--81\% of the test pairs, many of them large ion-channel models. Without
+  ModelDB (Table~\ref{tab:temporal-nomdb}) \texttt{tree\_ad3} is still best overall, but on novel forms
+  the context models draw level with it (at $Y = 2020$, with 32 novel pairs, \texttt{fnprior\_kn} is
+  best).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_temporal_no_modeldb_main.tex}
+\caption{As Table~\ref{tab:temporal}, without ModelDB test pairs.}
+\label{tab:temporal-nomdb}
+\end{table}
+
+The same size diagnostics (Table~\ref{tab:temporal-gap}) show that the temporal gap is almost all
+size for the context models: novel test forms average 29 nodes against 12 for seen ones at $Y=2010$,
+and the novelty penalty at fixed size is only 1.6--4.1 nats for \texttt{hpy2} and
+\texttt{fnprior\_kn}. For the adaptors it is 15--22 nats, falling to 11--15 without ModelDB. Even so,
+the adaptors gain the most over \texttt{sym0} on novel forms (23--28 nats for \texttt{tree\_ad3},
+against 15--19 for \texttt{fnprior\_kn}), because the baseline does so badly on large forms.
+
+\begin{table}[ht]
+\centering
+\gtab{tab_temporal_gap.tex}
+\caption{Temporal split: seen--novel gap, novelty penalty at fixed size, and gain over \texttt{sym0} on
+novel pairs, with and without ModelDB.}
+\label{tab:temporal-gap}
+\end{table}
+
+%=========================================================================
+\section{Blending an adaptor with a context model}\label{sec:blend}
+
+Adaptors are best on seen forms and context models on novel ones, so we mix them:
+$P_w = w\,P_{\text{adaptor}} + (1-w)\,P_{\text{context}}$, with $w$ chosen only on the
+leave-one-source-out runs and then applied unchanged to the other tests (Table~\ref{tab:blend}).
+
+\begin{table}[ht]
+\centering
+\gtab{tab_blend_main.tex}
+\caption{Blended priors: the chosen weight $w$, the leave-one-source-out objective, and scores on the
+hold-out sources and the temporal split ($Y=2015$). ``All tree priors'': a mixture of every tree
+prior with weights fitted by EM on the leave-one-source-out runs.}
+\label{tab:blend}
+\end{table}
+
+\begin{itemize}
+  \item The chosen weight of \texttt{tree\_ad3} in its blend with \texttt{hpy3\_depth} is $w = 0.73$
+  (equal weighting; 0.80 pooled), stable under jackknifing over sources (0.70--0.78).
+  \item On novel hold-out forms the blend gains 2.6 nats over \texttt{tree\_ad3} ($-20.9$ against
+  $-23.5$), as much as \texttt{hpy3\_depth} alone achieves, at a cost of 0.08 nats on seen forms. The
+  mixture of all tree priors is best on leave-one-source-out ($-7.22$) and on novel hold-out forms
+  ($-19.2$).
+  \item Weights tuned on the test sets themselves would be closer to the adaptor, but would gain at
+  most 0.14 nats: the choice made on leave-one-source-out is close to the best possible.
+\end{itemize}
+
+%=========================================================================
+\section{Forms derived from mechanisms}\label{sec:mech}
+
+To check whether the priors only recapitulate convention, we generate forms from random mechanisms
+rather than from the literature: 1\,000 random enzyme mechanisms (King--Altman), 1\,000 linear
+compartment systems (time courses; 947 kept) and 1\,000 enzyme mechanisms with Arrhenius/Eyring
+temperature dependence (283 kept) (Table~\ref{tab:mech}).
+
+\begin{table}[ht]
+\centering
+\gtab{tab_mechanisms_main.tex}
+\caption{Mechanism-derived forms: mean log $P$ per mechanism, all and novel, by class.}
+\label{tab:mech}
+\end{table}
+
+\begin{itemize}
+  \item Most enzyme and compartment mechanisms give forms already in the corpus (93\% and 88\% of
+  mechanisms); conventions match mechanisms at low complexity. Only 29\% of temperature mechanisms do.
+  \item Learned priors beat \texttt{sym0} by 7--12 nats on enzyme and compartment forms.
+  \item On the temperature class, and on novel mechanism forms generally, the context model
+  \texttt{hpy3\_depth} is clearly better than the adaptors (novel temperature forms: $-22.8$ against
+  $-34.1$ and $-35.5$).
+\end{itemize}
+
+%=========================================================================
+\section{Real data: the data-adjudicated test}\label{sec:datatest}
+
+The scores so far measure how well a prior predicts what modellers write. Here real data decide between
+candidate forms generated without the literature, and we ask where each prior puts its mass
+(design in \texttt{prior\_models.tex}, Section~9.2). There are 233 datasets in 13 families;
+the priors are retrained without the sources that analysed each family (level L1). The candidate set of
+a dataset has 258--315 forms after the units filter (without it, the best-supported form is not scale
+invariant in 86\% of datasets). The main score is the log Bayes factor of each prior against the flat
+prior over the candidate set (Table~\ref{tab:datatest}). Recall that the flat prior over this set is not
+a pre-data prior, because the set was built by symbolic regression on the same data; the pre-data
+comparator is \texttt{sym0}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{log Bayes factor against flat over the candidates} & \multicolumn{2}{c}{$\log P(K^*)$} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-7}
+Prior & $\tau = 1$ & pre-specified $\tau$ & $\tau$ by LOFO & mixture with flat & $K^*$ seen & $K^*$ novel \\
+\midrule
+flat & 0.00 & -- & -- & -- & $-5.50$ & $-5.44$ \\
+\texttt{pub} & $-0.59$ & -- & -- & -- & $-5.47$ & $-6.81$ \\
+\texttt{sym0} & $-4.20$ & $-0.05$ (0.1) & $-0.07$ & 0.00 & $-9.59$ & $-23.79$ \\
+\texttt{hpy2} & $-2.34$ & $-0.32$ (0.2) & 0.00 & $-0.02$ & $-6.17$ & $-21.30$ \\
+\texttt{fnprior\_kn} & $-2.32$ & $-0.31$ (0.2) & 0.00 & $-0.02$ & $-6.17$ & $-21.03$ \\
+\texttt{hpy3\_depth} & $-2.07$ & $-0.41$ (0.2) & 0.00 & 0.01 & $-5.44$ & $-24.80$ \\
+\texttt{form\_ad3\_depth} & $-2.00$ & $-0.23$ (0.15) & $-0.14$ & 0.01 & $-5.03$ & $-25.05$ \\
+\texttt{tree\_ad3} & $-2.04$ & $-0.25$ (0.15) & $-0.14$ & 0.01 & $-5.03$ & $-25.36$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Data-adjudicated test, level L1 (233 datasets): mean log Bayes factor of each prior against the
+flat prior over the candidate set. $\tau = 1$: the prior itself; pre-specified $\tau$: tempered at the
+value (in brackets) fixed beforehand from the look-alike test; LOFO: $\tau$ chosen by leaving one family
+out; mixture: mixture with the flat prior, weight chosen by LOFO. \texttt{pub}: the most-published
+prior of the data's subfield. Last two columns: log prior probability (renormalised over the
+candidates) of the data-preferred form $K^*$ when it is (75 datasets) or is not (158) among the
+training forms.}
+\label{tab:datatest}
+\end{table}
+
+\begin{itemize}
+  \item \emph{Against the generic prior.} The learned priors beat \texttt{sym0} by about 2 nats
+  (1.9--2.2 paired), and win on 67--70\% of datasets. The gain over \texttt{sym0} holds with the
+  candidate set restricted to the published forms (1.5--1.7) and with the published forms removed
+  (1.9--2.0), and when the whole subfield is left out of training (L2: 1.9--2.1).
+  \item \emph{Against the references built from the data or the field.} Untempered, the learned priors
+  lose to the flat prior over the candidates ($-2.0$ to $-2.3$) and to \texttt{pub} ($-0.6$). The data
+  prefer a form that is novel to the training set in 68\% of datasets; such forms get $\log P \approx
+  -21$ to $-25$, while a seen $K^*$ gets about $-5$, as much as under the flat prior.
+  \item \emph{Tempering.} At the pre-specified $\tau$ (0.15--0.2), the learned priors reach $-0.23$ to
+  $-0.41$ (\texttt{tree\_ad3}: $-0.25$), 3.8--4.0 nats above the untempered \texttt{sym0} and 0.2--0.4
+  above \texttt{pub}. Tempered \texttt{sym0} ($\tau = 0.1$) is, however, nearly flat ($-0.05$) and does
+  at least as well. Choosing $\tau$ by leaving one family out pushes it to 0 (the flat prior) for the
+  context models and to 0--0.05 for the adaptors; a mixture with the flat prior reaches $-0.02$ to
+  $+0.01$.
+  \item \emph{Subfield.} Conditioning on the subfield of the data does not help here: $-2.14$ to
+  $-2.37$, against $-2.04$ to $-2.34$ unconditioned.
+  \item \emph{Calibration.} Power laws are over-weighted: $c_0x^2$ and $c_0x^3$ each receive a summed
+  prior mass of 17.5 over the 233 datasets under \texttt{tree\_ad3}, against a data mass of 0.13 and
+  0.03, and forms with prior mass above 0.1 get one hundredth of it from the data. Saturating
+  exponentials ($c_0 - c_0e^{c_1x}$), the Gompertz form ($c_0\exp(-e^{c_1x})$) and substrate inhibition
+  ($c_0x/(c_1x^2 + x + c_2)$) are under-weighted. Michaelis--Menten is roughly right (prior mass 16--22
+  against a data mass of 9).
+\end{itemize}
+
+\paragraph{Symbolic-regression benchmark.} Each prior selects (MAP) and averages (BMA) over a pool of
+forms built from the training points only, and is scored on held-out points (Table~\ref{tab:sr}). By
+model averaging, the learned priors improve the held-out log density over \texttt{sym0} by 0.2--0.5 nats
+per point, but the flat prior and \texttt{pub} over the same pool do better still (0.3--0.75). For
+choosing a single form, the learned priors beat \texttt{sym0} and the flat prior when interpolating and
+when extrapolating to low $x$, and are level with \texttt{sym0} when extrapolating to high $x$. PySR's own
+choice (refitted; available for 56--58 datasets) is worse than \texttt{sym0}'s MAP choice by
+1.1--5.6 nats per point. The
+tempered, subfield and mixture variants are all within 0.03 nats per point of the flat prior under BMA.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{MAP $-$ \texttt{sym0}} & \multicolumn{3}{c}{BMA $-$ \texttt{sym0}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Prior & interpolation & high $x$ & low $x$ & interpolation & high $x$ & low $x$ \\
+\midrule
+flat & $-0.08$ & $-3.53$ & $-0.73$ & 0.40 & 0.75 & 0.40 \\
+\texttt{pub} & 0.10 & $-2.27$ & 0.13 & 0.37 & 0.73 & 0.31 \\
+\texttt{hpy2} / \texttt{fnprior\_kn} & 0.30 & $-0.14$ & 1.08 & 0.20 & 0.40 & 0.19 \\
+\texttt{hpy3\_depth} & 0.56 & 0.08 & 0.75 & 0.25 & 0.53 & 0.21 \\
+\texttt{tree\_ad3} & 0.59 & $-0.05$ & 0.63 & 0.23 & 0.46 & 0.20 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Symbolic-regression benchmark (L1 priors, 233 datasets): held-out log predictive density per
+point relative to \texttt{sym0}, for the MAP form and the Bayesian model average over the pool, on the
+interpolation fold and the two extrapolation splits. \texttt{hpy2} and \texttt{fnprior\_kn} give
+identical numbers; \texttt{form\_ad3\_depth} is within 0.01 of \texttt{tree\_ad3}.}
+\label{tab:sr}
+\end{table}
+
+\paragraph{Caveats.} The adjudication sets contain PySR forms fitted to all points of the same data,
+which favours them in both the evidence and the held-out scores; this is another reason why the flat
+prior over the set is not a fair pre-data comparator. The evidence is a Laplace approximation only.
+
+%=========================================================================
+\section{How quickly do data overrule the prior? The wash-out test}\label{sec:washout}
+
+For 40 real corpus forms in three bands of \texttt{tree\_ad3} probability, nested datasets of
+$n = 5, \dots, 500$ points are simulated, and each truth is pitted against its conventional look-alike:
+the form \texttt{tree\_ad3} likes best among those the data cannot yet separate from the truth at
+$n = 10$ (design in \texttt{prior\_models.tex}, Section~9.3). $n_{\text{pair}}$ is the sample size
+from which the posterior prefers the truth (Table~\ref{tab:washout}, Figure~\ref{fig:washout}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrr}
+\toprule
+Truth's prior band & Prior & Trajectories & Log-odds against truth & $n_{\text{pair}}$ & Extra $n$ vs \texttt{sym0} & Truth wins by $n=500$ \\
+\midrule
+low & flat & 128 & -- & 13 & $-23$ & 0.95 \\
+ & \texttt{sym0} & & 11.5 & 53 & -- & 0.87 \\
+ & \texttt{fnprior\_kn} & & 8.6 & 47 & $-1$ & 0.86 \\
+ & \texttt{hpy3\_depth} & & 10.5 & 49 & 0 & 0.86 \\
+ & \texttt{tree\_ad3} & & 10.7 & 58 & $+3$ & 0.84 \\
+\midrule
+middle & flat & 38 & -- & 16 & $-46$ & 0.89 \\
+ & \texttt{sym0} & & 10.6 & 68 & -- & 0.84 \\
+ & \texttt{fnprior\_kn} & & 7.0 & 56 & $-7$ & 0.84 \\
+ & \texttt{hpy3\_depth} & & 7.2 & 69 & $-3$ & 0.84 \\
+ & \texttt{tree\_ad3} & & 5.3 & 55 & $-8$ & 0.84 \\
+\midrule
+high & flat & 104 & -- & 12 & $-12$ & 0.92 \\
+ & \texttt{sym0} & & 5.3 & 31 & -- & 0.87 \\
+ & \texttt{fnprior\_kn} & & 2.8 & 23 & $-4$ & 0.88 \\
+ & \texttt{hpy3\_depth} & & 1.9 & 21 & $-6$ & 0.89 \\
+ & \texttt{tree\_ad3} & & 1.4 & 19 & $-6$ & 0.89 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Wash-out test: the truth against its conventional look-alike. Log-odds: median prior log-odds
+(nats) against the truth. $n_{\text{pair}}$: median sample size from which the posterior prefers the
+truth. Extra $n$: median paired difference in $n_{\text{pair}}$ from \texttt{sym0} on the same data.
+Last column: fraction of trajectories in which the truth has overtaken the look-alike by $n = 500$.}
+\label{tab:washout}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{results_priors/fig_washout.pdf}
+\caption{Wash-out test. (a) Median evidence gap between the truth and its look-alike against $n$, by
+prior band (dotted: median \texttt{tree\_ad3} log-odds against the truth). (b) Cost in observations
+against the prior log-odds, \texttt{tree\_ad3} relative to the flat prior. (c) Median $n_{\text{pair}}$
+by band. (d) Median $n_{\text{pair}}$ under tempered \texttt{tree\_ad3}.}
+\label{fig:washout}
+\end{figure}
+
+\begin{itemize}
+  \item \emph{Cost of convention.} For truths the learned prior dislikes (low band, prior log-odds about
+  11 nats against them), \texttt{tree\_ad3} needs a median of 58 observations against 53 for
+  \texttt{sym0}: a paired cost of about 3 observations. The context models cost nothing relative to
+  \texttt{sym0}.
+  \item \emph{Saving.} For truths it likes (high band), \texttt{tree\_ad3} needs 19 observations against
+  31 for \texttt{sym0}: a paired saving of 6 observations (12 in the medians). The middle band saves 3--8.
+  \item \emph{Most of the cost against the flat prior is parsimony.} The flat prior needs only 12--16
+  observations, but \texttt{sym0}, which knows nothing about convention, needs as many as the learned
+  priors: the extra observations pay for preferring smaller forms, not for convention.
+  \item \emph{Exchange rate.} The evidence gap between the truth and its look-alike grows quickly with
+  $n$: a median of 1.5 nats at $n = 20$, 9 at $n = 50$, 20 at $n = 100$ and 110 at $n = 500$. Each nat of
+  prior log-odds costs about 0.1 doublings of $n$ (0.09--0.11 for the learned priors).
+  \item \emph{Tempering.} At $\tau = 0.5$, \texttt{tree\_ad3} needs 34 observations for low-band truths
+  instead of 58, halving the extra cost over the flat prior (21 rather than 45).
+\end{itemize}
+
+\paragraph{Caveats.} At $n \ge 100$ only up to 1,000 screened candidates per true form are refitted, and
+the cap was reached for every form. 90 of the 360 trajectories are left out of the pairwise analysis,
+mostly because the look-alike was screened out at large $n$. Over the whole candidate set the truth
+rarely reaches a posterior probability above 0.5 by $n = 500$, even under the flat prior (15\% of
+trajectories), because nested forms (often the truth with extra constants) lose only an Occam factor
+that grows like $\log n$.
+
+%=========================================================================
+\section{Robustness: near-equivalent forms}\label{sec:lookalike}
+
+When several forms fit the data almost equally well, we do not want the prior to have a strong effect on
+the result. The look-alike test (design A: 49 true forms, 588 simulated datasets, 5\,134 candidates)
+shows that it does not. The truth is within 5 nats of the best evidence on 41\% of datasets, so the
+data alone rarely single it out, and every prior leaves it with a small posterior probability: about 0.1
+on seen truths under every learned prior and \texttt{sym0} (flat: 0.04), and 0.03 or less on novel
+truths under the learned priors (\texttt{sym0}: 0.05, flat: 0.06; Table~\ref{tab:lookalike}). After canonicalisation the learned priors no longer
+beat \texttt{sym0} on seen truths (0.107--0.115 against 0.123). Design B (up to 7 constants and 25 nodes;
+Table~\ref{tab:lookalike-full}) gives the same picture. Chosen by leaving one true form out, the
+tempering exponent is $\tau = 0.15$--$0.2$ for the learned priors in design A and $0.1$--$0.15$ in
+design B (Table~\ref{tab:tempering}, Figure~\ref{fig:tempering}); at that $\tau$ the held-out log
+posterior of the truth beats both the untempered prior and the flat prior. These are the values fixed
+for the data-adjudicated test.
+
+%=========================================================================
+\section{Can the priors be improved?}\label{sec:gaps}
+
+Five further experiments asked whether the gap between seen and novel forms could be narrowed. The full
+reports are in the repository (\texttt{results/grammar/}: \texttt{learncurve.md},
+\texttt{equivtrees.md}, \texttt{mechprior.md}, \texttt{propprior.md}, \texttt{subfield.md}).
+
+\paragraph{More data (learning curves).} Each prior was retrained on 10--100\% of the models of every
+source, and on 2--12 of the sources (1,530 fits).
+\begin{itemize}
+  \item On a fixed set of novel forms most learned priors have not levelled off. The last doubling of
+  the data gains 0.3--1.2 nats per pair (1.7 for \texttt{hpy3\_depth} on the hold-out catalogues).
+  \item On seen forms \texttt{fnprior\_kn} and \texttt{hpy2} have levelled off. The adaptors still gain
+  0.2--0.5 nats per doubling.
+  \item Most of the gain on novel forms comes from going from 2 to 6 sources; going from 8 to 12 adds
+  little.
+  \item More data would help a little but would not close the 14--20-nat gap, and it does not change the
+  ranking of the priors.
+\end{itemize}
+
+\paragraph{Probability spent on equivalent trees.} One form can be written as many trees (for example
+$a+x$ and $x+a$, or $a(ax)$ and $ax$). A tree prior gives some probability to all of them, but only one
+is the form's canonical tree. Table~\ref{tab:equiv} gives the headline scores, conditioned on canonical
+trees (fix~2 of \texttt{prior\_models.tex}).
+\begin{itemize}
+  \item The share of forward-sample mass on trees that are not their form's canonical tree is 7\% for
+  \texttt{tree\_ad3}, 16--18\% for \texttt{hpy3\_depth}, 25--26\% for \texttt{hpy2} and
+  \texttt{fnprior\_kn}, and 59\% for \texttt{sym0}. Most of it is redundant constants rather than
+  argument order.
+  \item 18\% of the distinct hold-out codes and 38\% of the temporal ones are still not canonical trees,
+  mainly because the coding cannot express a constant shared between terms. Conditioning on canonical
+  trees scores these forms by their canonical tree.
+  \item Conditioning gains 0.3--0.6 nats on all hold-out pairs and 2.3--2.7 on novel ones for the learned
+  priors (\texttt{fnprior\_kn}: $-6.97$ to $-6.40$). On the temporal split it gains 0.9--1.2 nats for the
+  context models and 0.16 for \texttt{tree\_ad3}. It recovers most of the gain of the exact form-level
+  score (fix~1). The ranking of the priors does not change.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Tree score} & \multicolumn{3}{c}{Conditioned on canonical trees} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-8}
+Test & Prior & Non-canonical share & All & Novel & All & Seen & Novel \\
+\midrule
+Hold-out & \texttt{sym0} & 0.59 & $-14.47$ & $-31.63$ & $-12.67$ & $-11.28$ & $-28.93$ \\
+ & \texttt{fnprior\_kn} & 0.26 & $-6.97$ & $-19.55$ & $-6.40$ & $-5.48$ & $-17.23$ \\
+ & \texttt{hpy3\_depth} & 0.18 & $-6.01$ & $-20.79$ & $-5.52$ & $-4.46$ & $-18.06$ \\
+ & \texttt{tree\_ad3} & 0.07 & $-5.58$ & $-23.46$ & $-5.29$ & $-3.96$ & $-21.04$ \\
+\midrule
+Temporal 2015 & \texttt{sym0} & 0.59 & $-23.74$ & $-54.89$ & $-21.46$ & $-19.28$ & $-50.93$ \\
+ & \texttt{fnprior\_kn} & 0.25 & $-14.04$ & $-38.90$ & $-12.82$ & $-11.15$ & $-35.55$ \\
+ & \texttt{hpy3\_depth} & 0.16 & $-11.24$ & $-34.78$ & $-10.36$ & $-8.77$ & $-31.88$ \\
+ & \texttt{tree\_ad3} & 0.07 & $-7.18$ & $-29.15$ & $-7.02$ & $-5.56$ & $-26.96$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Equivalent trees (equal weighting). Non-canonical share: forward-sample mass on trees that are
+not their form's canonical tree. Tree score: log $P$ of the form's code, as in the other tables.
+Conditioned: $\log P(R^*(\text{code})) - \log P(\text{canonical})$.}
+\label{tab:equiv}
+\end{table}
+
+\paragraph{A prior component learned from mechanisms.} The learned prior was mixed with one trained on
+20,000 simulated mechanisms per class (enzyme, compartment, temperature and foraging): $(1-\lambda)
+P_{\text{lit}} + \lambda P_{\text{mech}}$, with $\lambda$ chosen by leaving sources out.
+\begin{itemize}
+  \item $\lambda$ comes out small (0.02--0.18), and the gain on held-out sources is 0.02--0.24 nats.
+  \item Novel hold-out and temporal forms lose about $-\log(1-\lambda)$, because they do not resemble
+  mechanism output.
+  \item Large gains (up to 14 nats on the temperature class at $\lambda = 0.1$) appear only on the
+  mechanism-class tests, which are circular.
+  \item Adding the mechanisms as an extra training source seemed to help (up to 2.7 nats on novel
+  hold-out forms). A control refit without the mechanism source gains almost as much, so the gain comes
+  from mixing in a second literature-trained prior, not from the mechanisms.
+\end{itemize}
+
+\paragraph{Tilting towards biological properties.} $P_\beta(T) = P_{\text{tree}}(T)\,
+e^{\beta\cdot\phi(T)}/Z(\beta)$. Here $\phi$ holds ten properties (finite, positive, monotone, saturating,
+finite limits at $0$ and $\infty$, \ldots), each the fraction of random constant draws for which it
+holds. $\beta$ is fitted by leaving sources out, and $Z$ is estimated by Monte Carlo.
+\begin{itemize}
+  \item The tilt changes scores on held-out sources by $-0.15$ to $+0.27$ nats. Only
+  \texttt{fnprior\_kn} improves; for \texttt{tree\_ad3} the fitted $\beta$ is close to zero.
+  \item The look-alike test barely moves: the posterior probability of the true form changes by at most
+  0.005.
+  \item The learned tree priors already capture these properties.
+\end{itemize}
+
+\paragraph{Conditioning on the subfield.} The user supplies the subfield $f$ of the problem
+(biochemistry, systems biology and physiology, pharmacology, ecology, or thermal biology), and the prior
+is $w\,P_f + (1-w)\,P_{\text{pooled}}$. Here $P_f$ is the same prior class trained only on models from
+that subfield, and $w$ is chosen by leaving sources out ($w = 0.40$--$0.47$). Table~\ref{tab:subfield}
+gives the gains.
+\begin{itemize}
+  \item The gain is consistent across priors: 0.23--0.38 nats per pair on held-out sources (novel
+  forms: 0.37--0.95) and 0.30--0.64 on the temporal split.
+  \item The gain comes from the label. Conditioning on a wrong subfield, with $w$ re-chosen, gains only
+  0.01--0.11 nats. Refitting with a shuffled training order and another sampler seed changes the gains by
+  at most 0.01 nats.
+  \item On the hold-out catalogues the gain is smaller: 0.11--0.12 nats (mean over sources) for
+  \texttt{fnprior\_kn} and \texttt{hpy2}, about half its value before canonicalisation, and 0.23--0.36
+  for \texttt{hpy3\_depth} and \texttt{tree\_ad3}.
+  \item It does not help on real data (Section~\ref{sec:datatest}).
+  \item The subfield-only prior ($w=1$) is about 1 nat worse on held-out sources. Each subfield is too
+  small to stand alone, so the pooled prior should be kept as the main part of the mixture.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Leave one source out} & \multicolumn{2}{c}{Hold-out} & Temporal \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-7} \cmidrule(lr){8-8}
+Prior & $w$ & All & Novel & Wrong label & Sources & Pairs & 2015 \\
+\midrule
+\texttt{hpy3\_depth} & 0.45 & 0.38 & 0.94 & 0.11 & 0.23 & 0.16 & 0.64 \\
+\texttt{fnprior\_kn} & 0.40 & 0.23 & 0.37 & 0.02 & 0.11 & 0.18 & 0.52 \\
+\texttt{hpy2} & 0.40 & 0.24 & 0.37 & 0.01 & 0.12 & 0.19 & 0.52 \\
+\texttt{tree\_ad3} & 0.47 & 0.31 & 0.95 & 0.07 & 0.36 & 0.18 & 0.30 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Subfield conditioning (equal weighting): gain in mean log $P$ per pair over the unconditioned
+prior. Leave one source out: nested (honest), mean over sources; wrong label: all pairs conditioned on a
+wrong subfield with $w$ re-chosen. Hold-out: mean over the three sources, and over all pairs. Temporal:
+all pairs at $Y = 2015$.}
+\label{tab:subfield}
+\end{table}
+
+\paragraph{A caveat on small differences.} The Gibbs samplers of the HPY priors depend on the order of
+the training list by about 1 nat per pair at 20 sweeps. Differences between HPY variants smaller than
+this should be checked with more sweeps or several chains.
+
+%=========================================================================
+\section{Properness}
+
+Every fitted tree prior is proper to within $10^{-10}$: the probability that a tree drawn from it is
+finite, computed exactly from the branching process, is within $3\times 10^{-11}$ of 1 at the first and
+last kept sample of every fit (Table~\ref{tab:proper}). For \texttt{fnprior\_kn} only a calibration fit
+on curated BioModels has this check ($1 - 2\times10^{-5}$). The uniform-symbols prior is improper: it puts
+only 40\% of its mass on finite trees.
+
+\begin{table}[ht]
+\centering
+\gtab{tab_properness.tex}
+\caption{Probability mass on finite trees.}
+\label{tab:proper}
+\end{table}
+
+%=========================================================================
+\section{Summary}\label{sec:summary}
+
+\begin{enumerate}
+  \item \emph{The learned priors describe practice.} They give forms that modellers write much more
+  probability than a symbol-frequency baseline in every out-of-sample test: 7.7--8.9 nats per form on
+  held-out sources, 7.5--8.9 on the hold-out catalogues and 9--18 on the temporal split, where test
+  forms are larger. Adaptor priors are best on forms resembling the training literature, including forms
+  the field adopts later; context models (\texttt{hpy3\_depth}, \texttt{fnprior\_kn}) are best on
+  genuinely new structure. A blend chosen by leaving sources out captures most of both. The seen--novel
+  gap is mostly size.
+  \item \emph{They help on real data compared with a generic prior.} On 233 real datasets the learned
+  priors beat \texttt{sym0} by about 2 nats in log Bayes factor, also with the whole subfield left out of
+  training. Untempered they are over-confident: they lose to a flat prior over a candidate set built
+  from the same data and to a most-published prior. Tempered at the pre-specified $\tau$ they come within
+  0.25--0.4 nats of the flat reference and beat the most-published prior.
+  \item \emph{Data overrule them quickly.} When the truth is a form the prior dislikes, the cost of
+  convention is about 3 observations relative to \texttt{sym0}; when the prior likes the truth it saves
+  about 6--12. Most of the cost relative to a flat prior is a preference for small forms, which
+  \texttt{sym0} shares. Tempering halves the remaining cost.
+  \item \emph{Among near-equivalent forms the prior is weak}, as it should be: the posterior probability
+  of the truth stays near 0.1 under every prior.
+  \item \emph{Recommendation.} Use a learned prior tempered at a pre-specified $\tau \approx 0.15$, which
+  keeps its gain over a generic prior while letting a few observations overrule it.
+  \item \emph{Improvements.} More data, a mechanism-derived component and a property tilt each add at most
+  about a nat. Conditioning on the user's subfield gains 0.23--0.38 nats per pair on held-out
+  sources, but not on real data. Conditioning on canonical trees recovers 0.3--1.2 nats.
+\end{enumerate}
+
+%=========================================================================
+\appendix
+\section{Supplementary tables}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_lookalike_main.tex}
+\caption{Look-alike test, design A, $D=5$ nats, equal weighting. Rank and mass: rank of the truth and
+prior mass on it within the look-alike set $A_D$ (candidates within $D$ nats of the best evidence;
+datasets where the truth is in $A_D$). $P$(true): posterior probability of the truth. MAP: fraction of
+datasets where the most probable form is the truth.}
+\label{tab:lookalike}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_lookalike_tempering.tex}
+\caption{Tempering (design A, equal weighting): $\tau$ chosen by leaving one true form out at a time and
+maximising mean log $P$(true); the best $\tau$ for seen and for novel truths alone; held-out log
+$P$(true) at the chosen $\tau$; and log $P$(true) at $\tau=1$ and $\tau=0$ (flat).}
+\label{tab:tempering}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{results_priors/fig_lookalike_tempering.pdf}
+\caption{Posterior probability of the truth and MAP accuracy against $\tau$, for seen and novel true
+forms. Dashed: flat prior. Ticks on the $x$ axis: the $\tau$ chosen by leaving one true form out.}
+\label{fig:tempering}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_lookalike_full.tex}
+\caption{Look-alike test, design B (at most 7 constants and 25 nodes), pooled weighting: every prior
+and threshold $D$.}
+\label{tab:lookalike-full}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_holdout_full.tex}
+\caption{Hold-out sources, every prior (tree and grammar) and both weightings.}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_temporal_full_equal.tex}
+\caption{Temporal split, every prior, equal weighting, with and without ModelDB.}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_blend_full.tex}
+\caption{Every blend and its components, both weightings, every cutoff.}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_mechanisms_full.tex}
+\caption{Mechanism classes: all, seen and novel, every prior.}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_loso_by_source_equal.tex}
+\caption{Leave one source out, by left-out source, equal weighting.}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\gtab{tab_mcmc.tex}
+\caption{Fitting diagnostics.}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{results_priors/fig_source_overlap.pdf}
+\caption{Distinct forms shared between training sources (the 25 largest intersections).}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{results_priors/fig_form_sizes.pdf}
+\caption{Node count of each distinct form, per source.}
+\end{figure}
+
+\end{document}
